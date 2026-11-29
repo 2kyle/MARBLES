@@ -52,10 +52,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Last two WILD FRAMES rules** *(suggested by Claude)* (November 29, branch `nightly/giant-pins-and-fog`)
-  GIANT PINS (a rack of 10 huge pins, 3 points each) and FOG (thick fog while the marbles roll, so you only see the lane near you). That completes the new wild frame rules.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Last two WILD FRAMES rules** *(suggested by Claude)* (November 29, branch `nightly/giant-pins-and-fog`)
+  GIANT PINS (a rack of 10 huge pins, 3 points each) and FOG (thick fog while the marbles roll, so you only see the lane near you). That completes the new wild frame rules.
 
 - **Done** · **Strike replay online** *(suggested by Claude)* (November 28, branch `nightly/strike-replay-online`)
   The slow-motion strike replay now plays in online games too, and everyone watches it together: the host plays it and sends the marbles and pins to the guests. Only the host can skip it.

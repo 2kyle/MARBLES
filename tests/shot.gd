@@ -5,7 +5,8 @@ extends SceneTree
 ## hub, daily (the DAILY CHALLENGE page), dailyready (its ready screen)
 ## flags (placed pieces with their owners' flags) and trap (a TRAPPED BY P2!
 ## pop as P1's marble falls off P2's piece) and firstpick (LAST PICKS FIRST:
-## the draft opening with P2's FIRST PICK badge).
+## the draft opening with P2's FIRST PICK badge), giant (the GIANT PINS
+## rack, from the pin camera) and fog (a roll under the FOG rule).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -54,7 +55,7 @@ func _setup() -> void:
 				game.force_theme = arg
 				game._new_match()
 				game.show_title()
-		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap":
+		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog":
 			game.force_theme = arg
 			game.settings.player_count = 2
 			game.settings.bot_count = 2
@@ -101,6 +102,29 @@ func _tick() -> void:
 		"draft":
 			if _t == 4:
 				game._start_draft()
+		"giant":
+			# GIANT PINS: the big rack, with the marbles just arrived.
+			if _t == 4:
+				game.wild = "giant_pins"
+				game.rack.giant = true
+				game.rack.reset()
+				game._release_marbles()
+				for m in game.marbles:
+					m.freeze = true
+					if m.player_id > 0:
+						m.arrived = true
+						m.global_position = game.deck.to_global(Vector3(m.player_id * 0.8 - 1.6, -2.4, -9))
+			# P1 is still up the track, so the roll goes on; the pin camera
+			# stays on the rack as if someone just arrived.
+			game._last_arrival_time = game._roll_time
+			if _t == 5:
+				game.camera.snap_to(game.camera.target)
+		"fog":
+			# FOG: the marbles rolling with thick fog down the lane.
+			if _t == 4:
+				game.wild = "fog"
+				game._start_countdown()
+			game._update_fog(5.0)
 		"firstpick":
 			# LAST PICKS FIRST: P2 is last, so the draft opens with their
 			# FIRST PICK badge while everyone else waits.

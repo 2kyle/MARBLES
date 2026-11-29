@@ -5,7 +5,8 @@ extends Control
 ## SUPER BOUNCY, a flame for TURBO, a weight for HEAVY BALLS, a snowflake
 ## for ICE RINK, an up arrow for BIG HOPS, a tiny ball beside a big one for
 ## TINY BALLS, swapped arrows for REVERSE STEER, a horseshoe magnet for
-## MAGNET MANIA and gusts for WINDY). Rule "?" draws a mystery badge
+## MAGNET MANIA, gusts for WINDY, a big pin beside a little one for GIANT
+## PINS and drifting fog bands for FOG). Rule "?" draws a mystery badge
 ## (a wild frame that hasn't happened yet).
 ##
 ##   var icon := WildIcon.make("ice", 48)
@@ -13,7 +14,7 @@ extends Control
 const INK := Color(0.07, 0.04, 0.12)
 const FONT := preload("res://fonts/Righteous-Regular.ttf")
 ## Rules with their own picture (any other rule gets the "?" badge).
-const PICTURES := ["low_gravity", "bouncy", "turbo", "heavy", "ice", "big_hops", "tiny", "reverse", "magnet", "windy"]
+const PICTURES := ["low_gravity", "bouncy", "turbo", "heavy", "ice", "big_hops", "tiny", "reverse", "magnet", "windy", "giant_pins", "fog"]
 
 ## The rule's id from WildFrames.LIST, or "?".
 var rule := "":
@@ -130,7 +131,36 @@ func _draw() -> void:
 				var x0 := -u * 0.8
 				draw_line(c + Vector2(x0, y), c + Vector2(x0 + len, y), INK, w)
 				draw_arc(c + Vector2(x0 + len, y - u * 0.18), u * 0.18, -PI * 0.5, PI * 0.9, 8, INK, w)
+		"giant_pins":
+			# A big pin (belly, neck, head) towering over a little one.
+			_pin(c + Vector2(-u * 0.2, u * 0.95), u * 1.85, w)
+			_pin(c + Vector2(u * 0.7, u * 0.95), u * 0.7, w)
+		"fog":
+			# Wavy fog bands, the middle one hiding a little ball.
+			draw_circle(c + Vector2(u * 0.15, -u * 0.05), u * 0.3, INK)
+			for k in 3:
+				var y := (k - 1) * u * 0.5
+				var pts := PackedVector2Array()
+				for j in 9:
+					var x := -u * 0.85 + j * u * 0.21
+					pts.append(c + Vector2(x, y + sin(j * 1.4 + k) * u * 0.09))
+				draw_polyline(pts, INK if k != 1 else Color(1, 1, 1, 0.9), w * (1.0 if k != 1 else 1.6))
 		_:
 			# A mystery: a question mark.
 			draw_string(FONT, c + Vector2(-u * 0.38, u * 0.62), "?",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 1.9), INK)
+
+
+## A bowling pin standing on `foot`, `h` tall: a white body with an ink
+## edge and a red neck stripe.
+func _pin(foot: Vector2, h: float, w: float) -> void:
+	var pts := PackedVector2Array()
+	var shape := [[0.0, 0.16], [0.25, 0.25], [0.45, 0.2], [0.6, 0.1], [0.68, 0.09], [0.8, 0.15], [0.93, 0.12], [1.0, 0.0]]
+	for p in shape:
+		pts.append(foot + Vector2(p[1] * h, -p[0] * h))
+	for i in range(shape.size() - 2, -1, -1):
+		pts.append(foot + Vector2(-shape[i][1] * h, -shape[i][0] * h))
+	draw_colored_polygon(pts, Color(0.98, 0.97, 0.94))
+	pts.append(pts[0])
+	draw_polyline(pts, INK, maxf(w * 0.7, 1.5))
+	draw_line(foot + Vector2(-0.1 * h, -0.62 * h), foot + Vector2(0.1 * h, -0.62 * h), Color(0.85, 0.1, 0.1), maxf(h * 0.06, 1.5))

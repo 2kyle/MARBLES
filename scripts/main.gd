@@ -1075,6 +1075,7 @@ func _prepare_roll() -> void:
 		marbles.append(m)
 
 	_put_marbles_at_gate()
+	rack.giant = wild == "giant_pins"
 	rack.reset()
 	ball_return.reset()
 	replay.start(marbles + rack.pins)
@@ -1117,6 +1118,30 @@ func _end_build() -> void:
 	_start_countdown()
 
 
+## FOG (a WILD FRAMES rule): fog rolls in for the countdown and the roll
+## (and the strike replay), and clears for the scoreboard and the next
+## build, so you can still see where to put your pieces.
+var fog_amount := 0.0
+var _fog_env: Environment   # the sky the fog was put in
+
+func _update_fog(delta: float) -> void:
+	var env := ($WorldEnvironment as WorldEnvironment).environment
+	if _fog_env != null and _fog_env != env:
+		WildFrames.fog(_fog_env, 0.0)   # the world changed (podium, island): clear the old one
+		_fog_env = null
+		fog_amount = 0.0
+	var want := 1.0 if wild == "fog" and state in [State.COUNTDOWN, State.ROLLING, State.REPLAY] else 0.0
+	if want == fog_amount:
+		return
+	fog_amount = move_toward(fog_amount, want, delta / 1.5)
+	WildFrames.fog(env, fog_amount)
+	if ink:
+		# The ink lines fade into the fog too (or the far track shows through).
+		ink.material.set_shader_parameter("fade_near", lerpf(30.0, WildFrames.FOG_BEGIN, fog_amount))
+		ink.material.set_shader_parameter("fade_far", lerpf(110.0, WildFrames.FOG_END, fog_amount))
+	_fog_env = env if fog_amount > 0.0 else null
+
+
 func _start_countdown() -> void:
 	_countdown = 3.0
 	state = State.COUNTDOWN
@@ -1133,6 +1158,7 @@ func _release_marbles() -> void:
 func _process(delta: float) -> void:
 	_state_age += delta
 	_watch_frame_rate(delta)
+	_update_fog(delta)
 	if state == State.AWARDS and not hud.strike_showing():
 		awards_left -= delta
 		if awards_left <= 0.0:
@@ -1827,8 +1853,8 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			_prepare_roll()
 		"prepare":
 			frame = data.frame
-			_prepare_roll()
 			wild_on = data.get("wild_on", wild_on)   # the host's settings decide
+			_prepare_roll()   # (so this picks the host's rule, and the same rack)
 			wild = data.get("wild", wild)
 		"draft":
 			frame = data.frame
@@ -2528,8 +2554,8 @@ func _update_camera() -> void:
 		camera.follow_offset = Vector3(0, 0.9, 3.6)
 		camera.look_ahead = Vector3(0, 0.2, -2.6)
 		camera.target = rack.global_position
-		var depth := rack.rows * rack.spacing * sqrt(3.0) / 2.0
-		var wide := rack.rows * rack.spacing * 0.5
+		var depth := rack.row_count * rack.gap * sqrt(3.0) / 2.0
+		var wide := rack.row_count * rack.gap * 0.5
 		for corner in [Vector3(0, 1.0, 0.4), Vector3(-wide, 0.2, -depth), Vector3(wide, 0.2, -depth)]:
 			camera.frame_points.append(rack.to_global(corner))
 		return

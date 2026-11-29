@@ -12,6 +12,17 @@ signal swept(player_id: int)
 ## Distance between neighbouring pins.
 @export var spacing := 0.78
 
+## GIANT PINS (a WILD FRAMES rule): the next reset() stands pins this many
+## times bigger, in fewer rows that cover the same deck, each worth more
+## points so a frame still scores about the same.
+const GIANT_SIZE := 2.0
+const GIANT_ROWS := 4
+const GIANT_WORTH := 3
+var giant := false
+## Rows and spacing of the rack standing now (smaller for GIANT PINS).
+var row_count := rows
+var gap := spacing
+
 var pins: Array[Pin] = []
 var last_fallen: Pin = null
 
@@ -22,12 +33,18 @@ func reset() -> void:
 		p.queue_free()
 	pins.clear()
 	last_fallen = null
-	var row_depth := spacing * sqrt(3.0) / 2.0
-	for row in rows:
+	var size := GIANT_SIZE if giant else 1.0
+	row_count = GIANT_ROWS if giant else rows
+	# Same width of deck either way: fewer, bigger pins spread further apart.
+	gap = spacing * (rows - 1) / maxf(row_count - 1, 1) if giant else spacing
+	var row_depth := gap * sqrt(3.0) / 2.0
+	for row in row_count:
 		for i in row + 1:
 			var pin: Pin = pin_scene.instantiate()
-			var x := (i - row / 2.0) * spacing
-			pin.position = Vector3(x, 0.52, -row * row_depth)
+			var x := (i - row / 2.0) * gap
+			pin.size = size
+			pin.worth = GIANT_WORTH if giant else 1
+			pin.position = Vector3(x, 0.52 * size, -row * row_depth)
 			pin.fell.connect(_on_pin_fell)
 			add_child(pin)
 			pins.append(pin)
@@ -45,12 +62,14 @@ func standing_count() -> int:
 	return n
 
 
-## One entry per fallen pin: the player id credited with it (-1 = nobody).
+## One entry per point of fallen pins: the player id credited with it
+## (-1 = nobody). A normal pin is one entry; a giant pin is worth three.
 func fallen_credits() -> Array:
 	var credits := []
 	for p in pins:
 		if p.fallen:
-			credits.append(p.credited_to)
+			for k in p.worth:
+				credits.append(p.credited_to)
 	return credits
 
 

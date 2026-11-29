@@ -19,7 +19,20 @@ const LIST := [
 	{"id": "reverse", "name": "REVERSE STEER", "about": "Left is right, right is left", "color": Color(0.85, 0.5, 1.0)},
 	{"id": "magnet", "name": "MAGNET MANIA", "about": "Marbles pull on each other", "color": Color(1.0, 0.35, 0.35)},
 	{"id": "windy", "name": "WINDY", "about": "Gusts blow you side to side", "color": Color(0.7, 0.95, 0.85)},
+	{"id": "giant_pins", "name": "GIANT PINS", "about": "Ten huge pins, 3 points each", "color": Color(1.0, 0.95, 0.9)},
+	{"id": "fog", "name": "FOG", "about": "You only see the lane near you", "color": Color(0.75, 0.78, 0.85)},
 ]
+
+## Rules that change the world instead of the marbles: GIANT PINS swaps the
+## rack (Rack.giant) and FOG thickens the air while the marbles roll (fog()).
+const WORLD_RULES := ["giant_pins", "fog"]
+
+## FOG: the colour of the fog, and how far you see (metres from the camera:
+## clear up to FOG_BEGIN, gone by FOG_END). The camera follows the marbles
+## about 10 m back, so you see your own bit of lane and not much more.
+const FOG_COLOR := Color(0.8, 0.82, 0.87)
+const FOG_BEGIN := 11.0
+const FOG_END := 28.0
 
 ## Every this many frames is wild (frame 3, 6, 9...).
 const EVERY := 3
@@ -76,3 +89,33 @@ static func apply(id: String, m: Marble) -> void:
 			m.add_to_group("magnet_marbles")
 		"windy":
 			m.wind = 4.5
+
+
+## FOG: thicken an environment's fog by `amount` (0 = the world's own light
+## haze, 1 = thick fog). Remembers the world's own fog the first time, and
+## puts it back exactly once `amount` is 0 again.
+static func fog(env: Environment, amount: float) -> void:
+	if env == null:
+		return
+	if not env.has_meta("own_fog"):
+		if amount <= 0.0:
+			return
+		env.set_meta("own_fog", [env.fog_enabled, env.fog_mode, env.fog_density, env.fog_sky_affect, env.fog_light_color])
+	var own: Array = env.get_meta("own_fog")
+	if amount <= 0.0:
+		env.fog_enabled = own[0]
+		env.fog_mode = own[1]
+		env.fog_density = own[2]
+		env.fog_sky_affect = own[3]
+		env.fog_light_color = own[4]
+		env.remove_meta("own_fog")
+		return
+	# Depth fog rolls in from far away as `amount` grows.
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_density = 1.0
+	env.fog_depth_curve = 1.0
+	env.fog_depth_begin = lerpf(300.0, FOG_BEGIN, amount)
+	env.fog_depth_end = lerpf(600.0, FOG_END, amount)
+	env.fog_sky_affect = amount
+	env.fog_light_color = (own[4] as Color).lerp(FOG_COLOR, amount)

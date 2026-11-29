@@ -29,6 +29,10 @@ func _next() -> void:
 	_rule = _rules.pop_front()
 	game._prepare_roll()
 	game.wild = _rule
+	if _rule == "giant_pins":
+		game.rack.giant = true
+		game.rack.reset()
+		game.replay.start(game.marbles + game.rack.pins)
 	for m in game.marbles:
 		WildFrames.apply(_rule, m)
 	game._start_countdown()

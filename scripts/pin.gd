@@ -20,6 +20,13 @@ const FALL_ANGLE := 55.0
 ## Dropping this far below its start counts as knocked down (off the deck).
 const FALL_DROP := 0.5
 
+## How big the pin is (2.0 = GIANT PINS). Set it before adding the pin to
+## the scene: the body, face and collision all grow together.
+var size := 1.0
+## Points the pin is worth when it falls (giant pins are worth more, as
+## there are fewer of them).
+var worth := 1
+
 ## Player id credited with this pin, or -1 if nobody has touched it.
 var credited_to := -1
 var fallen := false
@@ -54,6 +61,8 @@ static var _mesh: ArrayMesh
 
 
 func _ready() -> void:
+	if size != 1.0:
+		_grow()
 	_start_y = global_position.y
 	body_entered.connect(_on_body_entered)
 	_build_looks()
@@ -67,22 +76,39 @@ func _process(delta: float) -> void:
 	_face.update(delta, linear_velocity)
 
 
+## GIANT PINS: a bigger collision shape (its own copy, so normal pins stay
+## normal), and heavier, with the weight kept low like a real pin.
+func _grow() -> void:
+	var shape := $Shape as CollisionShape3D
+	var cyl := (shape.shape as CylinderShape3D).duplicate() as CylinderShape3D
+	cyl.radius *= size
+	cyl.height *= size
+	shape.shape = cyl
+	center_of_mass *= size
+	mass *= size * 1.5
+
+
 func _build_looks() -> void:
+	# Everything you see hangs off one node, so GIANT PINS can scale it all.
+	var looks := Node3D.new()
+	looks.name = "Looks"
+	looks.scale = Vector3.ONE * size
+	add_child(looks)
 	var custom := CustomModels.make(MODEL_ID)
 	if custom != null:
 		custom.name = "Body"
-		add_child(custom)
+		looks.add_child(custom)
 		if not FACE_ON_CUSTOM_MODEL:
 			return
 	else:
 		var body := MeshInstance3D.new()
 		body.name = "Body"
 		body.mesh = pin_mesh()
-		add_child(body)
+		looks.add_child(body)
 	# The face looks back up the lane (+Z), toward the marbles coming in.
 	_face = EyeRig.new()
 	_face.name = "Face"
-	add_child(_face)
+	looks.add_child(_face)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(roundi(position.x * 100.0), roundi(position.z * 100.0)))
 	_face.setup(FACES[rng.randi() % FACES.size()], PIN_WHITE)
@@ -105,7 +131,7 @@ func _build_looks() -> void:
 	mouth.position = Vector3(0, HEAD_Y - 0.05, 0.084)
 	mouth.rotation = Vector3(-0.5, 0, PI / 2)
 	mouth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mouth)
+	looks.add_child(mouth)
 
 
 ## The pin's body, made once and shared by every pin: the PROFILE spun round

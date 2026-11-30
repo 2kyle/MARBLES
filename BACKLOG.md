@@ -49,10 +49,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Online biplane, ghost and run board** *(suggested by Claude)* (November 30, branch `nightly/online-island-extras`)
-  Online guests now see the biplane (and can fly it, with SKY RINGS coins paid on their own computer), the TIME TRIAL clocks and the ghost, and everyone's best run goes up on the RUN RECORDS board.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Online biplane, ghost and run board** *(suggested by Claude)* (November 30, branch `nightly/online-island-extras`)
+  Online guests now see the biplane (and can fly it, with SKY RINGS coins paid on their own computer), the TIME TRIAL clocks and the ghost, and everyone's best run goes up on the RUN RECORDS board.
 
 - **Done** · **Last two WILD FRAMES rules** *(suggested by Claude)* (November 29, branch `nightly/giant-pins-and-fog`)
   GIANT PINS (a rack of 10 huge pins, 3 points each) and FOG (thick fog while the marbles roll, so you only see the lane near you). That completes the new wild frame rules.

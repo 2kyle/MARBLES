@@ -7,7 +7,8 @@ extends Node3D
 ## RUN RECORDS board by the bottom of the run.
 ##
 ## The hub calls update() every physics tick. Only the computer running
-## the hub's physics times runs (the host, online).
+## the hub's physics times runs (the host, online); guests are shown the
+## host's clocks and ghost (see "Online" below).
 ##
 ## GHOST: every run is recorded, and the fastest run ever on this computer
 ## is kept (in `ghost_path`). Whenever someone starts a run, a see-through
@@ -157,7 +158,19 @@ func save_ghost() -> void:
 	cfg.save(ghost_path)
 
 
+## Forget the ghost (an online guest shows the host's ghost instead).
+func clear_ghost() -> void:
+	ghost = PackedVector3Array()
+	ghost_time = 0.0
+	ghost_name = ""
+	_ghost_t = -1.0
+	_place_ghost(0.0)
+
+
+## Race this computer's own best run again (dropping any ghost the host of
+## an online game sent).
 func load_ghost() -> void:
+	clear_ghost()
 	var cfg := ConfigFile.new()
 	if cfg.load(ghost_path) != OK:
 		return
@@ -182,16 +195,21 @@ func ghost_racing() -> bool:
 
 
 func _update_ghost(delta: float) -> void:
+	if _ghost_t >= 0.0 and not ghost.is_empty():
+		_ghost_t += delta
+		# Stays at the finish for a moment, then fades away.
+		if _ghost_t > ghost_time + 1.2:
+			_ghost_t = -1.0
+	_place_ghost(delta)
+
+
+## Put the ghost ball where it is `_ghost_t` seconds into its run.
+func _place_ghost(delta: float) -> void:
 	if _ghost_ball == null:
 		return
 	if _ghost_t < 0.0 or ghost.is_empty():
 		_ghost_ball.visible = false
 		_ghost_tag.visible = false
-		return
-	_ghost_t += delta
-	# Stays at the finish for a moment, then fades away.
-	if _ghost_t > ghost_time + 1.2:
-		_ghost_t = -1.0
 		return
 	var at := ghost_position(minf(_ghost_t, ghost_time))
 	var ahead := ghost_position(minf(_ghost_t + 0.1, ghost_time))
@@ -207,6 +225,26 @@ func _update_ghost(delta: float) -> void:
 			_ghost_ball.basis = Basis(axis.normalized(), roll) * _ghost_ball.basis.orthonormalized()
 	_ghost_ball.global_position = at
 	_ghost_tag.global_position = at + Vector3.UP * 0.75
+
+
+# ------------------------------------------------------------ Online
+#
+# Only the host times runs. Its snapshots carry net_state(), so guests see
+# everyone's clocks and the ghost racing; main.gd sends the ghost's run
+# itself to guests once (an event), as it's too big for every snapshot.
+
+## Host: everyone's clocks and how far the ghost is into its run.
+func net_state() -> Array:
+	return [_running, _last, _last_age, _ghost_t]
+
+
+## Guest: show the host's clocks and ghost.
+func mirror_state(s: Array, delta: float) -> void:
+	_running = s[0]
+	_last = s[1]
+	_last_age = s[2]
+	_ghost_t = s[3]
+	_place_ghost(delta)
 
 
 ## The ghost: a see-through, softly glowing marble with a name tag.

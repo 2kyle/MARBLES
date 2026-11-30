@@ -191,17 +191,28 @@ func _update_rings(delta: float, from: Vector3, to: Vector3) -> void:
 		ring_next += 1
 		if ring_next >= RING_COUNT:
 			var lap := ring_time
-			if best_lap <= 0.0 or lap < best_lap:
-				best_lap = lap
-			PopText.spawn(_hub, at, "LAP! %.1fs" % lap, RING_GOLD, 2.2)
-			LowPoly.confetti(_hub, _hub.to_local(at), 60)
+			show_lap(lap)
 			rings_finished.emit(pilot, lap)
 			ring_next = 0
 			ring_time = -1.0
 		else:
 			PopText.spawn(_hub, at, "%d / %d" % [ring_next, RING_COUNT], RING_GOLD, 2.0)
 		_show_rings()
-	# The arrow floats over the nose and points at the next ring.
+	_aim_pointer()
+
+
+## A lap of all the rings: LAP! and confetti at the last ring. Online
+## guests get this from the host (main.gd), so they see it too.
+func show_lap(seconds: float) -> void:
+	if best_lap <= 0.0 or seconds < best_lap:
+		best_lap = seconds
+	var at: Vector3 = _hub.to_global((rings[RING_COUNT - 1] as Transform3D).origin)
+	PopText.spawn(_hub, at, "LAP! %.1fs" % seconds, RING_GOLD, 2.2)
+	LowPoly.confetti(_hub, _hub.to_local(at), 60)
+
+
+## The arrow floats over the nose and points at the next ring.
+func _aim_pointer() -> void:
 	var aim: Vector3 = _hub.to_global((rings[ring_next] as Transform3D).origin)
 	var tip := to_global(Vector3(0, 2.4, -0.6))
 	_pointer.visible = true
@@ -337,6 +348,48 @@ func update(delta: float) -> void:
 	(get_node("Body") as Node3D).rotation.z = _roll
 	# The ball sits in the cockpit.
 	pilot.global_position = to_global(Vector3(0, 1.45, 0.25))
+
+
+# ------------------------------------------------------------ Online
+#
+# The host's computer flies the plane (whoever is in it, guests too). Its
+# snapshots carry net_state(), and guests call mirror_state() with it, so
+# everyone on the island sees the plane, the pilot and the glowing rings.
+
+## Host: who's flying (index in `marbles`, or -1), where the plane is (hub
+## space), its tilt and the ring race.
+func net_state(marbles: Array) -> Array:
+	return [marbles.find(pilot) if pilot else -1, transform,
+			(get_node("Body") as Node3D).rotation.z, ring_next, ring_time, best_lap]
+
+
+## Guest: put the plane where the host has it.
+func mirror_state(s: Array, marbles: Array, delta: float) -> void:
+	var who: int = s[0]
+	var was := pilot
+	pilot = marbles[who] if who >= 0 and who < marbles.size() else null
+	var xf: Transform3D = s[1]
+	# Slide smoothly between snapshots, but jump on take-off and landing.
+	var k := 1.0 if pilot != was else clampf(delta * 18.0, 0.0, 1.0)
+	var turn := basis.get_rotation_quaternion().slerp(xf.basis.get_rotation_quaternion(), k)
+	transform = Transform3D(Basis(turn), position.lerp(xf.origin, k))
+	(get_node("Body") as Node3D).rotation.z = s[2]
+	(get_node("Sign") as Node3D).visible = pilot == null
+	_prop.rotate_z(delta * (40.0 if pilot else 0.0))
+	var next: int = s[3]
+	if pilot and pilot == was and next > ring_next and next < RING_COUNT:
+		var at: Vector3 = _hub.to_global((rings[next - 1] as Transform3D).origin)
+		PopText.spawn(_hub, at, "%d / %d" % [next, RING_COUNT], RING_GOLD, 2.0)
+	var changed := next != ring_next or pilot != was
+	ring_next = next
+	ring_time = s[4]
+	best_lap = s[5]
+	if changed:
+		_show_rings()
+	if pilot:
+		_aim_pointer()
+	else:
+		_pointer.visible = false
 
 
 ## Back on the ground (leaving the hub).

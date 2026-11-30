@@ -52,6 +52,9 @@ var my_look_ids := {}
 var my_nick := ""
 ## True while the game is over Steam rather than by address.
 var over_steam := false
+## My best TIME TRIAL run in seconds (0 = none yet), sent to the host so it
+## goes up on the island's RUN RECORDS board. Lobby entries carry it as "best".
+var my_best := 0.0
 
 ## Host side: newest input from each remote seat.
 var _inputs := {}        # seat -> {lean: Vector2, counts: Array}
@@ -142,7 +145,7 @@ func _start_host(peer: MultiplayerPeer) -> void:
 	multiplayer.multiplayer_peer = peer
 	role = Role.HOST
 	my_seat = 0
-	lobby = [{"kind": "host", "peer": 1, "name": "P1", "look": my_look_ids, "nick": my_nick}]
+	lobby = [{"kind": "host", "peer": 1, "name": "P1", "look": my_look_ids, "nick": my_nick, "best": my_best}]
 	_rebuild_lobby()
 	hosted.emit()
 
@@ -211,7 +214,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 func _on_connected() -> void:
-	_hello.rpc_id(1, my_look_ids, my_nick)
+	_hello.rpc_id(1, my_look_ids, my_nick, my_best)
 	joined.emit()
 
 
@@ -241,14 +244,14 @@ func _drop(reason: String) -> void:
 # ------------------------------------------------------------ RPCs
 
 @rpc("any_peer", "reliable")
-func _hello(look_ids: Dictionary, nick: String) -> void:
+func _hello(look_ids: Dictionary, nick: String, best: float) -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if has_meta("in_match"):
 		_kick.rpc_id(id, "That game has already started")
 		return
-	lobby.insert(humans(), {"kind": "player", "peer": id, "look": look_ids, "nick": nick.left(24)})
+	lobby.insert(humans(), {"kind": "player", "peer": id, "look": look_ids, "nick": nick.left(24), "best": maxf(best, 0.0)})
 	_rebuild_lobby()
 
 
@@ -293,6 +296,28 @@ func _set_look(look_ids: Dictionary) -> void:
 			lobby[i].look = look_ids
 			_rebuild_lobby()
 			look_changed.emit(i)
+			return
+
+
+## I set a new best TIME TRIAL run: put it on everyone's RUN RECORDS board.
+func send_best(seconds: float) -> void:
+	my_best = seconds
+	if is_host():
+		lobby[0].best = seconds
+		_rebuild_lobby()
+	elif is_client():
+		_set_best.rpc_id(1, seconds)
+
+
+@rpc("any_peer", "reliable")
+func _set_best(seconds: float) -> void:
+	if not is_host() or seconds <= 0.0:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	for s in lobby:
+		if s.peer == id:
+			s.best = seconds
+			_rebuild_lobby()
 			return
 
 

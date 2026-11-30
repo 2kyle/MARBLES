@@ -137,6 +137,8 @@ var traps := Traps.new()
 ## counting), and a short wait so rolling through once doesn't flip twice.
 var hub_ready: Array = [false, false, false, false]
 var _ready_countdown := -1.0
+## Host: which guests have been sent the TIME TRIAL ghost (peer ids).
+var _ghost_sent_to: PackedInt32Array = []
 var _ready_cool: Array = [0.0, 0.0, 0.0, 0.0]
 ## Island camera: seconds since anyone turned it, and the scroll-wheel zoom.
 var _cam_hands_off := 0.0
@@ -415,6 +417,7 @@ func _enter_hub() -> void:
 	table_open = ["", "", "", ""]
 	hub.start(player_count, seat_looks, marble_scene)
 	hub.refresh_trophies(profiles, settings.player_count)
+	hub.trial.load_ghost()   # this computer's own best run (not a host's)
 	_arrive_on_hub()
 	_refresh_gems()
 	_refresh_run_board()
@@ -432,21 +435,61 @@ func _on_run_finished(p: int, seconds: float) -> void:
 		profiles.save_to_disk()
 		LowPoly.confetti(hub, hub.to_local(hub.marbles[p].global_position), 50)
 		_rumble(p, 0.5, 0.7, 0.4)
+		if net.is_host():
+			net.send_best(profiles.best_run(prof))
+	if net.is_host():
+		# Online: the runner's own computer keeps their best (and sends it
+		# back for the board), and a new fastest run is everyone's ghost.
+		net.send_event("run", {"seat": p, "seconds": seconds})
+		if is_equal_approx(hub.trial.ghost_time, seconds):
+			_send_ghost()
 	_refresh_run_board()
 
 
+## Host: send the TIME TRIAL ghost's run to everyone on the island, so the
+## ghost races guests too (the snapshots then say where it is).
+func _send_ghost() -> void:
+	if net.is_host() and not hub.trial.ghost.is_empty():
+		net.send_event("ghost", {"samples": hub.trial.ghost, "seconds": hub.trial.ghost_time,
+				"name": hub.trial.ghost_name})
+
+
+## Guest: the host timed one of our runs. Keep it if it's my best.
+func _on_guest_run(seat: int, seconds: float) -> void:
+	if seat != net.my_seat or profile_of(seat) < 0:
+		return
+	if profiles.record_run(0, seconds):
+		profiles.save_to_disk()
+		if seat < hub.marbles.size():
+			LowPoly.confetti(hub, hub.to_local(hub.marbles[seat].global_position), 50)
+		_rumble(seat, 0.5, 0.7, 0.4)
+		net.send_best(seconds)
+
+
 ## A lap of the biplane's SKY RINGS: coins for the pilot.
-func _on_rings_finished(m: Marble, _seconds: float) -> void:
+func _on_rings_finished(m: Marble, seconds: float) -> void:
 	var p := hub.marbles.find(m)
 	var prof := profile_of(p) if p >= 0 else -1
 	if prof >= 0:
 		profiles.add_coins(prof, Biplane.RING_COINS)
 		profiles.save_to_disk()
 		_rumble(p, 0.4, 0.6, 0.3)
+	# Online: everyone sees the LAP!, and a guest pilot gets the coins on
+	# their own computer.
+	net.send_event("fx", {"kind": "rings", "seat": p, "seconds": seconds})
 
 
 func _refresh_run_board() -> void:
 	var rows := []
+	if net.active():
+		# Online: everyone here, with the best run from their own computer.
+		for i in net.lobby.size():
+			var s: Dictionary = net.lobby[i]
+			if s.kind != "bot" and s.get("best", 0.0) > 0.0:
+				var nick: String = s.get("nick", "")
+				rows.append([nick if nick != "" else s.name, s.best, Color.WHITE])
+		hub.trial.show_records(rows)
+		return
 	for prof in profiles.seats.size():
 		var best := profiles.best_run(prof)
 		if best > 0.0:
@@ -548,12 +591,17 @@ func _enter_online_hub() -> void:
 	table_open = ["", "", "", ""]
 	hub.start(player_count, seat_looks, marble_scene, _hub_names())
 	hub.refresh_trophies(profiles, 1)
+	if net.is_client():
+		hub.trial.clear_ghost()   # the host's ghost arrives next
 	_arrive_on_hub()
 	_refresh_gems()
+	_refresh_run_board()
 	steam.presence("On the island with friends")
 	menu.toast("Roll through the PLAY arch when you're ready.  Esc: lobby and invites")
 	if net.is_host():
 		net.send_event("hub", {})
+		_send_ghost()
+		_ghost_sent_to = multiplayer.get_peers()
 
 
 ## Names over the marbles: Steam names, or P1, P2...
@@ -578,9 +626,17 @@ func _on_lobby_changed_in_hub() -> void:
 	for i in range(player_count, 4):
 		hub_ready[i] = false
 	hub.sync_marbles(player_count, seat_looks, marble_scene, _hub_names())
+	_refresh_run_board()
 	if net.is_host():
 		_check_all_ready()
 		net.send_event("hub", {})
+		# Someone new: send them the ghost too.
+		var peers := multiplayer.get_peers()
+		for id in peers:
+			if not _ghost_sent_to.has(id):
+				_send_ghost()
+				break
+		_ghost_sent_to = peers
 
 
 ## Rolled through the PLAY arch online: ready (or not ready any more).
@@ -1667,6 +1723,7 @@ func seat_held(p: int, button: String) -> bool:
 
 func _on_host_requested() -> void:
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
+	net.my_best = profiles.best_run(0)
 	net.bot_count = settings.bot_count
 	if net.host() != OK:
 		menu.toast("Couldn't host (is the game already running?)")
@@ -1674,6 +1731,7 @@ func _on_host_requested() -> void:
 
 func _on_steam_host_requested() -> void:
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
+	net.my_best = profiles.best_run(0)
 	net.bot_count = settings.bot_count
 	if not net.host_steam():
 		menu.toast(steam.problem if steam.problem != "" else "Steam isn't available")
@@ -1687,6 +1745,7 @@ func _join_steam_lobby(lobby_id: int) -> void:
 	if state != State.MENU or net.active():
 		show_title()
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
+	net.my_best = profiles.best_run(0)
 	if net.join_steam(lobby_id):
 		menu.back_to_online()
 		menu.toast("Joining your friend's game...")
@@ -1694,6 +1753,7 @@ func _join_steam_lobby(lobby_id: int) -> void:
 
 func _on_join_requested(address: String) -> void:
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
+	net.my_best = profiles.best_run(0)
 	# "address" or "address:port"
 	address = address.strip_edges()
 	var port := NetSession.DEFAULT_PORT
@@ -1770,7 +1830,8 @@ func _make_snapshot() -> Dictionary:
 			hm.append([m.global_position, m.quaternion])
 		var ball := hub.sports.ball()
 		return {"hub": hm, "ball": [ball.global_position, ball.quaternion],
-				"rd": hub_ready, "rc": _ready_countdown}
+				"rd": hub_ready, "rc": _ready_countdown,
+				"pl": hub.plane.net_state(hub.marbles), "tt": hub.trial.net_state()}
 	var ms := []
 	for m in marbles:
 		ms.append([m.global_position, m.quaternion, m.arrived, m.out, m.trapped_by])
@@ -1824,6 +1885,18 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 				hub.sports.show_basket(data.count)
 				if data.seat == net.my_seat:
 					Achievements.unlock("NOTHING_BUT_NET")
+			elif state == State.HUB and data.kind == "rings":
+				hub.plane.show_lap(data.seconds)
+				if data.seat == net.my_seat and profile_of(data.seat) >= 0:
+					profiles.add_coins(0, Biplane.RING_COINS)
+					profiles.save_to_disk()
+					_rumble(data.seat, 0.4, 0.6, 0.3)
+		"run":
+			if state == State.HUB:
+				_on_guest_run(data.seat, data.seconds)
+		"ghost":
+			if hub:
+				hub.trial.set_ghost(data.samples, data.seconds, data.name)
 		"screen":
 			if data.seat == net.my_seat and state == State.HUB and not closet.is_open() and not crate_screen.is_open():
 				if data.kind == "closet":
@@ -1916,10 +1989,15 @@ func _client_process(delta: float) -> void:
 		_client_screens()
 		# Steer relative to my own camera, sent as an island direction.
 		var lean := Vector2.ZERO if busy else Controls.read_lean(0)
-		var cam := camera.global_basis
-		var flat := Basis(Vector3.UP, atan2(cam.z.x, cam.z.z))
-		var world := flat * Vector3(lean.x, 0, lean.y)
-		net.send_input(Vector2(world.x, world.z), 0)
+		var me := net.my_seat
+		if me < hub.marbles.size() and hub.plane.pilot == hub.marbles[me]:
+			# Flying the biplane: the stick itself (turn, nose up/down).
+			net.send_input(lean, 0)
+		else:
+			var cam := camera.global_basis
+			var flat := Basis(Vector3.UP, atan2(cam.z.x, cam.z.z))
+			var world := flat * Vector3(lean.x, 0, lean.y)
+			net.send_input(Vector2(world.x, world.z), 0)
 	elif state != State.MENU and not busy:
 		net.send_input(Controls.read_lean(0), 0)
 	elif state != State.MENU:
@@ -1994,6 +2072,10 @@ func _apply_hub_snapshot(snap: Dictionary, delta: float) -> void:
 	var ball := hub.sports.ball()
 	ball.global_position = ball.global_position.lerp(snap.ball[0], k)
 	ball.quaternion = ball.quaternion.slerp(snap.ball[1], k)
+	if snap.has("pl"):
+		hub.plane.mirror_state(snap.pl, hub.marbles, delta)
+	if snap.has("tt"):
+		hub.trial.mirror_state(snap.tt, delta)
 	if snap.rd != hub_ready:
 		hub_ready = snap.rd.duplicate()
 		_refresh_ready_tags()

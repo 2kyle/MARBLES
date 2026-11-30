@@ -4,6 +4,8 @@ extends SceneTree
 ## checks this copy of the game matches what the host printed.
 ## With "-- replay" (the host makes a strike in frame 1) it checks it
 ## watches the host's strike replay: bars on, pins moving, then the scores.
+## With "-- island" (see net_host.gd) it flies the host's biplane and checks
+## it sees the plane, the LAP! coins, its run, the ghost and the run board.
 
 var game: Node
 var _fails := 0
@@ -20,10 +22,16 @@ var _replay_progress := 0.0
 var _pin_path := 0.0
 var _pin_last := Vector3.ZERO
 var _left_replay_to := -1
+var _island_mode := OS.get_cmdline_user_args().has("island")
+var _seen := {}
+var _coins_before := -1
+var _best_before := 0.0
 var fake: Object
 
 
 func _initialize() -> void:
+	TimeTrial.ghost_path = "user://test_ghost_net_client.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TimeTrial.ghost_path))
 	game = load("res://scenes/main.tscn").instantiate()
 	if _steam_mode:
 		fake = load("res://tests/fake_steam.gd").new()
@@ -55,6 +63,8 @@ func _process(_delta: float) -> bool:
 		return _finish()
 	if _quit_at > 0 and _ticks >= _quit_at:
 		return _finish()
+	if _island_mode:
+		return _island_step()
 	if game.state == game.State.HUB and not _hub_seen:
 		_hub_seen = true
 		check("joining puts me on the host's island", game.net.is_client())
@@ -106,7 +116,64 @@ func _process(_delta: float) -> bool:
 	return false
 
 
+## "-- island": watch for everything the host's island test does.
+func _island_step() -> bool:
+	if game.state != game.State.HUB or not game.net.is_client():
+		return false
+	var hub: Hub = game.hub
+	var me: int = game.net.my_seat
+	if _coins_before < 0:
+		_coins_before = game.profiles.coins(0)
+		_best_before = game.profiles.best_run(0)
+		game.profiles.seats[0].best_run = 0.0
+	var right := Controls.action_name(0, "right")
+	if me < hub.marbles.size() and hub.plane.pilot == hub.marbles[me]:
+		_seen["flying"] = true
+		Input.action_press(right)
+		if hub.to_local(hub.plane.global_position).y > 5.0 and not (hub.plane.get_node("Sign") as Node3D).visible:
+			_seen["plane moves"] = true
+		if hub.plane._pointer.visible and hub.plane.race_text().begins_with("SKY RINGS"):
+			_seen["ring arrow"] = true
+	else:
+		Input.action_release(right)
+	if game.profiles.coins(0) == _coins_before + Biplane.RING_COINS:
+		_seen["lap coins"] = true
+	if hub.plane.best_lap > 21.0:
+		_seen["lap"] = true
+	if hub.trial.just_finished(me) > 0.0:
+		_seen["finish clock"] = true
+	if is_equal_approx(game.profiles.best_run(0), 8.5):
+		_seen["my best"] = true
+	if hub.trial.ghost_racing() and hub.trial.ghost_name == "P2":
+		_seen["ghost"] = true
+	if hub.trial._board.text.contains("8.50"):
+		_seen["board"] = true
+	if _seen.size() >= 9 or _ticks > 120 * 90:
+		return _finish()
+	return false
+
+
 func _finish() -> bool:
+	if _island_mode:
+		check("I fly the host's biplane", _seen.has("flying"))
+		check("I see the plane take off with me in it", _seen.has("plane moves"))
+		check("I see the arrow to the next ring and the SKY RINGS line", _seen.has("ring arrow"))
+		check("I see the LAP!", _seen.has("lap"))
+		check("a lap pays me %d coins on my computer" % Biplane.RING_COINS, _seen.has("lap coins"))
+		check("my TIME TRIAL clock shows FINISH", _seen.has("finish clock"))
+		check("the host's timing of my run is saved as my best", _seen.has("my best"))
+		check("the host's ghost races on my screen", _seen.has("ghost"))
+		check("my RUN RECORDS board shows my run", _seen.has("board"))
+		check("the host's ghost isn't saved over mine",
+				not FileAccess.file_exists(TimeTrial.ghost_path))
+		# Leave this computer's save as it was.
+		game.profiles.seats[0].best_run = _best_before
+		game.profiles.add_coins(0, _coins_before - game.profiles.coins(0))
+		game.profiles.save_to_disk()
+		print("CLIENT " + ("all passed" if _fails == 0 else "%d FAILED" % _fails))
+		game.net.leave()
+		quit(1 if _fails > 0 else 0)
+		return true
 	check("was on the island before the match", _hub_seen)
 	check("saw two frames' results", _result_frames.size() >= 2)
 	check("first-frame achievement on this computer too", Achievements.has("FIRST_FRAME"))

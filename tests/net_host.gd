@@ -7,6 +7,10 @@ extends SceneTree
 ## a Steam lobby, a friend invite, rich presence and achievements.
 ## With "-- replay" it knocks every pin down for the host in frame 1, so the
 ## strike replay plays online (the client checks it watches it too).
+## With "-- island" it stays on the island instead of playing a match: the
+## friend flies the biplane and clears the SKY RINGS, and sets a TIME TRIAL
+## run that becomes everyone's ghost and goes up on the RUN RECORDS board
+## (the client checks it sees all that on its own screen).
 
 var game: Node
 var _fails := 0
@@ -20,12 +24,18 @@ var _guest_start := Vector3.ZERO
 var _back_at := -1
 var _steam_mode := OS.get_cmdline_user_args().has("steam")
 var _replay_mode := OS.get_cmdline_user_args().has("replay")
+var _island_mode := OS.get_cmdline_user_args().has("island")
+var _island_at := -1
+var _best_back := false
+var _board_ok := false
 var _knocked := false
 var _replay_seen := false
 var fake: Object
 
 
 func _initialize() -> void:
+	TimeTrial.ghost_path = "user://test_ghost_net_host.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TimeTrial.ghost_path))
 	game = load("res://scenes/main.tscn").instantiate()
 	if _steam_mode:
 		fake = load("res://tests/fake_steam.gd").new()
@@ -64,6 +74,8 @@ func _process(_delta: float) -> bool:
 	if _ticks > 120 * 240:
 		print("HOST timed out in state %d" % game.state)
 		return _finish()
+	if _island_mode:
+		return _island_step()
 	if not _started:
 		if _ready_at < 0 and game.net.humans() == 2 and game.net.lobby.size() == 3:
 			check("lobby: host, player, bot " + str(game.net.lobby.map(func(s): return s.kind)),
@@ -123,6 +135,61 @@ func _process(_delta: float) -> bool:
 	if not _left_seen and game.net.lobby.size() == 3 and game.net.lobby[1].get("left", false):
 		_left_seen = true
 		check("client's seat handed to a bot", game.is_bot(1))
+	return false
+
+
+## "-- island": the friend flies the plane and sets a run, all on the island.
+func _island_step() -> bool:
+	var hub: Hub = game.hub
+	if _island_at < 0:
+		if game.state == game.State.HUB and game.net.humans() == 2 and hub.marbles.size() == 2:
+			_island_at = _ticks
+		return false
+	var t := _ticks - _island_at
+	if t > 840:
+		# The friend's computer sends their best back; they leave once
+		# they've seen everything.
+		if is_equal_approx(game.net.lobby[1].get("best", 0.0) if game.net.lobby.size() > 1 else 0.0, 8.5):
+			_best_back = true
+		if hub.trial._board.text.contains("8.50"):
+			_board_ok = true
+		if game.net.humans() < 2 or t > 120 * 60:
+			check("the friend's best run came back from their computer", _best_back)
+			check("the RUN RECORDS board shows it", _board_ok)
+			print("HOST " + ("all passed" if _fails == 0 else "%d FAILED" % _fails))
+			quit(1 if _fails > 0 else 0)
+			return true
+		return false
+	if hub.marbles.size() < 2:
+		check("the friend stayed on the island", false)
+		quit(1)
+		return true
+	var guest: Marble = hub.marbles[1]
+	if t == 120:
+		# Roll the friend's marble into the cockpit.
+		guest.global_position = hub.plane.global_transform * Vector3(0, 0.7, 0.4)
+	elif t == 240:
+		check("the friend's marble climbed into the biplane", hub.plane.pilot == guest)
+	elif t == 720:
+		check("the friend steers the plane with their stick (%.2f)" % hub.plane.steer.x, hub.plane.steer.x > 0.5)
+		check("the plane took off", hub.to_local(hub.plane.global_position).y > 5.0)
+		# A lap of the rings (flying all eight takes a minute; see sim_plane.gd).
+		hub.plane.show_lap(21.5)
+		hub.plane.rings_finished.emit(guest, 21.5)
+	elif t == 840:
+		hub.plane.bail()
+		# The friend's TIME TRIAL run, down the middle of the practice run.
+		var trial := hub.trial
+		var samples := PackedVector3Array()
+		var len := trial.course.length()
+		var steps := int(8.5 / TimeTrial.GHOST_STEP)
+		for k in steps + 1:
+			samples.append(trial._to_course(trial.course.world_frame_at(len * k / steps).origin + Vector3.UP * 0.3))
+		trial.set_ghost(samples, 8.5, "P2")
+		trial._last[1] = 8.5   # the clock shows FINISH for a moment
+		trial._last_age[1] = 0.0
+		game._on_run_finished(1, 8.5)
+		trial._ghost_t = 0.0   # the ghost sets off, as when the next run starts
 	return false
 
 

@@ -136,7 +136,7 @@ A match is 10 frames. Every match starts on a new random track that winds left a
 
 On the hub's practice run, the clock starts as your marble rolls away from the top pad and stops at the bottom; a little timer shows at the top of the screen, with your best time next to it. Falling off (or taking a shortcut) cancels the run. Your best time is saved in your profile, and the **RUN RECORDS** board beside the bottom of the run shows the fastest. A new best gets a "NEW BEST RUN!" message and confetti. The code is in `scripts/time_trial.gd`.
 
-**Ghost:** the fastest run ever on this computer is recorded, and whenever someone starts a run a see-through blue **ghost marble** (with a tag like "GHOST P1 6.02s") races down beside them, replaying that run, so you can see exactly where you're winning or losing time. Beat it and your run becomes the new ghost. It's saved in `user://ghost_run.cfg` (delete that file to clear it). On an online island only the host sees the ghost for now.
+**Ghost:** the fastest run ever on this computer is recorded, and whenever someone starts a run a see-through blue **ghost marble** (with a tag like "GHOST P1 6.02s") races down beside them, replaying that run, so you can see exactly where you're winning or losing time. Beat it and your run becomes the new ghost. It's saved in `user://ghost_run.cfg` (delete that file to clear it). On an online island the ghost is the host's fastest run (guests' runs count too), and everyone sees it race. A guest's own ghost file is left alone and comes back when they play on their own island again.
 
 ### Hopping and gaps
 
@@ -178,6 +178,7 @@ How it works: the host's computer runs the whole game (physics, pins, scoring an
 - If someone leaves mid-match, a bot takes over their seat and the match carries on. If the host leaves, the match ends for everyone.
 - People can't join a match that has already started (they can join once everyone's back on the island), and retrying a frame is turned off online.
 - On the island the host runs the physics too. Each guest opens their closet and crates on their own screen; the new look shows up for everyone when they close it.
+- **Biplane, ghost and run board online.** Anyone on the island can fly the biplane, guests too: everyone sees the plane, who's in it, the glowing SKY RINGS and the gold arrow, and a guest who clears a lap gets the 20 coins on their own computer. The TIME TRIAL clock and the ghost show for everyone. A guest's run is timed by the host and saved as their best on their own computer, and the **RUN RECORDS** board shows the best run of everyone on the island (with Steam names), so you can race your friends' times.
 - The networking is in `scripts/net.gd`; `main.gd` decides what to send and does what the host says. Steam and an address only differ in how the connection is made: everything after that is the same code.
 
 ### Achievements
@@ -603,7 +604,7 @@ tests/
   sim_jungle.gd      checks the jungle: mushroom bounces, the hollow log, the cliff climb, secret gems and coins
   hub_view.gd        takes screenshots of the hub from any camera spot (not a test)
   find_clipping.gd   lists scenery poking into other scenery (or into the lane), worst first (not a test)
-  net_host.gd, net_client.gd, run_net_test.sh   plays an online match between two copies of the game (`replay` also checks guests watch the strike replay)
+  net_host.gd, net_client.gd, run_net_test.sh   plays an online match between two copies of the game (`replay` also checks guests watch the strike replay; `island` checks a guest flies the biplane, sees the ghost and gets on the run board)
 ```
 
 `main.gd` makes every decision (physics, who arrived first, who gets each pin). Each seat is a person at this computer, a bot, or (online) someone on another computer, and their input only reaches the game through `seat_lean()` and `seat_pressed()`. Online, the host runs `main.gd` as usual and fills those in from the network; the other computers copy what the host sends.
@@ -644,6 +645,7 @@ godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay
+GODOT=godot tests/run_net_test.sh island
 ```
 
 To hunt for clipping (things poking through each other), run the clipping finder on the hub or on a match world (0 beach, 1 city, 2 caves, 3 snow, 4 clouds) with a track seed. The `-d` matters: it lets the finder see which bit of code built each shape.

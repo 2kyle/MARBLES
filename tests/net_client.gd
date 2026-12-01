@@ -5,7 +5,8 @@ extends SceneTree
 ## With "-- replay" (the host makes a strike in frame 1) it checks it
 ## watches the host's strike replay: bars on, pins moving, then the scores.
 ## With "-- island" (see net_host.gd) it flies the host's biplane and checks
-## it sees the plane, the LAP! coins, its run, the ghost and the run board.
+## it sees the plane, the LAP! coins, its run, the ghost and the run board,
+## and its SKEE-JUMP game: pop-ups, coins, the achievement and HIGH SCORES.
 
 var game: Node
 var _fails := 0
@@ -26,6 +27,7 @@ var _island_mode := OS.get_cmdline_user_args().has("island")
 var _seen := {}
 var _coins_before := -1
 var _best_before := 0.0
+var _skee_before := 0
 var fake: Object
 
 
@@ -126,6 +128,8 @@ func _island_step() -> bool:
 		_coins_before = game.profiles.coins(0)
 		_best_before = game.profiles.best_run(0)
 		game.profiles.seats[0].best_run = 0.0
+		_skee_before = game.profiles.skee_best(0)
+		game.profiles.seats[0].skee_best = 0
 	var right := Controls.action_name(0, "right")
 	if me < hub.marbles.size() and hub.plane.pilot == hub.marbles[me]:
 		_seen["flying"] = true
@@ -148,7 +152,16 @@ func _island_step() -> bool:
 		_seen["ghost"] = true
 	if hub.trial._board.text.contains("8.50"):
 		_seen["board"] = true
-	if _seen.size() >= 9 or _ticks > 120 * 90:
+	var skee := hub.sports.skee
+	if skee._board.text.contains("SCORE 100") and skee._board.text.begins_with("P%d" % (me + 1)):
+		_seen["skee ball"] = true
+	if game.profiles.skee_best(0) == 300 and Achievements.has("PERFECT_300"):
+		_seen["skee 300"] = true
+	if game.profiles.coins(0) == _coins_before + Biplane.RING_COINS + 30:
+		_seen["skee coins"] = true
+	if skee.scores_text().contains("300"):
+		_seen["skee board"] = true
+	if _seen.size() >= 13 or _ticks > 120 * 90:
 		return _finish()
 	return false
 
@@ -164,10 +177,15 @@ func _finish() -> bool:
 		check("the host's timing of my run is saved as my best", _seen.has("my best"))
 		check("the host's ghost races on my screen", _seen.has("ghost"))
 		check("my RUN RECORDS board shows my run", _seen.has("board"))
+		check("I see my SKEE-JUMP balls land on the machine's scoreboard", _seen.has("skee ball"))
+		check("my perfect 300 is saved and unlocks PERFECT 300", _seen.has("skee 300"))
+		check("a 300 game pays me 30 coins on my computer", _seen.has("skee coins"))
+		check("my HIGH SCORES board shows my 300", _seen.has("skee board"))
 		check("the host's ghost isn't saved over mine",
 				not FileAccess.file_exists(TimeTrial.ghost_path))
 		# Leave this computer's save as it was.
 		game.profiles.seats[0].best_run = _best_before
+		game.profiles.seats[0].skee_best = _skee_before
 		game.profiles.add_coins(0, _coins_before - game.profiles.coins(0))
 		game.profiles.save_to_disk()
 		print("CLIENT " + ("all passed" if _fails == 0 else "%d FAILED" % _fails))

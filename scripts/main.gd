@@ -421,6 +421,7 @@ func _enter_hub() -> void:
 	_arrive_on_hub()
 	_refresh_gems()
 	_refresh_run_board()
+	_refresh_skee_board()
 
 
 ## Show which secret gems everyone here has already found (they come back
@@ -537,6 +538,7 @@ func _ensure_hub() -> void:
 	hub.sports.goal_scored.connect(_on_goal_scored)
 	hub.sports.basket_made.connect(_on_basket_made)
 	hub.sports.skee.game_over.connect(_on_skee_game_over)
+	hub.sports.skee.ball_scored.connect(_on_skee_ball)
 	hub.trial.finished.connect(_on_run_finished)
 	hub.plane.rings_finished.connect(_on_rings_finished)
 
@@ -596,6 +598,7 @@ func _enter_online_hub() -> void:
 	_arrive_on_hub()
 	_refresh_gems()
 	_refresh_run_board()
+	_refresh_skee_board()
 	steam.presence("On the island with friends")
 	menu.toast("Roll through the PLAY arch when you're ready.  Esc: lobby and invites")
 	if net.is_host():
@@ -627,6 +630,7 @@ func _on_lobby_changed_in_hub() -> void:
 		hub_ready[i] = false
 	hub.sync_marbles(player_count, seat_looks, marble_scene, _hub_names())
 	_refresh_run_board()
+	_refresh_skee_board()
 	if net.is_host():
 		_check_all_ready()
 		net.send_event("hub", {})
@@ -713,13 +717,50 @@ func _on_goal_scored(team: String) -> void:
 	net.send_event("fx", {"kind": "goal", "team": team, "score": hub.sports.score})
 
 
-## A game of SKEE-JUMP finished: a coin for every 10 points.
+## A game of SKEE-JUMP finished: a coin for every 10 points, a new best
+## goes up on the HIGH SCORES board, and a perfect 300 is an achievement.
+## (Online guests get theirs on their own computer, see _skee_reward.)
 func _on_skee_game_over(p: int, score: int) -> void:
 	var prof := profile_of(p)
+	if prof >= 0:
+		_skee_reward(p, prof, score)
+
+
+## Host: one SKEE-JUMP ball's result. Online, guests see it too.
+func _on_skee_ball(p: int, points: int, balls: int, score: int, at: Vector3) -> void:
+	net.send_event("fx", {"kind": "skee", "seat": p, "points": points, "balls": balls, "score": score, "at": at})
+
+
+## Coins, high score and achievement for a SKEE-JUMP game played by the
+## person at seat `p` (profile `prof` on this computer).
+func _skee_reward(p: int, prof: int, score: int) -> void:
 	var coins := score / 10
-	if prof >= 0 and coins > 0:
+	if coins > 0:
 		profiles.add_coins(prof, coins)
-		profiles.save_to_disk()
+	if score >= SkeeJump.PERFECT:
+		Achievements.unlock("PERFECT_300")
+		_rumble(p, 0.8, 1.0, 0.6)
+	if profiles.record_skee(prof, score) and net.active():
+		net.send_skee(score)
+	profiles.save_to_disk()
+	_refresh_skee_board()
+
+
+## The SKEE-JUMP HIGH SCORES board: each player's best game.
+func _refresh_skee_board() -> void:
+	if hub == null:
+		return
+	var rows := []
+	if net.active():
+		# Online: everyone here, with the best game from their own computer.
+		for s in net.lobby:
+			if s.kind != "bot" and s.get("skee", 0) > 0:
+				var nick: String = s.get("nick", "")
+				rows.append([nick if nick != "" else s.name, s.skee])
+	else:
+		for prof in profiles.seats.size():
+			rows.append(["P%d" % (prof + 1), profiles.skee_best(prof)])
+	hub.sports.skee.show_scores(rows)
 
 
 func _on_basket_made(p: int) -> void:
@@ -1724,6 +1765,7 @@ func seat_held(p: int, button: String) -> bool:
 func _on_host_requested() -> void:
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
 	net.my_best = profiles.best_run(0)
+	net.my_skee = profiles.skee_best(0)
 	net.bot_count = settings.bot_count
 	if net.host() != OK:
 		menu.toast("Couldn't host (is the game already running?)")
@@ -1732,6 +1774,7 @@ func _on_host_requested() -> void:
 func _on_steam_host_requested() -> void:
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
 	net.my_best = profiles.best_run(0)
+	net.my_skee = profiles.skee_best(0)
 	net.bot_count = settings.bot_count
 	if not net.host_steam():
 		menu.toast(steam.problem if steam.problem != "" else "Steam isn't available")
@@ -1746,6 +1789,7 @@ func _join_steam_lobby(lobby_id: int) -> void:
 		show_title()
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
 	net.my_best = profiles.best_run(0)
+	net.my_skee = profiles.skee_best(0)
 	if net.join_steam(lobby_id):
 		menu.back_to_online()
 		menu.toast("Joining your friend's game...")
@@ -1754,6 +1798,7 @@ func _join_steam_lobby(lobby_id: int) -> void:
 func _on_join_requested(address: String) -> void:
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
 	net.my_best = profiles.best_run(0)
+	net.my_skee = profiles.skee_best(0)
 	# "address" or "address:port"
 	address = address.strip_edges()
 	var port := NetSession.DEFAULT_PORT
@@ -1891,6 +1936,10 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 					profiles.add_coins(0, Biplane.RING_COINS)
 					profiles.save_to_disk()
 					_rumble(data.seat, 0.4, 0.6, 0.3)
+			elif state == State.HUB and data.kind == "skee":
+				hub.sports.skee.show_ball(data.seat, data.points, data.balls, data.score, data.at)
+				if data.balls >= SkeeJump.BALLS and profile_of(data.seat) >= 0:
+					_skee_reward(data.seat, 0, data.score)
 		"run":
 			if state == State.HUB:
 				_on_guest_run(data.seat, data.seconds)

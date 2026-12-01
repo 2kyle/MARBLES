@@ -9,8 +9,9 @@ extends SceneTree
 ## strike replay plays online (the client checks it watches it too).
 ## With "-- island" it stays on the island instead of playing a match: the
 ## friend flies the biplane and clears the SKY RINGS, and sets a TIME TRIAL
-## run that becomes everyone's ghost and goes up on the RUN RECORDS board
-## (the client checks it sees all that on its own screen).
+## run that becomes everyone's ghost and goes up on the RUN RECORDS board,
+## then rolls a perfect 300 at SKEE-JUMP that goes up on the HIGH SCORES
+## board (the client checks it sees all that on its own screen).
 
 var game: Node
 var _fails := 0
@@ -28,6 +29,8 @@ var _island_mode := OS.get_cmdline_user_args().has("island")
 var _island_at := -1
 var _best_back := false
 var _board_ok := false
+var _skee_back := false
+var _skee_board_ok := false
 var _knocked := false
 var _replay_seen := false
 var fake: Object
@@ -147,6 +150,13 @@ func _island_step() -> bool:
 		return false
 	var t := _ticks - _island_at
 	if t > 840:
+		if t in [960, 1000, 1040] and hub.marbles.size() > 1:
+			# The friend's SKEE-JUMP game: three balls in the 100 strip.
+			hub.sports.skee._score(hub.marbles[1], 3.6)
+		if game.net.lobby.size() > 1 and game.net.lobby[1].get("skee", 0) == 300:
+			_skee_back = true
+		if hub.sports.skee.scores_text().contains("300"):
+			_skee_board_ok = true
 		# The friend's computer sends their best back; they leave once
 		# they've seen everything.
 		if is_equal_approx(game.net.lobby[1].get("best", 0.0) if game.net.lobby.size() > 1 else 0.0, 8.5):
@@ -156,6 +166,8 @@ func _island_step() -> bool:
 		if game.net.humans() < 2 or t > 120 * 60:
 			check("the friend's best run came back from their computer", _best_back)
 			check("the RUN RECORDS board shows it", _board_ok)
+			check("the friend's SKEE-JUMP 300 came back from their computer", _skee_back)
+			check("the HIGH SCORES board shows it", _skee_board_ok)
 			print("HOST " + ("all passed" if _fails == 0 else "%d FAILED" % _fails))
 			quit(1 if _fails > 0 else 0)
 			return true

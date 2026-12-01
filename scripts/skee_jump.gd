@@ -8,13 +8,25 @@ extends Node3D
 ## reaches about the 50; the 100 needs a well-timed hop off the kicker.
 ##
 ## Three balls a game; after each one the machine puts you back at the
-## start. At the end of a game you get a coin for every 10 points.
+## start. At the end of a game you get a coin for every 10 points, and a
+## perfect 300 (three 100s) unlocks the PERFECT 300 achievement.
+##
+## Beside the scoring board stands a HIGH SCORES board with each player's
+## best game (main.gd fills it in from the saved profiles, or online from
+## everyone's own computer).
+##
+## Online, only the host's copy watches the marbles (guests' marbles are
+## moved by the host). The host passes each ball's result on, and guests
+## call show_ball() with it, so everyone sees the same pop-ups and board.
 ##
 ## Built in code like the rest of the island. Lane space: the lane runs
 ## along -X from the start pad (x = START_X) to the back net.
 
 ## A player finished a game of three balls with `score` points.
 signal game_over(player: int, score: int)
+## A ball landed (or fell short / went over): `balls` thrown so far this
+## game and the `score` so far, with where it landed in world space.
+signal ball_scored(player: int, points: int, balls: int, score: int, at: Vector3)
 
 const START_X := 4.2
 ## The kicker ramp runs from here...
@@ -27,6 +39,12 @@ const BOARD_END := -9.8
 const LANE_HALF := 0.75
 const BOARD_HALF := 1.5
 const BALLS := 3
+## A perfect game: a 100 with every ball.
+const PERFECT := 300
+## Where the HIGH SCORES board stands (beside the board, on the side away
+## from the soccer pitch), and how many players it lists.
+const SCORES_AT := Vector3(-1.6, 0, 3.1)
+const SCORES_ROWS := 4
 ## Scoring bands: [metres past the kicker it starts, points, colour].
 ## Anything closer than the first is SHORT, past the last is OVER.
 const BANDS := [
@@ -49,6 +67,7 @@ var _state := {}
 var _games := {}
 var best := 0
 var _board: Label3D
+var _scores: Label3D
 var _last_player := -1
 
 
@@ -58,9 +77,11 @@ func build() -> void:
 	_scoring_board()
 	_sign()
 	_scoreboard()
+	_high_scores()
 	_zone = LowPoly.marble_zone(self, Vector3(START_X - BOARD_END + 1.0, 3.0, BOARD_HALF * 2.0 + 0.6),
 			Vector3((START_X + BOARD_END) / 2.0, 1.5, 0), func(_m): pass)
 	_refresh()
+	show_scores([])
 
 
 ## Where a marble starts a ball, in world space.
@@ -110,35 +131,82 @@ func _track(m: Marble, delta: float) -> void:
 
 func _score(m: Marble, past: float) -> void:
 	var points := 0
-	var word := "SHORT!"
-	var color := Color(0.8, 0.8, 0.85)
 	for b in BANDS:
 		if past >= b[0]:
 			points = b[1]
-			color = b[2]
-			word = "OVER!" if points == 0 else "%d!" % points
-	if points == 100:
-		word = "100!!"
-		LowPoly.confetti(self, m.global_position + Vector3.UP * 0.5)
-	PopText.spawn(self, m.global_position + Vector3.UP * 0.9, word, color.lightened(0.3), 1.3)
-	print_verbose("SKEE-JUMP: P%d landed %.2f m past the kicker: %s" % [m.player_id + 1, past, word])
 	var p := m.player_id
 	var g: Dictionary = _games.get(p, {"balls": 0, "score": 0})
 	g.balls += 1
 	g.score += points
 	_games[p] = g
-	_last_player = p
+	print_verbose("SKEE-JUMP: P%d landed %.2f m past the kicker: %d" % [p + 1, past, points])
+	show_ball(p, points, g.balls, g.score, m.global_position)
+	ball_scored.emit(p, points, g.balls, g.score, m.global_position)
 	if g.balls >= BALLS:
-		best = maxi(best, g.score)
-		game_over.emit(p, g.score)
-		PopText.spawn(self, to_global(Vector3(BOARD_END + 1.0, 2.6, 0)), "GAME! %d\n+%d COINS" % [g.score, g.score / 10], Color(1.0, 0.85, 0.35), 1.6)
 		_games.erase(p)
-		_refresh(g.score, BALLS)
+		game_over.emit(p, g.score)
+
+
+## Show one ball's result: the pop-up where it landed, the machine's
+## scoreboard, and GAME! after the last ball. The host calls this itself;
+## online guests call it with what the host sent.
+func show_ball(p: int, points: int, balls: int, score: int, at: Vector3) -> void:
+	var word := "SHORT!"
+	var color := Color(0.8, 0.8, 0.85)
+	if points > 0 or not _short_landing(at):
+		# Zero points past the bands is the back net: OVER!
+		for b in BANDS:
+			if b[1] == points:
+				color = b[2]
+				word = "OVER!" if points == 0 else "%d!" % points
+	if points == 100:
+		word = "100!!"
+		LowPoly.confetti(self, to_local(at) + Vector3.UP * 0.5)
+	PopText.spawn(self, at + Vector3.UP * 0.9, word, color.lightened(0.3), 1.3)
+	_last_player = p
+	if balls < BALLS:
+		_refresh(score, balls)
+		return
+	best = maxi(best, score)
+	var back := to_global(Vector3(BOARD_END + 1.0, 2.6, 0))
+	if score >= PERFECT:
+		PopText.spawn(self, back, "PERFECT 300!!\n+%d COINS" % (score / 10), Color(1.0, 0.45, 0.7), 2.0)
+		LowPoly.confetti(self, Vector3(BOARD_END + 1.5, 2.0, 0), 140)
 	else:
-		_refresh(g.score, g.balls)
+		PopText.spawn(self, back, "GAME! %d\n+%d COINS" % [score, score / 10], Color(1.0, 0.85, 0.35), 1.6)
+	_refresh(score, BALLS)
+
+
+## True if a ball at `at` (world space) stopped before the scoring bands
+## rather than sailing over them, so a 0 says SHORT! not OVER!.
+func _short_landing(at: Vector3) -> bool:
+	return KICK_TO - to_local(at).x < BANDS[BANDS.size() - 1][0]
+
+
+## Fill in the HIGH SCORES board: rows of [name, best score], any order.
+## Shows the top few, best first.
+func show_scores(rows: Array) -> void:
+	rows = rows.filter(func(r): return r[1] > 0)
+	rows.sort_custom(func(a, b): return a[1] > b[1])
+	var text := "HIGH SCORES\n"
+	if rows.is_empty():
+		text += "\nRoll a game\nto set one!"
+	for k in mini(rows.size(), SCORES_ROWS):
+		text += "\n%d. %s  %d" % [k + 1, rows[k][0], rows[k][1]]
+	_scores.text = text
+	if not rows.is_empty() and rows[0][1] > best:
+		best = rows[0][1]
+		_refresh()
+
+
+## The text on the HIGH SCORES board (tests read it).
+func scores_text() -> String:
+	return _scores.text
 
 
 func _refresh(score := 0, balls := 0) -> void:
+	if _board == null:
+		return
 	var who := "P%d  " % (_last_player + 1) if _last_player >= 0 else ""
 	_board.text = "%sBALL %d/%d   SCORE %d\nBEST %d" % [who, mini(balls + (0 if balls >= BALLS else 1), BALLS), BALLS, score, best]
 
@@ -240,3 +308,25 @@ func _scoreboard() -> void:
 	_board = LowPoly.label(self, at + Vector3(0.12, 0, 0), "", 40, Color(0.05, 0.02, 0.08), PI / 2.0)
 	_board.double_sided = false
 	_board.modulate = Color(1.0, 0.85, 0.35)
+
+
+## A board on two posts beside the scoring board, turned to face players
+## coming up the lane.
+func _high_scores() -> void:
+	var pivot := Node3D.new()
+	pivot.name = "HighScores"
+	pivot.position = SCORES_AT
+	# Face +X (towards the start), turned a little towards the lane.
+	pivot.rotation.y = PI / 2.0 + 0.45
+	add_child(pivot)
+	for side in [-1.0, 1.0]:
+		LowPoly.box(pivot, Vector3(0.14, 2.7, 0.14), Vector3(side * 1.05, 1.35, -0.1), INK)
+		LowPoly.solid_box(pivot, Vector3(0.16, 2.7, 0.16), Vector3(side * 1.05, 1.35, -0.1))
+	LowPoly.box(pivot, Vector3(2.4, 1.7, 0.12), Vector3(0, 2.0, 0), Color(0.45, 0.22, 0.6))
+	LowPoly.solid_box(pivot, Vector3(2.4, 1.7, 0.14), Vector3(0, 2.0, 0))
+	LowPoly.box(pivot, Vector3(2.2, 1.5, 0.04), Vector3(0, 2.0, 0.07), INK)
+	for y in [-0.85, 0.85]:
+		LowPoly.marquee_strip(pivot, 2.4, Vector3(0, 2.0 + y, 0.08), 0.0)
+	_scores = LowPoly.label(pivot, Vector3(0, 2.0, 0.1), "", 30, Color(0.05, 0.02, 0.08))
+	_scores.modulate = Color(1.0, 0.85, 0.35)
+	_scores.double_sided = false

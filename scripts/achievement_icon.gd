@@ -172,6 +172,14 @@ func _emblem() -> void:
 				draw_circle(at, 0.31, _c(Color(1.0, 0.82, 0.3)))
 				draw_circle(at, 0.22, _c(Color(1.0, 0.9, 0.5)))
 			_text("$", Vector2(0.1, -0.2), 0.42, _c(Color(0.75, 0.5, 0.1)))
+		"skee":
+			# A kicker ramp, a marble flying off it, and the perfect score.
+			_outlined(PackedVector2Array([Vector2(-0.58, 0.52), Vector2(-0.1, 0.52), Vector2(-0.1, 0.22)]), _c(Color(1.0, 0.75, 0.25)))
+			for k in 4:
+				var t := (k + 1) / 5.0
+				draw_circle(Vector2(lerpf(-0.1, 0.38, t), 0.14 - sin(t * PI * 0.8) * 0.2), 0.045, w)
+			_ball(Vector2(0.4, 0.3), 0.15, _c(Color(0.35, 0.65, 1.0)))
+			_text("300", Vector2(0, -0.4), 0.42, _c(Color(1.0, 0.9, 0.35)))
 
 
 func _ball(at: Vector2, rad: float, col: Color) -> void:

@@ -4,7 +4,7 @@
 #   GODOT=/path/to/godot tests/run_net_test.sh          (by address)
 #   GODOT=/path/to/godot tests/run_net_test.sh steam    (over a stand-in for Steam)
 #   GODOT=/path/to/godot tests/run_net_test.sh replay   (a strike replay everyone watches)
-#   GODOT=/path/to/godot tests/run_net_test.sh island   (biplane, ghost and run board for guests)
+#   GODOT=/path/to/godot tests/run_net_test.sh island   (biplane, ghost, run board and SKEE-JUMP for guests)
 GODOT=${GODOT:-godot}
 MODE=${1:-address}
 cd "$(dirname "$0")/.."

@@ -98,9 +98,13 @@ Built in code in `scripts/casino/casino_island.gd`, with blackjack in `scripts/c
 - **Soccer:** a small pitch with a blue goal on the left and an orange goal on the right. Push the big ball into the orange goal to score for blue, and into the blue goal to score for orange. The scoreboard behind the pitch keeps count, everyone gets a GOAL! and confetti, and the ball goes back to the middle for kick-off. If the ball gets knocked off the pitch it comes back to the middle too.
 - **Hoops:** roll onto the trampoline set into the ground and it throws you at the basketball hoop. Most throws go in (not all!). A basket gets a SWISH!, a burst of confetti and adds one to the BASKETS count on the backboard.
 - **SKEE-JUMP:** a retro arcade lane under a marquee sign. Roll down the lane, hit the yellow kicker ramp and fly onto the striped board. Where you **first land** is your score: 10, 20, 30, 50, or the thin 100 strip near the back. Too slow and you're SHORT; too fast and you sail OVER into the back net for nothing. Full speed reaches about the 50; the 100 needs a hop off the end of the kicker. Three balls a game (you're put back at the start after each), and a coin for every 10 points at the end. Built in `scripts/skee_jump.gd`; the scoring bands are the `BANDS` list at the top.
+  - **Perfect 300:** land all three balls in the 100 strip for a PERFECT 300!! with extra confetti, 30 coins and the **Perfect 300** achievement.
+  - **HIGH SCORES board:** a purple board on posts beside the scoring board lists each player's best game, best first (the top 4). Your best is saved with your coins (`user://profiles.cfg`), so it carries over between sessions. Online it shows everyone on the island, with Steam names.
 - Fall off the sports island and you come back on the sports island, not the main one.
 
 ![SKEE-JUMP](docs/big-update/skee.jpg)
+
+![SKEE-JUMP's HIGH SCORES board after a perfect 300](docs/skee_jump.png)
 
 It's built in code in `scripts/sports_island.gd`.
 
@@ -179,13 +183,14 @@ How it works: the host's computer runs the whole game (physics, pins, scoring an
 - People can't join a match that has already started (they can join once everyone's back on the island), and retrying a frame is turned off online.
 - On the island the host runs the physics too. Each guest opens their closet and crates on their own screen; the new look shows up for everyone when they close it.
 - **Biplane, ghost and run board online.** Anyone on the island can fly the biplane, guests too: everyone sees the plane, who's in it, the glowing SKY RINGS and the gold arrow, and a guest who clears a lap gets the 20 coins on their own computer. The TIME TRIAL clock and the ghost show for everyone. A guest's run is timed by the host and saved as their best on their own computer, and the **RUN RECORDS** board shows the best run of everyone on the island (with Steam names), so you can race your friends' times.
+- **SKEE-JUMP online.** Guests can play SKEE-JUMP too. The host's game watches where every ball lands and tells everyone, so all players see the 100!! pop-ups and the machine's scoreboard. A guest's coins, best score and the Perfect 300 achievement land on their own computer, and the **HIGH SCORES** board shows everyone's best game.
 - The networking is in `scripts/net.gd`; `main.gd` decides what to send and does what the host says. Steam and an address only differ in how the connection is made: everything after that is the same code.
 
 ### Achievements
 
 ![The achievements page](docs/achievements.png)
 
-20 achievements, from finishing your first frame to pulling the Golden Ball. **ACHIEVEMENTS** on the title screen shows them all, with progress on counting ones (like 212 / 500 pins). Unlocking one pops up a badge in the corner. They belong to the computer (one Steam account), so any person playing here can earn them, but bots can't, and online each computer earns its own.
+21 achievements, from finishing your first frame to pulling the Golden Ball. **ACHIEVEMENTS** on the title screen shows them all, with progress on counting ones (like 212 / 500 pins). Unlocking one pops up a badge in the corner. They belong to the computer (one Steam account), so any person playing here can earn them, but bots can't, and online each computer earns its own.
 
 They're saved on this computer (`user://achievements.cfg`) and sent to Steam whenever Steam is running, including any you earned while it wasn't. With the test App ID (480) Steam doesn't know them yet; [docs/STEAM.md](docs/STEAM.md) has the list to add on the Steamworks site.
 
@@ -586,6 +591,7 @@ tests/
   sim_items.gd       tries the teleporter, wind fan, Wall Breaker, Narrow Bridge and S-Bend, and
                      any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, track_oil...)
   sim_skee.gd        rolls SKEE-JUMP at several speeds and prints the scores
+  test_skee_jump.gd  a perfect 300 (coins, saved best, achievement), the HIGH SCORES board, SHORT! vs OVER!
   shot_pieces.gd     screenshots of the newest pieces, draft cards and SKEE-JUMP
   test_track_cards.gd  drops every TA card on a track and checks its preview and what it changed
   shot_ta.gd         screenshot of a TA card being placed (see the top of the file)
@@ -641,6 +647,7 @@ godot --headless --script res://tests/test_photo_mode.gd
 godot --headless --fixed-fps 120 --script res://tests/test_daily_challenge.gd
 godot --headless --fixed-fps 120 --script res://tests/test_traps.gd
 godot --headless --fixed-fps 120 --script res://tests/test_last_picks_first.gd
+godot --headless --fixed-fps 120 --script res://tests/test_skee_jump.gd
 godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam

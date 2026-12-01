@@ -55,6 +55,9 @@ var over_steam := false
 ## My best TIME TRIAL run in seconds (0 = none yet), sent to the host so it
 ## goes up on the island's RUN RECORDS board. Lobby entries carry it as "best".
 var my_best := 0.0
+## My best SKEE-JUMP game in points (0 = none yet), for the island's
+## HIGH SCORES board. Lobby entries carry it as "skee".
+var my_skee := 0
 
 ## Host side: newest input from each remote seat.
 var _inputs := {}        # seat -> {lean: Vector2, counts: Array}
@@ -145,7 +148,7 @@ func _start_host(peer: MultiplayerPeer) -> void:
 	multiplayer.multiplayer_peer = peer
 	role = Role.HOST
 	my_seat = 0
-	lobby = [{"kind": "host", "peer": 1, "name": "P1", "look": my_look_ids, "nick": my_nick, "best": my_best}]
+	lobby = [{"kind": "host", "peer": 1, "name": "P1", "look": my_look_ids, "nick": my_nick, "best": my_best, "skee": my_skee}]
 	_rebuild_lobby()
 	hosted.emit()
 
@@ -214,7 +217,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 func _on_connected() -> void:
-	_hello.rpc_id(1, my_look_ids, my_nick, my_best)
+	_hello.rpc_id(1, my_look_ids, my_nick, my_best, my_skee)
 	joined.emit()
 
 
@@ -244,14 +247,14 @@ func _drop(reason: String) -> void:
 # ------------------------------------------------------------ RPCs
 
 @rpc("any_peer", "reliable")
-func _hello(look_ids: Dictionary, nick: String, best: float) -> void:
+func _hello(look_ids: Dictionary, nick: String, best: float, skee: int) -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if has_meta("in_match"):
 		_kick.rpc_id(id, "That game has already started")
 		return
-	lobby.insert(humans(), {"kind": "player", "peer": id, "look": look_ids, "nick": nick.left(24), "best": maxf(best, 0.0)})
+	lobby.insert(humans(), {"kind": "player", "peer": id, "look": look_ids, "nick": nick.left(24), "best": maxf(best, 0.0), "skee": maxi(skee, 0)})
 	_rebuild_lobby()
 
 
@@ -317,6 +320,28 @@ func _set_best(seconds: float) -> void:
 	for s in lobby:
 		if s.peer == id:
 			s.best = seconds
+			_rebuild_lobby()
+			return
+
+
+## I set a new best SKEE-JUMP game: put it on everyone's HIGH SCORES board.
+func send_skee(score: int) -> void:
+	my_skee = score
+	if is_host():
+		lobby[0].skee = score
+		_rebuild_lobby()
+	elif is_client():
+		_set_skee.rpc_id(1, score)
+
+
+@rpc("any_peer", "reliable")
+func _set_skee(score: int) -> void:
+	if not is_host() or score <= 0:
+		return
+	var id := multiplayer.get_remote_sender_id()
+	for s in lobby:
+		if s.peer == id:
+			s.skee = score
 			_rebuild_lobby()
 			return
 

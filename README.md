@@ -132,6 +132,16 @@ A few fair-play rules: your own piece never traps your own marble, the starting 
 
 A match is 10 frames. Every match starts on a new random track that winds left and right, banks through its corners and has at least one steep drop, high above the water. Some tracks also have a gap. It starts empty. A marble that flies off the track splashes into the water and is out for that frame.
 
+### Corkscrew
+
+![A Corkscrew: the track spirals down and passes under itself, with posts moved out beside the lower track](docs/corkscrew.png)
+
+The **Corkscrew** track card adds a whole spiral to the track. Marbles turn right round, 360 degrees, dropping about 6 m on the way, and come out heading the same way they went in, but on a lower track that runs **under** the bridge they just rolled over. It adds about 38 m of track, so it's a big card: it only fits where the spiral has room.
+
+Normally two parts of a track must stay well apart (7.5 m, seen from above). Track cards are now allowed to stack one part on top of another, as long as the top one is at least **5 m** higher. That leaves room for the walls, a hop and even the Pendulum (the tallest piece, about 3 m) on the track underneath. Under a bridge, the support posts would poke through the lower track, so they move out past the wall with a beam under the floor, or go away if there's no room. A marble that hops over the upper wall at the wrong moment can drop onto the track below: a risky shortcut, and it's on purpose.
+
+The shape is `corkscrew()` in `scripts/track_gen.gd` (`CORKSCREW_RADIUS` makes it wider or tighter, `CORKSCREW_GRADE` steeper or gentler, and `OVERPASS` is the gap needed under a bridge). The posts are worked out in `support_top()` in `scripts/track.gd`.
+
 ### Time trial
 
 On the hub's practice run, the clock starts as your marble rolls away from the top pad and stops at the bottom; a little timer shows at the top of the screen, with your best time next to it. Falling off (or taking a shortcut) cancels the run. Your best time is saved in your profile, and the **RUN RECORDS** board beside the bottom of the run shows the fastest. A new best gets a "NEW BEST RUN!" message and confetti. The code is in `scripts/time_trial.gd`.
@@ -354,6 +364,7 @@ Pieces further down the track move with it, and the pins move to the new end.
 | TA: Oil Slick | Adds 10 m of freshly oiled lane with almost no grip (rainbow sheen). Steering barely works, so you keep whatever line you came in on |
 | TA: Zig-Zag | Adds three quick bends: left, right, left (rotate key flips it) |
 | TA: Rollercoaster Hill | Adds a climb then a steep drop. Slow marbles may roll back and need a push |
+| TA: Corkscrew | Adds a full spiral, left or right (rotate key flips it): the track turns all the way round, dropping about 6 m as it goes, and comes out **underneath** where it went in. See [Corkscrew](#corkscrew) |
 | Bomb (item) | Drop it on the lane to blow up every piece inside the red circle. It doesn't stay |
 
 ![The pieces in their painted-toy finish](docs/pieces.png)
@@ -589,6 +600,8 @@ tests/
   shot_pieces.gd     screenshots of the newest pieces, draft cards and SKEE-JUMP
   test_track_cards.gd  drops every TA card on a track and checks its preview and what it changed
   shot_ta.gd         screenshot of a TA card being placed (see the top of the file)
+  shot_corkscrew.gd  screenshot of a Corkscrew from the side, passing under itself
+  test_corkscrew.gd  drops a Corkscrew, checks the bridge height and posts, and rolls marbles round it
   test_strike_replay.gd  a strike plays the replay, any key skips it, everything ends up back in place
   test_photo_mode.gd     the pause menu opens photo mode, the camera flies, zooms and tilts, Esc puts it all back
   shot_photo.gd          takes a photo-mode picture mid-roll (needs a real window) and checks the photo saves
@@ -642,6 +655,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_daily_challenge.gd
 godot --headless --fixed-fps 120 --script res://tests/test_traps.gd
 godot --headless --fixed-fps 120 --script res://tests/test_last_picks_first.gd
 godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
+godot --headless --fixed-fps 120 --script res://tests/test_corkscrew.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

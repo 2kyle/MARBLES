@@ -14,6 +14,8 @@ extends RefCounted
 ##          no walls (a Narrow Bridge TA)
 ##   oil:   (optional) true = a freshly oiled, slippery stretch: almost no
 ##          grip, so steering barely works and marbles slide (Oil Slick TA)
+##   corkscrew: (optional) true = a full spiral that comes back round
+##          underneath itself (Corkscrew TA)
 ## The first segment is where marbles start; the last one is the straight
 ## run into the funnel and pins, and is never changed.
 ##
@@ -26,6 +28,15 @@ const END_Y := -0.02
 const MIN_RADIUS := 5.0
 ## Two parts of the track must stay at least this far apart (top view).
 const CLEARANCE := 7.5
+## ...unless one passes over the other (a bridge): then the top one's floor
+## must be at least this many metres above the bottom one's. That leaves
+## room for the walls, a hop and the tallest piece (the Pendulum, about
+## 3 m) underneath.
+const OVERPASS := 5.0
+## How wide a Corkscrew's spiral is (radius, metres, top view) and how
+## steeply it drops. One turn drops about 6.4 m, enough to pass under itself.
+const CORKSCREW_RADIUS := 6.0
+const CORKSCREW_GRADE := 0.17
 ## Shortest and longest random track.
 const MIN_LENGTH := 60.0
 const MAX_LENGTH := 85.0
@@ -136,6 +147,18 @@ static func zigzag(sign: float) -> Array:
 ## (The track's smoothing rounds it off into about a half-metre rise.)
 static func hill() -> Array:
 	return [{"len": 7.0, "turn": 0.0, "grade": -0.35}, {"len": 6.0, "turn": 0.0, "grade": 0.6}]
+
+
+## A full spiral (Corkscrew TA): the track turns right round, 360 degrees,
+## dropping all the way, and comes out underneath where it went in, still
+## heading the same way. `sign` +1 spirals left.
+static func corkscrew(sign: float) -> Dictionary:
+	return {"len": TAU * CORKSCREW_RADIUS, "turn": 360.0 * sign, "grade": CORKSCREW_GRADE, "corkscrew": true}
+
+
+## Where the Corkscrews are, as [start, end] metres.
+static func corkscrew_ranges(layout: Array) -> Array:
+	return flag_ranges(layout, "corkscrew")
 
 
 ## A short hole in the track. Fast marbles fly over; a hop makes it safe.
@@ -274,8 +297,11 @@ static func points(layout: Array, start_xz := Vector2.ZERO) -> PackedVector3Arra
 
 
 ## True if the layout never comes close to running into itself or into
-## the pin deck at its end.
-static func fits(layout: Array, start_xz := Vector2.ZERO) -> bool:
+## the pin deck at its end. With `bridges` on, two parts may cross in the
+## top view as long as one is at least OVERPASS metres above the other
+## (track cards use this, so a Corkscrew can drop under itself; brand new
+## random tracks never cross).
+static func fits(layout: Array, start_xz := Vector2.ZERO, bridges := false) -> bool:
 	var pts := points(layout, start_xz)
 	var flat := []
 	for q in pts:
@@ -290,7 +316,8 @@ static func fits(layout: Array, start_xz := Vector2.ZERO) -> bool:
 	for i in range(0, n, 2):
 		for j in range(i + 14, n, 2):
 			if flat[i].distance_to(flat[j]) < CLEARANCE:
-				return false
+				if not (bridges and absf(pts[i].y - pts[j].y) >= OVERPASS):
+					return false
 		if i < n - 14:
 			for d in deck:
 				if flat[i].distance_to(d) < CLEARANCE + 1.5:

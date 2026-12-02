@@ -381,7 +381,7 @@ func ta_plan(id: String, pos: Vector2, angle: float) -> Variant:
 		plan.from = maxf(plan.from, first_ok)
 	else:
 		plan = TrackGen.insert_info(track.layout, ground, seg)
-		plan.fits = TrackGen.fits(plan.layout, track.start_xz)
+		plan.fits = TrackGen.fits(plan.layout, track.start_xz, true)
 	if _fit_cache.size() > 200:
 		_fit_cache.clear()
 	_fit_cache[key] = plan

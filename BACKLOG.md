@@ -21,22 +21,19 @@ This is the to-do list for the game, **most important at the top**. Every night 
 1. **To do** · **SKEE-JUMP extras** *(suggested by Claude)*
    An achievement for a perfect 300, SKEE-JUMP for online guests, and a high-score table per player.
 
-2. **To do** · **Corkscrew TA** *(suggested by Claude)*
-   A full spiral that drops under itself. Needs the track to allow crossing over itself (supports and a clearance check by height), so it's a bigger job.
-
-3. **To do** · **Ring and loop achievements** *(suggested by Claude)*
+2. **To do** · **Ring and loop achievements** *(suggested by Claude)*
    New achievements: LOOP THE LOOP (go round a Loop-de-Loop), ACE PILOT (a SKY RINGS lap under 30 seconds) and GHOSTBUSTER (beat the ghost by a second).
 
-4. **To do** · **TOO EASY! rule** *(suggested by Claude)*
+3. **To do** · **TOO EASY! rule** *(suggested by Claude)*
    A Settings switch: if every marble gets a strike, nobody gets the strike bonus that frame and a big TOO EASY! stamp shows. Pushes everyone to build a track that's hard but not impossible.
 
-5. **To do** · **Points breakdown bars** *(suggested by Claude)*
+4. **To do** · **Points breakdown bars** *(suggested by Claude)*
    After each frame, each player's score bar grows in coloured chunks (pins, strike bonus, first to the pins, traps), with a small label on each chunk, so it's clear at a glance why someone scored.
 
-6. **To do** · **Chaos crate** *(suggested by Claude)*
+5. **To do** · **Chaos crate** *(suggested by Claude)*
    Now and then a surprise piece nobody picked drops onto the track before the roll (with a warning sign), for extra chaos.
 
-7. **To do** · **Quick reactions** *(suggested by Claude)*
+6. **To do** · **Quick reactions** *(suggested by Claude)*
    Press a button during build or roll to pop a little picture bubble over your marble (laughing, angry, thumbs up). No sound, just pictures, and handy online too.
 
 ## Needs you (Claude can't do these alone)
@@ -49,7 +46,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Corkscrew TA** *(suggested by Claude)* (December 2, branch `nightly/corkscrew-track`)
+  A new track card: a full spiral that drops about 6 m and comes out underneath itself. Track cards may now cross over the track when they're at least 5 m above it, and support posts under a bridge move out past the wall (or go) so they never poke through the track below.
 
 ## Done
 

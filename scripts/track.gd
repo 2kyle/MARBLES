@@ -505,6 +505,10 @@ func rebuild() -> void:
 	(_body.get_child(0) as CollisionShape3D).shape = shape
 	_build_oil_body(oil_faces)
 
+	_plan_view = []
+	for k in floori(len) + 1:
+		var c := minf(float(k), len)
+		_plan_view.append([frame_at(c).origin, half_width_at(c)])
 	_build_supports(len)
 
 	var funnel := get_node_or_null("Funnel") as Node3D
@@ -547,14 +551,87 @@ func _build_supports(len: float) -> void:
 	var count := maxi(1, floori(len / support_spacing))
 	for i in count:
 		var d := support_spacing * (i + 0.5)
-		var xf := frame_at(d)
 		for side in [-1.0, 1.0]:
-			var top: Vector3 = xf.origin + xf.basis.x * side * (half_width_at(d) - 0.3) - xf.basis.y * FLOOR_THICKNESS
-			if top.y - support_bottom_y > 0.5:
-				_post(st, top, support_bottom_y, 0.16)
+			var top = support_top(d, side)
+			if top == null or top.y - support_bottom_y <= 0.5:
+				continue
+			_post(st, top, support_bottom_y, 0.16)
+			var inner := inner_post_top(d, side)
+			if top.distance_to(inner) > 0.1:
+				# Moved out past the wall (a bridge over the track below):
+				# a beam under the floor carries the track out to the post.
+				_bar(st, inner, top, 0.13)
 	st.generate_normals()
 	_supports.mesh = st.commit()
 	_supports.material_override = _material(support_color, 0.8)
+
+
+## The usual spot for a support post's top: under the floor, just inside
+## the wall on `side` (-1 left, +1 right). Track-local.
+func inner_post_top(distance: float, side: float) -> Vector3:
+	var xf := frame_at(distance)
+	return xf.origin + xf.basis.x * side * (half_width_at(distance) - 0.3) - xf.basis.y * FLOOR_THICKNESS
+
+
+## Where the support post on `side` at `distance` stands (its top,
+## track-local), or null if there's no room for one. Where the track passes
+## over another part of itself (a Corkscrew), a post straight down would
+## stab through the track below, so it moves out past the wall; if that's
+## blocked too, there's no post there.
+func support_top(distance: float, side: float) -> Variant:
+	var top := inner_post_top(distance, side)
+	if not is_over_track(top, distance):
+		return top
+	var xf := frame_at(distance)
+	var out := xf.origin + xf.basis.x * side * (half_width_at(distance) + WALL_THICKNESS + 0.6) - xf.basis.y * FLOOR_THICKNESS
+	if not is_over_track(out, distance):
+		return out
+	return null
+
+
+## The middle of the track every metre and how wide it is there, for
+## is_over_track(). Filled in by rebuild().
+var _plan_view: Array = []
+
+
+## True if some other part of the track (at least a metre lower) is right
+## below `p` (track-local), so a post dropped from `p` would hit it. The
+## track within 10 m of `near` (a distance along it: where `p` itself is)
+## doesn't count, since a steep drop just ahead is lower but not below.
+func is_over_track(p: Vector3, near := -100.0) -> bool:
+	for k in _plan_view.size():
+		if absf(k - near) < 10.0:
+			continue
+		var s: Array = _plan_view[k]
+		var c: Vector3 = s[0]
+		if c.y < p.y - 1.0 and Vector2(c.x - p.x, c.z - p.z).length() < s[1] + WALL_THICKNESS + 0.3:
+			return true
+	return false
+
+
+## True if this track passes over itself anywhere (a Corkscrew).
+func has_bridge() -> bool:
+	var len := length()
+	for i in floori(len):
+		if is_over_track(frame_at(float(i)).origin - Vector3(0, 0.5, 0), float(i)):
+			return true
+	return false
+
+
+## A square bar from `a` to `b` (a beam).
+func _bar(st: SurfaceTool, a: Vector3, b: Vector3, r: float) -> void:
+	var along := (b - a).normalized()
+	var side := along.cross(Vector3.UP)
+	if side.length() < 0.01:
+		side = along.cross(Vector3.RIGHT)
+	side = side.normalized() * r
+	var up := side.cross(along).normalized() * r
+	var ring := [side + up, -side + up, -side - up, side - up]
+	for k in 4:
+		var c0: Vector3 = ring[k]
+		var c1: Vector3 = ring[(k + 1) % 4]
+		for v in [a + c0, b + c1, b + c0, a + c0, a + c1, b + c1]:
+			st.add_vertex(v)
 
 
 func _post(st: SurfaceTool, top: Vector3, bottom_y: float, r: float) -> void:

@@ -231,11 +231,22 @@ func _post_trim(track: Track, watery: bool) -> void:
 		var d := track.support_spacing * (i + 0.5)
 		var f := _local(track.world_frame_at(d))
 		var tops := []
+		var moved := false
 		for side in [-1.0, 1.0]:
 			var top: Vector3 = f.origin + f.basis.x * side * (track.half_width_at(d) - 0.3) - f.basis.y * 0.25
 			tops.append(top)
+			# Under a bridge (a Corkscrew) the post moves out past the wall,
+			# or goes away: no braces there, and foam only where it stands.
+			if track.is_over_track(track.inner_post_top(d, side), d):
+				moved = true
+				var real = track.support_top(d, side)
+				if real == null:
+					continue
+				top = global_transform.affine_inverse() * (track.global_transform * (real as Vector3))
 			if watery and top.y - track.support_bottom_y > 0.5:
 				foam_spots.append(Vector3(top.x, Arena.GROUND_Y + 0.03, top.z))
+		if moved:
+			continue
 		var l: Vector3 = tops[0]
 		var r: Vector3 = tops[1]
 		var bottom := Arena.GROUND_Y + 0.6

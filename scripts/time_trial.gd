@@ -16,6 +16,8 @@ extends Node3D
 
 ## A run finished: player, seconds.
 signal finished(player: int, seconds: float)
+## Fired (before `finished`) when a run beats the ghost: by how many seconds.
+signal beat_ghost(player: int, seconds_ahead: float)
 
 ## The clock starts this far down the run (just past the top pad).
 const START_AT := 2.4
@@ -115,6 +117,8 @@ func update(delta: float, marbles: Array) -> void:
 			_last[i] = _running[i]
 			_last_age[i] = 0.0
 			_sample(i, m)
+			if not ghost.is_empty() and _running[i] < ghost_time:
+				beat_ghost.emit(i, ghost_time - _running[i])
 			if ghost.is_empty() or _running[i] < ghost_time:
 				set_ghost(_rec[i], _running[i], _names[i] if i < _names.size() else "P%d" % (i + 1))
 				save_ghost()

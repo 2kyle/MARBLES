@@ -304,6 +304,7 @@ func _ready() -> void:
 	Achievements.on_unlocked = func(a: Dictionary):
 		if not (steam.available and SteamConfig.APP_ID != 480):
 			hud.show_achievement(a)
+	LoopDeLoop.on_looped = func(m: Marble): _unlock_for(m.player_id, "LOOP_THE_LOOP")
 	steam.invite_accepted.connect(_join_steam_lobby)
 	menu.steam = steam
 	menu.steam_host_requested.connect(_on_steam_host_requested)
@@ -335,6 +336,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	# The pop-up hook points at this game; let go of it before it's freed.
 	Achievements.on_unlocked = Callable()
+	LoopDeLoop.on_looped = Callable()
 
 
 # ------------------------------------------------------------ Menus
@@ -474,6 +476,8 @@ func _on_rings_finished(m: Marble, seconds: float) -> void:
 		profiles.add_coins(prof, Biplane.RING_COINS)
 		profiles.save_to_disk()
 		_rumble(p, 0.4, 0.6, 0.3)
+	if p >= 0 and seconds < Achievements.ACE_LAP:
+		_unlock_for(p, "ACE_PILOT")
 	# Online: everyone sees the LAP!, and a guest pilot gets the coins on
 	# their own computer.
 	net.send_event("fx", {"kind": "rings", "seat": p, "seconds": seconds})
@@ -538,6 +542,9 @@ func _ensure_hub() -> void:
 	hub.sports.basket_made.connect(_on_basket_made)
 	hub.sports.skee.game_over.connect(_on_skee_game_over)
 	hub.trial.finished.connect(_on_run_finished)
+	hub.trial.beat_ghost.connect(func(p: int, ahead: float):
+		if ahead >= Achievements.GHOST_MARGIN:
+			_unlock_for(p, "GHOSTBUSTER"))
 	hub.plane.rings_finished.connect(_on_rings_finished)
 
 
@@ -1645,6 +1652,18 @@ func profile_of(p: int) -> int:
 	return 0 if net and net.active() else p
 
 
+## An achievement earned by seat `p`: unlocked here if they play at this
+## computer, or (when hosting) sent to the guest's computer to unlock there.
+## Bots don't get achievements.
+func _unlock_for(p: int, id: String) -> void:
+	if p < 0 or is_bot(p):
+		return
+	if profile_of(p) >= 0:
+		Achievements.unlock(id)
+	elif net.is_host():
+		net.send_event("ach", {"id": id, "seat": p})
+
+
 func is_bot(p: int) -> bool:
 	if p < seat_kinds.size() and seat_kinds[p] == Seat.BOT:
 		return true
@@ -1891,6 +1910,10 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 					profiles.add_coins(0, Biplane.RING_COINS)
 					profiles.save_to_disk()
 					_rumble(data.seat, 0.4, 0.6, 0.3)
+		"ach":
+			# The host saw one of my marbles earn an achievement.
+			if data.seat == net.my_seat:
+				Achievements.unlock(str(data.id))
 		"run":
 			if state == State.HUB:
 				_on_guest_run(data.seat, data.seconds)

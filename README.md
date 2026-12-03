@@ -189,8 +189,10 @@ How it works: the host's computer runs the whole game (physics, pins, scoring an
 
 Three of them are about the newer toys:
 
+![Loop the Loop, Ace Pilot and Ghostbuster badges](docs/ring_loop_achievements.png)
+
 - **Loop the Loop:** go all the way round a Loop-de-Loop piece in a match (in over the top and out the other side).
-- **Ace Pilot:** fly a SKY RINGS lap with the biplane in under 30 seconds. The plane alone takes about 29, so use the boost.
+- **Ace Pilot:** fly a SKY RINGS lap with the biplane in under 20 seconds. A lap without the boost takes about 26, so boost on the straights and ease off for the turns (boosting through a turn swings you wide of the ring).
 - **Ghostbuster:** finish a TIME TRIAL run a whole second faster than the ghost (your old best run).
 
 Online, the host spots these for guests too (a guest's marble looping in a match, a guest's SKY RINGS lap or TIME TRIAL run) and tells the guest's computer to unlock it there.

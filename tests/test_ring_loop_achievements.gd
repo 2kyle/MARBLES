@@ -2,7 +2,7 @@ extends SceneTree
 ## Checks the LOOP THE LOOP, ACE PILOT and GHOSTBUSTER achievements:
 ##   - a marble rolled into a Loop-de-Loop in a match goes round and unlocks
 ##     LOOP THE LOOP (a bot doing it doesn't),
-##   - a SKY RINGS lap under 30 seconds unlocks ACE PILOT (a slower one
+##   - a SKY RINGS lap under 20 seconds unlocks ACE PILOT (a slower one
 ##     doesn't),
 ##   - a TIME TRIAL run that beats the ghost by a second unlocks GHOSTBUSTER
 ##     (half a second isn't enough).
@@ -120,10 +120,10 @@ func _physics_process(_d: float) -> bool:
 				return false
 			var hub: Hub = game.hub
 			var m: Marble = hub.marbles[0]
-			game._on_rings_finished(m, 34.5)
-			check("a 34.5 s SKY RINGS lap isn't enough for ACE PILOT", not Achievements.has("ACE_PILOT"))
-			game._on_rings_finished(m, 27.0)
-			check("a 27 s lap unlocks ACE PILOT", Achievements.has("ACE_PILOT"))
+			game._on_rings_finished(m, 26.0)
+			check("a 26 s SKY RINGS lap (no boost) isn't enough for ACE PILOT", not Achievements.has("ACE_PILOT"))
+			game._on_rings_finished(m, 18.5)
+			check("an 18.5 s lap unlocks ACE PILOT", Achievements.has("ACE_PILOT"))
 			# The ghost: a slow ghost (just half a second behind) first.
 			hub.trial.beat_ghost.connect(func(_p, ahead): _ahead.append(ahead))
 			hub.trial.beat_ghost.emit(0, 0.5)

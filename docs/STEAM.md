@@ -83,7 +83,7 @@ All the icons are 256 × 256 PNGs, which is the size Steam asks for. If Steamwor
 | PIGGY_BANK | Piggy Bank | Save up 1,000 coins. |
 | GEM_HUNTER | Treasure Hunter | Find all 6 secret gems in the jungle. |
 | LOOP_THE_LOOP | Loop the Loop | Go all the way round a Loop-de-Loop. |
-| ACE_PILOT | Ace Pilot | Fly a SKY RINGS lap in under 30 seconds. |
+| ACE_PILOT | Ace Pilot | Fly a SKY RINGS lap in under 20 seconds. |
 | GHOSTBUSTER | Ghostbuster | Beat the TIME TRIAL ghost by a whole second. |
 
 When they're all in, click **Publish** (Steamworks changes don't go live until you publish).

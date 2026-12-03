@@ -193,7 +193,7 @@ func _emblem() -> void:
 						var a := i * TAU / 24.0
 						pts.append(at + Vector2(cos(a) * rr.x, sin(a) * rr.y))
 					draw_polyline(pts, col, 0.12 if col == ink else 0.06)
-			_text("30s", Vector2(0.0, 0.46), 0.3, w)
+			_text("20s", Vector2(0.0, 0.46), 0.3, w)
 		"ghost":
 			# A see-through ghost marble left behind by a speeding one.
 			draw_circle(Vector2(-0.22, 0.05), 0.3, _c(Color(1, 1, 1, 0.35)))

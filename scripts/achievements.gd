@@ -43,13 +43,13 @@ const LIST := [
 	{"id": "PIGGY_BANK", "name": "Piggy Bank", "text": "Save up 1,000 coins.", "emblem": "coin", "color": Color(0.95, 0.75, 0.25)},
 	{"id": "GEM_HUNTER", "name": "Treasure Hunter", "text": "Find all 6 secret gems in the jungle.", "emblem": "gem", "color": Color(0.2, 0.7, 0.45)},
 	{"id": "LOOP_THE_LOOP", "name": "Loop the Loop", "text": "Go all the way round a Loop-de-Loop.", "emblem": "loop", "color": Color(0.98, 0.55, 0.15)},
-	{"id": "ACE_PILOT", "name": "Ace Pilot", "text": "Fly a SKY RINGS lap in under 30 seconds.", "emblem": "rings", "color": Color(0.3, 0.6, 0.95)},
+	{"id": "ACE_PILOT", "name": "Ace Pilot", "text": "Fly a SKY RINGS lap in under 20 seconds.", "emblem": "rings", "color": Color(0.3, 0.6, 0.95)},
 	{"id": "GHOSTBUSTER", "name": "Ghostbuster", "text": "Beat the TIME TRIAL ghost by a whole second.", "emblem": "ghost", "color": Color(0.55, 0.45, 0.85)},
 ]
 
 ## The SKY RINGS lap time ACE_PILOT asks for, and how far ahead of the
 ## ghost GHOSTBUSTER asks for (seconds).
-const ACE_LAP := 30.0
+const ACE_LAP := 20.0
 const GHOST_MARGIN := 1.0
 
 ## Where they're saved (tests use their own file).

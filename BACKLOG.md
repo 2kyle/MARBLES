@@ -47,7 +47,7 @@ This is the to-do list for the game, **most important at the top**. Every night 
 ## In review
 
 - **In review** · **Ring and loop achievements** *(suggested by Claude)* (December 3, branch `nightly/ring-loop-achievements`)
-  New achievements: LOOP THE LOOP (go round a Loop-de-Loop), ACE PILOT (a SKY RINGS lap under 30 seconds) and GHOSTBUSTER (beat the ghost by a second). Online, the host tells a guest's computer when the guest earns one.
+  New achievements: LOOP THE LOOP (go round a Loop-de-Loop), ACE PILOT (a SKY RINGS lap under 20 seconds: 30 turned out too easy, since a lap with no boost takes about 26) and GHOSTBUSTER (beat the ghost by a second). Online, the host tells a guest's computer when the guest earns one.
 
 ## Done
 

@@ -172,6 +172,37 @@ func _emblem() -> void:
 				draw_circle(at, 0.31, _c(Color(1.0, 0.82, 0.3)))
 				draw_circle(at, 0.22, _c(Color(1.0, 0.9, 0.5)))
 			_text("$", Vector2(0.1, -0.2), 0.42, _c(Color(0.75, 0.5, 0.1)))
+		"loop":
+			# A loop of track and a marble upside down at the top.
+			draw_arc(Vector2(0, -0.05), 0.36, 0.0, TAU, 32, ink, 0.2)
+			draw_arc(Vector2(0, -0.05), 0.36, 0.0, TAU, 32, w, 0.12)
+			draw_line(Vector2(-0.58, 0.38), Vector2(0.58, 0.38), ink, 0.16)
+			draw_line(Vector2(-0.56, 0.38), Vector2(0.56, 0.38), w, 0.08)
+			_ball(Vector2(0, -0.32), 0.13, _c(Color(0.35, 0.65, 1.0)))
+			for a in [0.15, 0.32]:
+				var d := Vector2.from_angle(-PI * 0.5 - PI * a)
+				draw_circle(Vector2(0, -0.05) + d * 0.36, 0.035, ink)
+		"rings":
+			# Three gold rings in a row, the nearest one biggest.
+			for k in 3:
+				var at := Vector2(0.32 - k * 0.3, 0.02 - k * 0.12)
+				var rr := Vector2(0.2, 0.3) * (1.0 - k * 0.22)
+				for col in [ink, _c(Color(1.0, 0.82, 0.25))]:
+					var pts := PackedVector2Array()
+					for i in 25:
+						var a := i * TAU / 24.0
+						pts.append(at + Vector2(cos(a) * rr.x, sin(a) * rr.y))
+					draw_polyline(pts, col, 0.12 if col == ink else 0.06)
+			_text("30s", Vector2(0.0, 0.46), 0.3, w)
+		"ghost":
+			# A see-through ghost marble left behind by a speeding one.
+			draw_circle(Vector2(-0.22, 0.05), 0.3, _c(Color(1, 1, 1, 0.35)))
+			_eye(Vector2(-0.3, 0.0), 0.07)
+			_eye(Vector2(-0.14, 0.0), 0.07)
+			for k in 3:
+				var y := -0.05 + k * 0.12
+				draw_line(Vector2(0.02, y), Vector2(0.2, y), w, 0.05)
+			_ball(Vector2(0.36, 0.05), 0.2, _c(Color(0.35, 0.65, 1.0)))
 
 
 func _ball(at: Vector2, rad: float, col: Color) -> void:

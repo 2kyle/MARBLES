@@ -98,9 +98,13 @@ Built in code in `scripts/casino/casino_island.gd`, with blackjack in `scripts/c
 - **Soccer:** a small pitch with a blue goal on the left and an orange goal on the right. Push the big ball into the orange goal to score for blue, and into the blue goal to score for orange. The scoreboard behind the pitch keeps count, everyone gets a GOAL! and confetti, and the ball goes back to the middle for kick-off. If the ball gets knocked off the pitch it comes back to the middle too.
 - **Hoops:** roll onto the trampoline set into the ground and it throws you at the basketball hoop. Most throws go in (not all!). A basket gets a SWISH!, a burst of confetti and adds one to the BASKETS count on the backboard.
 - **SKEE-JUMP:** a retro arcade lane under a marquee sign. Roll down the lane, hit the yellow kicker ramp and fly onto the striped board. Where you **first land** is your score: 10, 20, 30, 50, or the thin 100 strip near the back. Too slow and you're SHORT; too fast and you sail OVER into the back net for nothing. Full speed reaches about the 50; the 100 needs a hop off the end of the kicker. Three balls a game (you're put back at the start after each), and a coin for every 10 points at the end. Built in `scripts/skee_jump.gd`; the scoring bands are the `BANDS` list at the top.
+  - **Perfect 300:** land all three balls in the 100 strip for a PERFECT 300!! with extra confetti, 30 coins and the **Perfect 300** achievement.
+  - **HIGH SCORES board:** a purple board on posts beside the scoring board lists each player's best game, best first (the top 4). Your best is saved with your coins (`user://profiles.cfg`), so it carries over between sessions. Online it shows everyone on the island, with Steam names.
 - Fall off the sports island and you come back on the sports island, not the main one.
 
 ![SKEE-JUMP](docs/big-update/skee.jpg)
+
+![SKEE-JUMP's HIGH SCORES board after a perfect 300](docs/skee_jump.png)
 
 It's built in code in `scripts/sports_island.gd`.
 
@@ -131,6 +135,16 @@ Building a nasty track pays off. If a rival's marble touches **your** piece and 
 A few fair-play rules: your own piece never traps your own marble, the starting pieces in a daily challenge belong to nobody so they don't count, and if a marble bounced off two rivals' pieces on the way out, the **last** one it touched gets the credit. Magnets, fans and boosters count too, not just solid pieces. Online, the host spots the traps and everyone sees the pop-up. The rules are in `scripts/traps.gd` (change `WINDOW` to make the 3 seconds longer or shorter) and the bonus is `TRAP_BONUS` in `scripts/scoring.gd`.
 
 A match is 10 frames. Every match starts on a new random track that winds left and right, banks through its corners and has at least one steep drop, high above the water. Some tracks also have a gap. It starts empty. A marble that flies off the track splashes into the water and is out for that frame.
+
+### Corkscrew
+
+![A Corkscrew: the track spirals down and passes under itself, with posts moved out beside the lower track](docs/corkscrew.png)
+
+The **Corkscrew** track card adds a whole spiral to the track. Marbles turn right round, 360 degrees, dropping about 6 m on the way, and come out heading the same way they went in, but on a lower track that runs **under** the bridge they just rolled over. It adds about 38 m of track, so it's a big card: it only fits where the spiral has room.
+
+Normally two parts of a track must stay well apart (7.5 m, seen from above). Track cards are now allowed to stack one part on top of another, as long as the top one is at least **5 m** higher. That leaves room for the walls, a hop and even the Pendulum (the tallest piece, about 3 m) on the track underneath. Under a bridge, the support posts would poke through the lower track, so they move out past the wall with a beam under the floor, or go away if there's no room. A marble that hops over the upper wall at the wrong moment can drop onto the track below: a risky shortcut, and it's on purpose.
+
+The shape is `corkscrew()` in `scripts/track_gen.gd` (`CORKSCREW_RADIUS` makes it wider or tighter, `CORKSCREW_GRADE` steeper or gentler, and `OVERPASS` is the gap needed under a bridge). The posts are worked out in `support_top()` in `scripts/track.gd`.
 
 ### Time trial
 
@@ -179,13 +193,24 @@ How it works: the host's computer runs the whole game (physics, pins, scoring an
 - People can't join a match that has already started (they can join once everyone's back on the island), and retrying a frame is turned off online.
 - On the island the host runs the physics too. Each guest opens their closet and crates on their own screen; the new look shows up for everyone when they close it.
 - **Biplane, ghost and run board online.** Anyone on the island can fly the biplane, guests too: everyone sees the plane, who's in it, the glowing SKY RINGS and the gold arrow, and a guest who clears a lap gets the 20 coins on their own computer. The TIME TRIAL clock and the ghost show for everyone. A guest's run is timed by the host and saved as their best on their own computer, and the **RUN RECORDS** board shows the best run of everyone on the island (with Steam names), so you can race your friends' times.
+- **SKEE-JUMP online.** Guests can play SKEE-JUMP too. The host's game watches where every ball lands and tells everyone, so all players see the 100!! pop-ups and the machine's scoreboard. A guest's coins, best score and the Perfect 300 achievement land on their own computer, and the **HIGH SCORES** board shows everyone's best game.
 - The networking is in `scripts/net.gd`; `main.gd` decides what to send and does what the host says. Steam and an address only differ in how the connection is made: everything after that is the same code.
 
 ### Achievements
 
 ![The achievements page](docs/achievements.png)
 
-20 achievements, from finishing your first frame to pulling the Golden Ball. **ACHIEVEMENTS** on the title screen shows them all, with progress on counting ones (like 212 / 500 pins). Unlocking one pops up a badge in the corner. They belong to the computer (one Steam account), so any person playing here can earn them, but bots can't, and online each computer earns its own.
+24 achievements, from finishing your first frame to pulling the Golden Ball. **ACHIEVEMENTS** on the title screen shows them all, with progress on counting ones (like 212 / 500 pins). Unlocking one pops up a badge in the corner. They belong to the computer (one Steam account), so any person playing here can earn them, but bots can't, and online each computer earns its own.
+
+Three of them are about the newer toys:
+
+![Loop the Loop, Ace Pilot and Ghostbuster badges](docs/ring_loop_achievements.png)
+
+- **Loop the Loop:** go all the way round a Loop-de-Loop piece in a match (in over the top and out the other side).
+- **Ace Pilot:** fly a SKY RINGS lap with the biplane in under 20 seconds. A lap without the boost takes about 26, so boost on the straights and ease off for the turns (boosting through a turn swings you wide of the ring).
+- **Ghostbuster:** finish a TIME TRIAL run a whole second faster than the ghost (your old best run).
+
+Online, the host spots these for guests too (a guest's marble looping in a match, a guest's SKY RINGS lap or TIME TRIAL run) and tells the guest's computer to unlock it there.
 
 They're saved on this computer (`user://achievements.cfg`) and sent to Steam whenever Steam is running, including any you earned while it wasn't. With the test App ID (480) Steam doesn't know them yet; [docs/STEAM.md](docs/STEAM.md) has the list to add on the Steamworks site.
 
@@ -354,6 +379,7 @@ Pieces further down the track move with it, and the pins move to the new end.
 | TA: Oil Slick | Adds 10 m of freshly oiled lane with almost no grip (rainbow sheen). Steering barely works, so you keep whatever line you came in on |
 | TA: Zig-Zag | Adds three quick bends: left, right, left (rotate key flips it) |
 | TA: Rollercoaster Hill | Adds a climb then a steep drop. Slow marbles may roll back and need a push |
+| TA: Corkscrew | Adds a full spiral, left or right (rotate key flips it): the track turns all the way round, dropping about 6 m as it goes, and comes out **underneath** where it went in. See [Corkscrew](#corkscrew) |
 | Bomb (item) | Drop it on the lane to blow up every piece inside the red circle. It doesn't stay |
 
 ![The pieces in their painted-toy finish](docs/pieces.png)
@@ -586,9 +612,12 @@ tests/
   sim_items.gd       tries the teleporter, wind fan, Wall Breaker, Narrow Bridge and S-Bend, and
                      any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, track_oil...)
   sim_skee.gd        rolls SKEE-JUMP at several speeds and prints the scores
+  test_skee_jump.gd  a perfect 300 (coins, saved best, achievement), the HIGH SCORES board, SHORT! vs OVER!
   shot_pieces.gd     screenshots of the newest pieces, draft cards and SKEE-JUMP
   test_track_cards.gd  drops every TA card on a track and checks its preview and what it changed
   shot_ta.gd         screenshot of a TA card being placed (see the top of the file)
+  shot_corkscrew.gd  screenshot of a Corkscrew from the side, passing under itself
+  test_corkscrew.gd  drops a Corkscrew, checks the bridge height and posts, and rolls marbles round it
   test_strike_replay.gd  a strike plays the replay, any key skips it, everything ends up back in place
   test_photo_mode.gd     the pause menu opens photo mode, the camera flies, zooms and tilts, Esc puts it all back
   shot_photo.gd          takes a photo-mode picture mid-roll (needs a real window) and checks the photo saves
@@ -599,6 +628,7 @@ tests/
   test_crates.gd     opens 100,000 crates and checks the odds (1% trophy and so on)
   sim_bots.gd        one idle person and three bots: checks bots draft, build and roll on their own
   test_achievements.gd  achievements unlock, count, save and reach Steam; the game runs fine with no Steam
+  test_ring_loop_achievements.gd  LOOP THE LOOP, ACE PILOT and GHOSTBUSTER unlock (and bots don't get them)
   fake_steam.gd      a stand-in for Steam so tests can play over a "Steam lobby" without Steam
   sim_sports.gd      checks people-only island, name tags, a trampoline basket and a soccer goal
   sim_jungle.gd      checks the jungle: mushroom bounces, the hollow log, the cliff climb, secret gems and coins
@@ -624,6 +654,7 @@ godot --headless --fixed-fps 120 --script res://tests/sim_jungle.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_plane.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_solid.gd
 godot --headless --script res://tests/test_achievements.gd
+godot --headless --fixed-fps 120 --script res://tests/test_ring_loop_achievements.gd
 godot --headless --script res://tests/test_how_to_play.gd
 godot --headless --script res://tests/test_track_cards.gd
 godot --headless --fixed-fps 120 --script res://tests/test_strike_replay.gd
@@ -641,7 +672,9 @@ godot --headless --script res://tests/test_photo_mode.gd
 godot --headless --fixed-fps 120 --script res://tests/test_daily_challenge.gd
 godot --headless --fixed-fps 120 --script res://tests/test_traps.gd
 godot --headless --fixed-fps 120 --script res://tests/test_last_picks_first.gd
+godot --headless --fixed-fps 120 --script res://tests/test_skee_jump.gd
 godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
+godot --headless --fixed-fps 120 --script res://tests/test_corkscrew.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

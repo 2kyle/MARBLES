@@ -6,7 +6,8 @@ extends SceneTree
 ## flags (placed pieces with their owners' flags) and trap (a TRAPPED BY P2!
 ## pop as P1's marble falls off P2's piece) and firstpick (LAST PICKS FIRST:
 ## the draft opening with P2's FIRST PICK badge), giant (the GIANT PINS
-## rack, from the pin camera) and fog (a roll under the FOG rule).
+## rack, from the pin camera) and fog (a roll under the FOG rule), and
+## skee (SKEE-JUMP: a perfect 300 and the HIGH SCORES board).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -27,6 +28,7 @@ func _initialize() -> void:
 	if mode == "wild": shot_at = 12
 	if mode == "trap": shot_at = 40
 	if mode == "firstpick": shot_at = 50
+	if mode == "skee": shot_at = 75
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.settings.graphics_auto = false   # software drawing is slow; keep the look fixed
@@ -80,8 +82,8 @@ func _setup() -> void:
 			game.menu.open_how_to_play()
 			for i in int(arg):
 				game.menu._howto_go(1)
-		"hub", "casino", "crate", "bar":
-			game.settings.player_count = 2 if mode == "casino" else 1
+		"hub", "casino", "crate", "bar", "skee":
+			game.settings.player_count = 2 if mode == "casino" or mode == "skee" else 1
 			game._enter_hub()
 
 var _cam_done := false
@@ -243,6 +245,24 @@ func _tick() -> void:
 				var eye: Vector3 = look + hub.casino.global_basis * ((Vector3(0, 3.0, 3.2) if arg == "zoom" else Vector3(0, 5.5, 8.5)) if mode == "casino" else Vector3(-7, 4.5, 6))
 				game.camera.global_position = eye
 				game.camera.look_at(look + Vector3(0, 1, 0))
+		"skee":
+			# Just the pictures (show_ball / show_scores), so no coins or
+			# scores are saved.
+			var skee: SkeeJump = game.hub.sports.skee
+			if _t == 5:
+				skee.show_scores([["P1", 300], ["P2", 180], ["P3", 90]])
+				game.hub.marbles[0].global_position = skee.to_global(Vector3(-6.5, 0.4, 0.4))
+				game.hub.marbles[1].global_position = skee.to_global(Vector3(3.2, 0.4, 0.0))
+				for m in game.hub.marbles:
+					m.linear_velocity = Vector3.ZERO
+			for k in 3:
+				if _t == 30 + k * 18:
+					skee.show_ball(0, 100, k + 1, 100 * (k + 1), skee.to_global(Vector3(-8.9, 0.1, 0.4 - k * 0.5)))
+			if _t >= 6:
+				game.camera.set_process(false)
+				game.camera.set_physics_process(false)
+				game.camera.global_position = skee.to_global(Vector3(5.5, 3.4, 5.2))
+				game.camera.look_at(skee.to_global(Vector3(-5.0, 1.3, 0.2)))
 		"crate":
 			var hub: Hub = game.hub
 			if _t == 5:

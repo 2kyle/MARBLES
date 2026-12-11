@@ -211,6 +211,14 @@ const PIECES := {
 		"scene": "res://scenes/pieces/track_hill.tscn",
 		"kind": "track", "segment": "hill", "radius": 1.6, "base_rotation": 0.0,
 	},
+	"track_corkscrew": {
+		"name": "Corkscrew",
+		"about": "Spirals down under itself",
+		"turns": true,
+		"scene": "res://scenes/pieces/track_corkscrew.tscn",
+		"kind": "track", "segment": "corkscrew", "radius": 1.6, "base_rotation": 0.0,
+		"new": true,
+	},
 	"bomb": {
 		"name": "Bomb",
 		"about": "Blows up pieces",
@@ -307,6 +315,8 @@ static func track_segment(id: String, turn_left: bool) -> Variant:
 			return TrackGen.zigzag(sign)
 		"hill":
 			return TrackGen.hill()
+		"corkscrew":
+			return TrackGen.corkscrew(sign)
 		"oil":
 			return TrackGen.oil()
 		"narrow":

@@ -2,8 +2,9 @@
 extends Node3D
 ## A little model of a track card's shape, for the draft card pictures:
 ## a short bit of track with the new part (bend, drop or hairpin) in yellow.
+## A Corkscrew's spiral really drops under the lead-in, like on the track.
 
-@export_enum("bend", "drop", "hairpin", "gap", "open", "sbend", "narrow", "zigzag", "hill", "oil") var shape := "bend":
+@export_enum("bend", "drop", "hairpin", "gap", "open", "sbend", "narrow", "zigzag", "hill", "oil", "corkscrew") var shape := "bend":
 	set(v):
 		shape = v
 		if is_inside_tree():
@@ -40,6 +41,7 @@ func _build() -> void:
 			seg = two[0].duplicate()
 			seg.len = two[0].len + two[1].len
 			seg["wiggle"] = two
+		"corkscrew": seg = TrackGen.corkscrew(1.0)
 		"oil": seg = TrackGen.oil()
 		"narrow": seg = TrackGen.narrow()
 		"drop": seg = TrackGen.drop()

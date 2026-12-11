@@ -30,6 +30,8 @@ func _init() -> void:
 			"secrets": [],
 			# Fastest TIME TRIAL down the hub's practice run, seconds (0 = none).
 			"best_run": 0.0,
+			# Best SKEE-JUMP game (three balls), points (0 = none yet).
+			"skee_best": 0,
 		})
 
 
@@ -49,6 +51,7 @@ func load_from_disk() -> void:
 		seats[i].owned = owned
 		seats[i].secrets = cfg.get_value(sec, "secrets", [])
 		seats[i].best_run = float(cfg.get_value(sec, "best_run", 0.0))
+		seats[i].skee_best = int(cfg.get_value(sec, "skee_best", 0))
 		var eq: Dictionary = cfg.get_value(sec, "equipped", {})
 		for slot in Cosmetics.SLOTS:
 			if eq.has(slot) and owns(i, slot, eq[slot]):
@@ -64,6 +67,7 @@ func save_to_disk() -> void:
 		cfg.set_value(sec, "equipped", seats[i].equipped)
 		cfg.set_value(sec, "secrets", seats[i].secrets)
 		cfg.set_value(sec, "best_run", seats[i].best_run)
+		cfg.set_value(sec, "skee_best", seats[i].skee_best)
 	cfg.save(PATH)
 
 
@@ -77,6 +81,19 @@ func record_run(seat: int, seconds: float) -> bool:
 	if seats[seat].best_run > 0.0 and seconds >= seats[seat].best_run:
 		return false
 	seats[seat].best_run = seconds
+	return true
+
+
+## A seat's best SKEE-JUMP game (points), or 0 if they haven't scored yet.
+func skee_best(seat: int) -> int:
+	return seats[seat].skee_best
+
+
+## Record a finished SKEE-JUMP game. Returns true if it's the seat's new best.
+func record_skee(seat: int, score: int) -> bool:
+	if score <= seats[seat].skee_best:
+		return false
+	seats[seat].skee_best = score
 	return true
 
 

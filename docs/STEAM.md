@@ -7,7 +7,7 @@ The game's Steam code is written and tested. The steps below need **you**: they 
 - **Steam online play:** HOST ON STEAM makes a friends-only lobby, and INVITE STEAM FRIENDS opens Steam's invite list. Friends join from the invite or with **Join Game** in the Steam friends list, even when their game is closed. Everyone connects through Steam's relay network, so nobody forwards ports or sees anyone's IP address. Steam names show in the lobby.
 - **Play by address** still works, for people without Steam.
 - **Rich presence:** friends can see "In a match (frame 3 of 10)", "On the practice island" and so on under **View Game Info** in their Steam friends list.
-- **19 achievements**, with an in-game page, a pop-up and icons ready to upload (`steam/achievements/`).
+- **24 achievements**, with an in-game page, a pop-up and icons ready to upload (`steam/achievements/`).
 - **Without Steam** (plugin missing or Steam closed), the game runs normally and the Online page says why Steam play is off.
 
 All of it talks to Steam in one file, `scripts/steam_service.gd`. The App ID is in `scripts/steam_config.gd`.
@@ -82,6 +82,10 @@ All the icons are 256 × 256 PNGs, which is the size Steam asks for. If Steamwor
 | BACK_OF_THE_NET | Back of the Net | Score a goal on the sports island. |
 | PIGGY_BANK | Piggy Bank | Save up 1,000 coins. |
 | GEM_HUNTER | Treasure Hunter | Find all 6 secret gems in the jungle. |
+| PERFECT_300 | Perfect 300 | Score 300 in SKEE-JUMP: three 100s in one game. |
+| LOOP_THE_LOOP | Loop the Loop | Go all the way round a Loop-de-Loop. |
+| ACE_PILOT | Ace Pilot | Fly a SKY RINGS lap in under 20 seconds. |
+| GHOSTBUSTER | Ghostbuster | Beat the TIME TRIAL ghost by a whole second. |
 
 When they're all in, click **Publish** (Steamworks changes don't go live until you publish).
 

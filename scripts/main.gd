@@ -2045,7 +2045,9 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			if profile_of(net.my_seat) >= 0:
 				profiles.add_coins(0, coins_earned[net.my_seat])
 				profiles.save_to_disk()
-			if data.striker >= 0:
+			if last_result.get("too_easy", false):
+				hud.show_too_easy()
+			elif data.striker >= 0:
 				hud.show_strike(data.striker, player_colors[data.striker])
 				_rumble(data.striker, 0.8, 1.0, 0.5)
 			_frame_achievements(data.striker)
@@ -2291,6 +2293,10 @@ func _finish_frame() -> void:
 			knockouts.append(m.knocked_out_by)
 	last_result = Scoring.score_frame(player_count, arrival_order,
 			rack.fallen_credits(), sweep_player, knockouts, traps.frame_traps)
+	# TOO EASY! (Settings): online, the host's setting decides.
+	if settings.too_easy:
+		Scoring.apply_too_easy(last_result, player_count, arrival_order.size(),
+				rack.standing_count())
 	for i in player_count:
 		totals[i] += last_result.points[i]
 	frame_points.append(last_result.points.duplicate())
@@ -2339,7 +2345,9 @@ func daily_summary() -> String:
 ## The STRIKE! banner, the podium at the end of a match, and the result for
 ## online players.
 func _show_frame_result(striker: int) -> void:
-	if striker >= 0:
+	if last_result.get("too_easy", false):
+		hud.show_too_easy()
+	elif striker >= 0:
 		hud.show_strike(striker, player_colors[striker])
 		_rumble(striker, 0.8, 1.0, 0.5)
 	net.send_event("result", {"result": last_result, "totals": totals, "points": frame_points,

@@ -142,6 +142,16 @@ Building a nasty track pays off. If a rival's marble touches **your** piece and 
 
 A few fair-play rules: your own piece never traps your own marble, the starting pieces in a daily challenge belong to nobody so they don't count, and if a marble bounced off two rivals' pieces on the way out, the **last** one it touched gets the credit. Magnets, fans and boosters count too, not just solid pieces. Online, the host spots the traps and everyone sees the pop-up. The rules are in `scripts/traps.gd` (change `WINDOW` to make the 3 seconds longer or shorter) and the bonus is `TRAP_BONUS` in `scripts/scoring.gd`.
 
+### Chaos crate
+
+![A chaos crate bursting open over a pendulum, with another crate still falling](docs/chaos_crate.png)
+
+Now and then, once everyone has built, a wooden crate with a big **?** on it falls out of the sky onto the track and bursts open: **CHAOS CRATE!** It leaves a surprise piece that nobody picked, like a pendulum or a spinner, with a yellow **!** warning sign floating over it. It never happens in frame 1, and after that there's about a **1 in 4** chance each frame.
+
+The surprise piece belongs to **nobody**: it has a grey flag, and it never gives anyone TRAPPED! points or knock-out points. It always lands on a free spot, using the same checks as your own pieces, so it never pokes through a wall or sits on another piece. Bots don't know it's coming either. The dice are tied to the track, so the same track always gets the same crates; in the DAILY CHALLENGE that means everyone gets the same crates that day. Online, the host rolls the dice and tells everyone which piece landed where.
+
+Switch it off in **Settings > CHAOS CRATE**. The rules are in `scripts/chaos_crate.gd` (change `CHANCE` to make crates more or less common, or `pieces()` to choose what can come out).
+
 A match is 10 frames. Every match starts on a new random track that winds left and right, banks through its corners and has at least one steep drop, high above the water. Some tracks also have a gap. It starts empty. A marble that flies off the track splashes into the water and is out for that frame.
 
 ### Corkscrew
@@ -587,6 +597,7 @@ scripts/
   track_gen.gd       makes random track layouts and applies track cards
   track.gd           builds the track's floor, walls and posts from the curve
   course_builder.gd  the build area, placed pieces, and the bomb
+  chaos_crate.gd     CHAOS CRATE: the surprise piece that falls from the sky
   teleporter.gd      the two-part teleporter pad
   wind_fan.gd        the wind fan piece
   steam_config.gd    the Steam App ID (480 for testing; change it to yours)
@@ -699,6 +710,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_traps.gd
 godot --headless --fixed-fps 120 --script res://tests/test_points_bars.gd
 godot --headless --fixed-fps 120 --script res://tests/test_last_picks_first.gd
 godot --headless --fixed-fps 120 --script res://tests/test_too_easy.gd
+godot --headless --fixed-fps 120 --script res://tests/test_chaos_crate.gd
 godot --headless --fixed-fps 120 --script res://tests/test_skee_jump.gd
 godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
 godot --headless --fixed-fps 120 --script res://tests/test_corkscrew.gd

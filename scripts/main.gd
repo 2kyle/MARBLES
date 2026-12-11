@@ -1008,6 +1008,7 @@ func _new_match(new_track := true) -> void:
 		daily_on = false   # the daily challenge is only for this computer
 	_reset_scores()
 	builder.clear()
+	last_chaos = {}
 	daily_new_best = [false, false, false, false]
 	if daily_on:
 		_daily_track()
@@ -1219,7 +1220,29 @@ func _start_build() -> void:
 func _end_build() -> void:
 	draft_build.auto_place_remaining()
 	draft_build.end_build()
+	_chaos_crate()
 	_start_countdown()
+
+
+## CHAOS CRATE (see ChaosCrate): how likely a crate is each frame. Tests
+## set it to 1.0 to always get one.
+var chaos_chance := ChaosCrate.CHANCE
+## The last crate dropped this match: {"id", "pos", "angle", "frame"}, or {}.
+var last_chaos := {}
+
+
+## Host (and offline): maybe drop a chaos crate now that everyone's built.
+## The dice are seeded by the track (and so by the date in the DAILY
+## CHALLENGE), and online guests are told the piece and the spot.
+func _chaos_crate() -> void:
+	var plan := ChaosCrate.roll(($Course/Decor as TrackDecor).seed, frame, settings.chaos_crate, chaos_chance)
+	if plan.is_empty():
+		return
+	var spot = ChaosCrate.find_spot(builder, plan)
+	if spot == null or not ChaosCrate.drop(builder, spot.id, spot.pos, spot.angle):
+		return
+	last_chaos = {"id": spot.id, "pos": spot.pos, "angle": spot.angle, "frame": frame}
+	net.send_event("chaos", {"id": spot.id, "pos": spot.pos, "angle": spot.angle})
 
 
 ## FOG (a WILD FRAMES rule): fog rolls in for the countdown and the roll
@@ -2014,6 +2037,11 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			draft_build.cursor_pos[data.p] = data.pos
 			draft_build.cursor_angle[data.p] = data.angle
 			draft_build.request_place(data.p)
+		"chaos":
+			# The host dropped a chaos crate: the same piece, same spot.
+			if state == State.BUILD:
+				draft_build.end_build()
+			ChaosCrate.drop(builder, data.id, data.pos, data.angle)
 		"countdown":
 			if state == State.BUILD:
 				draft_build.end_build()

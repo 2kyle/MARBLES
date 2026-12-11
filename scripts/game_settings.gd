@@ -33,6 +33,12 @@ var strike_replay := true
 var wild_frames := true
 ## LAST PICKS FIRST: whoever is last gets a head start in the draft.
 var last_picks_first := true
+## TOO EASY!: if every marble reaches the pins and every pin falls, nobody
+## gets the sweep (strike) bonus that frame (see Scoring.apply_too_easy).
+var too_easy := true
+## CHAOS CRATE: now and then a surprise piece nobody picked drops onto the
+## track before the roll (see ChaosCrate).
+var chaos_crate := true
 ## Colour-blind friendly: each player gets a shape as well as a colour
 ## (see PlayerSymbols).
 var player_symbols := false
@@ -67,6 +73,8 @@ func load_from_disk() -> void:
 	player_symbols = cfg.get_value("screen", "player_symbols", player_symbols)
 	wild_frames = cfg.get_value("match", "wild_frames", wild_frames)
 	last_picks_first = cfg.get_value("match", "last_picks_first", last_picks_first)
+	too_easy = cfg.get_value("match", "too_easy", too_easy)
+	chaos_crate = cfg.get_value("match", "chaos_crate", chaos_crate)
 	# "humans"/"bots" replaced the old "players" key, so older saves start
 	# on the new default of one person and one bot.
 	player_count = clampi(cfg.get_value("match", "humans", player_count), 1, 4)
@@ -93,6 +101,8 @@ func save_to_disk() -> void:
 	cfg.set_value("screen", "player_symbols", player_symbols)
 	cfg.set_value("match", "wild_frames", wild_frames)
 	cfg.set_value("match", "last_picks_first", last_picks_first)
+	cfg.set_value("match", "too_easy", too_easy)
+	cfg.set_value("match", "chaos_crate", chaos_crate)
 	cfg.set_value("match", "humans", player_count)
 	cfg.set_value("match", "bots", bot_count)
 	cfg.set_value("match", "bot_level", bot_level)

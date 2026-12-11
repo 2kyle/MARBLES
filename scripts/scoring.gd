@@ -15,6 +15,8 @@ extends RefCounted
 ## Balance rules:
 ##   Too easy: if every marble reaches the pins, nobody gets the race bonus.
 ##   Too hard: if no marble reaches the pins, the frame scores nothing.
+##   TOO EASY! (a Settings switch, see apply_too_easy): if every marble
+##       reaches the pins and every pin falls, nobody gets the sweep bonus.
 
 const RACE_BONUS := [3, 2, 1]
 const SWEEP_BONUS := 5
@@ -75,6 +77,25 @@ static func score_frame(player_count: int, arrival_order: Array,
 				race[id] = RACE_BONUS[i]
 
 	return _result(player_count, pins, race, sweep, ko, trap, note)
+
+
+## TOO EASY! rule (Settings > TOO EASY!). With two or more marbles
+## rolling, if every marble reached the pins and no pin is left standing,
+## the track was too easy: nobody gets the +5 sweep bonus (the strike bonus
+## for clearing the rack). `result` is what score_frame returned; it's
+## changed in place (sweep zeroed, points added up again, "too_easy" set to
+## true, and a note for the scoreboard). Returns true if the rule kicked in.
+static func apply_too_easy(result: Dictionary, player_count: int,
+		arrived_count: int, pins_standing: int) -> bool:
+	if player_count < 2 or arrived_count < player_count or pins_standing > 0:
+		return false
+	result["too_easy"] = true
+	var sweep: Array = result.sweep
+	for i in sweep.size():
+		result.points[i] -= sweep[i]
+		sweep[i] = 0
+	result.note = "TOO EASY! Every marble made it and every pin fell: no race or sweep bonus."
+	return true
 
 
 ## Each player's finishing place (0 = 1st) from match totals. Ties share

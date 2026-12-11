@@ -549,6 +549,16 @@ func _build_settings_page() -> void:
 	catch_up.value_changed.connect(func(i):
 		settings.last_picks_first = i == 1
 		_save())
+	# Everyone made it and every pin fell: no sweep bonus, TOO EASY! stamp.
+	var too_easy := _stepper(page, "TOO EASY!", ["OFF", "ON"])
+	too_easy.value_changed.connect(func(i):
+		settings.too_easy = i == 1
+		_save())
+	# Now and then a surprise piece nobody picked drops onto the track.
+	var chaos := _stepper(page, "CHAOS CRATE", ["OFF", "ON"])
+	chaos.value_changed.connect(func(i):
+		settings.chaos_crate = i == 1
+		_save())
 	# Colour-blind friendly: a shape for each player as well as a colour.
 	var symbols := _stepper(page, "PLAYER SYMBOLS", ["OFF", "ON"])
 	symbols.value_changed.connect(func(i):
@@ -567,6 +577,8 @@ func _build_settings_page() -> void:
 		fps.index = 1 if settings.show_fps else 0
 		wild.index = 1 if settings.wild_frames else 0
 		catch_up.index = 1 if settings.last_picks_first else 0
+		too_easy.index = 1 if settings.too_easy else 0
+		chaos.index = 1 if settings.chaos_crate else 0
 		symbols.index = 1 if settings.player_symbols else 0)
 	_button(page, "BACK", back)
 

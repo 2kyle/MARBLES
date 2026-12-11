@@ -1008,6 +1008,7 @@ func _new_match(new_track := true) -> void:
 		daily_on = false   # the daily challenge is only for this computer
 	_reset_scores()
 	builder.clear()
+	last_chaos = {}
 	daily_new_best = [false, false, false, false]
 	if daily_on:
 		_daily_track()
@@ -1219,7 +1220,29 @@ func _start_build() -> void:
 func _end_build() -> void:
 	draft_build.auto_place_remaining()
 	draft_build.end_build()
+	_chaos_crate()
 	_start_countdown()
+
+
+## CHAOS CRATE (see ChaosCrate): how likely a crate is each frame. Tests
+## set it to 1.0 to always get one.
+var chaos_chance := ChaosCrate.CHANCE
+## The last crate dropped this match: {"id", "pos", "angle", "frame"}, or {}.
+var last_chaos := {}
+
+
+## Host (and offline): maybe drop a chaos crate now that everyone's built.
+## The dice are seeded by the track (and so by the date in the DAILY
+## CHALLENGE), and online guests are told the piece and the spot.
+func _chaos_crate() -> void:
+	var plan := ChaosCrate.roll(($Course/Decor as TrackDecor).seed, frame, settings.chaos_crate, chaos_chance)
+	if plan.is_empty():
+		return
+	var spot = ChaosCrate.find_spot(builder, plan)
+	if spot == null or not ChaosCrate.drop(builder, spot.id, spot.pos, spot.angle):
+		return
+	last_chaos = {"id": spot.id, "pos": spot.pos, "angle": spot.angle, "frame": frame}
+	net.send_event("chaos", {"id": spot.id, "pos": spot.pos, "angle": spot.angle})
 
 
 ## FOG (a WILD FRAMES rule): fog rolls in for the countdown and the roll
@@ -2014,6 +2037,11 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			draft_build.cursor_pos[data.p] = data.pos
 			draft_build.cursor_angle[data.p] = data.angle
 			draft_build.request_place(data.p)
+		"chaos":
+			# The host dropped a chaos crate: the same piece, same spot.
+			if state == State.BUILD:
+				draft_build.end_build()
+			ChaosCrate.drop(builder, data.id, data.pos, data.angle)
 		"countdown":
 			if state == State.BUILD:
 				draft_build.end_build()
@@ -2045,7 +2073,9 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			if profile_of(net.my_seat) >= 0:
 				profiles.add_coins(0, coins_earned[net.my_seat])
 				profiles.save_to_disk()
-			if data.striker >= 0:
+			if last_result.get("too_easy", false):
+				hud.show_too_easy()
+			elif data.striker >= 0:
 				hud.show_strike(data.striker, player_colors[data.striker])
 				_rumble(data.striker, 0.8, 1.0, 0.5)
 			_frame_achievements(data.striker)
@@ -2291,6 +2321,10 @@ func _finish_frame() -> void:
 			knockouts.append(m.knocked_out_by)
 	last_result = Scoring.score_frame(player_count, arrival_order,
 			rack.fallen_credits(), sweep_player, knockouts, traps.frame_traps)
+	# TOO EASY! (Settings): online, the host's setting decides.
+	if settings.too_easy:
+		Scoring.apply_too_easy(last_result, player_count, arrival_order.size(),
+				rack.standing_count())
 	for i in player_count:
 		totals[i] += last_result.points[i]
 	frame_points.append(last_result.points.duplicate())
@@ -2339,7 +2373,9 @@ func daily_summary() -> String:
 ## The STRIKE! banner, the podium at the end of a match, and the result for
 ## online players.
 func _show_frame_result(striker: int) -> void:
-	if striker >= 0:
+	if last_result.get("too_easy", false):
+		hud.show_too_easy()
+	elif striker >= 0:
 		hud.show_strike(striker, player_colors[striker])
 		_rumble(striker, 0.8, 1.0, 0.5)
 	net.send_event("result", {"result": last_result, "totals": totals, "points": frame_points,

@@ -20,7 +20,7 @@ The game opens on the **BOWLING WIP** title screen (a working title; it's `TITLE
 - **Daily challenge** is one track a day, the same for everyone, with a few pieces already on the lane. Beat your best score on it (see below).
 - **The Hub** drops everyone onto a small floating island to roll about, hop and try things out (see below).
 - **Online** hosts or joins a game over the internet or your home network (see below).
-- **Settings** has fullscreen, vsync, the **retro look** (OFF, LOUNGE or ARCADE, see Art direction), **graphics** (LOW, MEDIUM or HIGH), volume, camera shake, **UI shake** (the little jolt when you press a button), controller **rumble** on/off, strike replay on/off, an FPS counter, **wild frames** on/off, **last picks first** on/off (a head start in the draft for whoever is behind, see below) and **player symbols** on/off (colour-blind friendly shapes, see below). Long menu pages scroll (following the highlighted row) so they fit small screens. Settings and the last match options are saved on this computer (`user://settings.cfg`).
+- **Settings** has fullscreen, vsync, the **retro look** (OFF, LOUNGE or ARCADE, see Art direction), **graphics** (LOW, MEDIUM or HIGH), volume, camera shake, **UI shake** (the little jolt when you press a button), controller **rumble** on/off, strike replay on/off, an FPS counter, **wild frames** on/off, **last picks first** on/off (a head start in the draft for whoever is behind, see below), **TOO EASY!** on/off (no sweep bonus when everyone makes it and every pin falls, see below) and **player symbols** on/off (colour-blind friendly shapes, see below). Long menu pages scroll (following the highlighted row) so they fit small screens. Settings and the last match options are saved on this computer (`user://settings.cfg`).
 - **How to play** is a short picture guide to a frame: draft a piece, build it into the lane, then roll and smash the pins (see below).
 - **Controls**, **Credits** and **Quit**.
 
@@ -126,13 +126,31 @@ To keep matches close, whoever is **last on the scoreboard** gets the first pick
 
 Switch it off in **Settings > LAST PICKS FIRST**. The rules are in `scripts/draft_build.gd` (change `HEAD_START` to make the wait longer or shorter).
 
+### TOO EASY!
+
+![The TOO EASY! stamp: every marble made it and every pin fell](docs/too_easy.png)
+
+A track nobody can miss is boring, so the game punishes it. If **every marble** (two or more) reaches the pins and **every pin falls**, the track was too easy: nobody gets the **+5 sweep bonus** (the strike bonus for clearing the rack) that frame, and a big red **TOO EASY!** stamp slams onto the screen instead of the STRIKE! banner. (Everyone making it already cancels the race bonus, so that frame is just pins, KOs and traps.) The scoreboard line for the frame says so too. So build a track that's hard, but not impossible: if one marble falls off, or one pin stays up, scoring is back to normal.
+
+It's on to start with. Switch it off in **Settings > TOO EASY!**. Online, the host's setting decides and everyone sees the stamp. The rule is `apply_too_easy()` in `scripts/scoring.gd`, and the stamp is `show_too_easy()` in `scripts/hud.gd`.
+
 ### TRAPPED! points
 
 ![TRAPPED BY P2! as P1's marble falls off P2's pop bumper](docs/trapped.png)
 
-Building a nasty track pays off. If a rival's marble touches **your** piece and then falls off the track within 3 seconds, you trapped it: **TRAPPED BY P2!** pops up in your colour where it fell, your controller gives a little buzz, and you get **+1 point** (which is also +1 coin). The scoreboard line for the frame shows it as `trap +1`, and the player with the most traps in a match gets the **TRAPPER** match award.
+Building a nasty track pays off. If a rival's marble touches **your** piece and then falls off the track within 3 seconds, you trapped it: **TRAPPED BY P2!** pops up in your colour where it fell, your controller gives a little buzz, and you get **+1 point** (which is also +1 coin). The scoreboard shows it as a purple **TRAP +1** chunk on your points bar, and the player with the most traps in a match gets the **TRAPPER** match award.
 
 A few fair-play rules: your own piece never traps your own marble, the starting pieces in a daily challenge belong to nobody so they don't count, and if a marble bounced off two rivals' pieces on the way out, the **last** one it touched gets the credit. Magnets, fans and boosters count too, not just solid pieces. Online, the host spots the traps and everyone sees the pop-up. The rules are in `scripts/traps.gd` (change `WINDOW` to make the 3 seconds longer or shorter) and the bonus is `TRAP_BONUS` in `scripts/scoring.gd`.
+
+### Chaos crate
+
+![A chaos crate bursting open over a pendulum, with another crate still falling](docs/chaos_crate.png)
+
+Now and then, once everyone has built, a wooden crate with a big **?** on it falls out of the sky onto the track and bursts open: **CHAOS CRATE!** It leaves a surprise piece that nobody picked, like a pendulum or a spinner, with a yellow **!** warning sign floating over it. It never happens in frame 1, and after that there's about a **1 in 4** chance each frame.
+
+The surprise piece belongs to **nobody**: it has a grey flag, and it never gives anyone TRAPPED! points or knock-out points. It always lands on a free spot, using the same checks as your own pieces, so it never pokes through a wall or sits on another piece. Bots don't know it's coming either. The dice are tied to the track, so the same track always gets the same crates; in the DAILY CHALLENGE that means everyone gets the same crates that day. Online, the host rolls the dice and tells everyone which piece landed where.
+
+Switch it off in **Settings > CHAOS CRATE**. The rules are in `scripts/chaos_crate.gd` (change `CHANCE` to make crates more or less common, or `pieces()` to choose what can come out).
 
 A match is 10 frames. Every match starts on a new random track that winds left and right, banks through its corners and has at least one steep drop, high above the water. Some tracks also have a gap. It starts empty. A marble that flies off the track splashes into the water and is out for that frame.
 
@@ -293,7 +311,7 @@ Switch it off in **Settings > STRIKE REPLAY**.
 
 **Online, everyone watches it together.** The host's computer plays the replay and sends every marble and pin position to the guests, about 30 times a second (the same way it sends the roll itself), so all screens show the same slow-motion crash with the same bars and red line. The host's STRIKE REPLAY setting decides whether it plays. Only the host can skip it (that skips it for everyone), and guests see "The host can skip" on the bar instead.
 
-The scoreboard then pops in and counts each player's new points up into their total one row at a time, with a "+N" flying off and the leader marked with a star.
+The scoreboard then pops in and counts each player's new points up into their total one row at a time, with a "+N" flying off and the leader marked with a star, while the points breakdown bars underneath grow in (see below).
 
 ### Photo mode
 
@@ -323,6 +341,22 @@ Photos are saved as PNG files in a **screenshots** folder in the game's save fol
 ![FOG: you only see the lane near you](docs/fog.png)
 
 Every third frame (3, 6, 9) is a **WILD FRAME**: one rule is bent for everyone. Each rule has its own badge (a feather, spring, flame, weight, snowflake, up arrow, little ball, crossed arrows, horseshoe magnet, gusts, a big pin beside a little one or fog bands, drawn in `scripts/wild_icon.gd`). It's announced with a big spinning badge and banner when the draft starts, a tag with the badge under the frame number all frame, and a soft glow round the screen edge in the rule's colour. The scoreboard marks wild frames with their badge (a "?" until they're played), and the results say "NEXT UP: A WILD FRAME!" the frame before one. The rules: LOW GRAVITY, SUPER BOUNCY, TURBO, HEAVY BALLS, ICE RINK, BIG HOPS, **TINY BALLS** (half-size marbles that slip through gaps between pieces), **REVERSE STEER** (left is right and right is left; bots know the trick), **MAGNET MANIA** (every marble pulls on the others when they're close) **WINDY** (a gusty side wind that swings left and right), **GIANT PINS** (a rack of 10 pins twice the size, spread over the same deck; each is worth 3 points, so knocking them all down is still about the same score, and still a strike) and **FOG** (thick fog rolls in for the countdown and the roll, so you only see the lane near your marble; it clears for the scoreboard and the build, so you can still see where to put your pieces). Online, every computer gets the same rule. Switch them off in **Settings > WILD FRAMES**. To add a rule, add it to `LIST` in `scripts/wild_frames.gd` and a branch in `apply()` (or, for a rule that changes the world rather than the marbles, add it to `WORLD_RULES` like GIANT PINS (`Rack.giant` in `scripts/rack.gd`) and FOG (`WildFrames.fog()`, run from `_update_fog()` in `scripts/main.gd`)).
+
+### Points breakdown bars
+
+![The scoreboard after frame 3 with the points breakdown bars](docs/points_bars.png)
+
+After each frame the scoreboard has a **THIS FRAME** section under the player rows: one bar per player that grows in coloured chunks, one chunk for each way they scored, so you can see at a glance *why* someone got their points:
+
+| Chunk | Colour | What it's for |
+| --- | --- | --- |
+| **PINS** | blue | pins your marble knocked down |
+| **SWEEP** | gold | the strike / clean sweep bonus for knocking down the last pin |
+| **RACE** | green | being 1st, 2nd or 3rd to the pins |
+| **KO** | orange | your piece knocked someone's marble out |
+| **TRAP** | purple | TRAPPED! points |
+
+The chunks grow in one player after another, in time with the scores counting up, and each one lands with a little shine and a few rock chips (the "pickaxe on rock" feel, no sound). Every chunk's width matches its points, and all bars use the same scale, so a longer bar really means more points. A chunk too thin for its word just shows the number (or nothing), so the writing never spills over. The player's total for the frame is on the right. Names show their PLAYER SYMBOLS shape when that's on. Online, guests see exactly the same bars, because they're drawn from the frame result the host already sends. If a rule ever changes a bonus (or takes it away), its chunk just gets smaller or disappears, and any points the bars don't know about show as a grey **BONUS** chunk, so the bars always add up to the frame score. The code is `scripts/points_bars.gd`.
 
 ### Player symbols (colour-blind friendly)
 
@@ -469,7 +503,7 @@ The track finishes in a bowling alley: a maple lane with arrows, gutters either 
 | First / second / third marble to reach the pins (yellow line) | +3 / +2 / +1 |
 | Your piece knocks another player's marble out (gutter cut) | +2 |
 
-If every marble reaches the pins, nobody gets the race bonus. If no marble reaches the pins in 30 seconds, nobody scores that frame.
+If every marble reaches the pins, nobody gets the race bonus. **TOO EASY!** (a Settings switch, on to start with): if every marble reaches the pins and every pin falls too, nobody gets the sweep bonus either. If no marble reaches the pins in 30 seconds, nobody scores that frame.
 
 ## Tuning the feel
 
@@ -563,6 +597,7 @@ scripts/
   track_gen.gd       makes random track layouts and applies track cards
   track.gd           builds the track's floor, walls and posts from the curve
   course_builder.gd  the build area, placed pieces, and the bomb
+  chaos_crate.gd     CHAOS CRATE: the surprise piece that falls from the sky
   teleporter.gd      the two-part teleporter pad
   wind_fan.gd        the wind fan piece
   steam_config.gd    the Steam App ID (480 for testing; change it to yours)
@@ -595,6 +630,7 @@ scripts/
   cloud_layer.gd     drifting clouds (match and hub)
   camera_rig.gd      follow camera
   hud.gd             everything on screen: scores, draft cards, ready screen, STRIKE!, scoreboard
+  points_bars.gd     the coloured points breakdown bars under the scoreboard
 fonts/               the two fonts and their licences
 addons/godotsteam/   the GodotSteam plugin, once you install it (see docs/STEAM.md)
 steam/achievements/  achievement icons to upload to Steam
@@ -671,7 +707,10 @@ godot --headless --fixed-fps 120 --script res://tests/test_ui_feel.gd
 godot --headless --script res://tests/test_photo_mode.gd
 godot --headless --fixed-fps 120 --script res://tests/test_daily_challenge.gd
 godot --headless --fixed-fps 120 --script res://tests/test_traps.gd
+godot --headless --fixed-fps 120 --script res://tests/test_points_bars.gd
 godot --headless --fixed-fps 120 --script res://tests/test_last_picks_first.gd
+godot --headless --fixed-fps 120 --script res://tests/test_too_easy.gd
+godot --headless --fixed-fps 120 --script res://tests/test_chaos_crate.gd
 godot --headless --fixed-fps 120 --script res://tests/test_skee_jump.gd
 godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
 godot --headless --fixed-fps 120 --script res://tests/test_corkscrew.gd

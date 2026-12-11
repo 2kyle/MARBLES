@@ -84,6 +84,15 @@ static func deny(c: Control) -> void:
 		_node._deny(c)
 
 
+## A silent little hit: a shine across the control and a few rock chips,
+## with no sound, squash or screen jolt (the points breakdown bars use it
+## as each chunk lands).
+static func chip(c: Control, color := GOLD, power := 0.4) -> void:
+	if _node and is_instance_valid(c) and c.is_visible_in_tree():
+		_node._sweep(c, 0.3)
+		_node._burst(c, color, power)
+
+
 ## Give a control the faceted look now (normally automatic).
 static func carve(c: Control) -> void:
 	if _node and is_instance_valid(c):

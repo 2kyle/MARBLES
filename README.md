@@ -20,7 +20,7 @@ The game opens on the **BOWLING WIP** title screen (a working title; it's `TITLE
 - **Daily challenge** is one track a day, the same for everyone, with a few pieces already on the lane. Beat your best score on it (see below).
 - **The Hub** drops everyone onto a small floating island to roll about, hop and try things out (see below).
 - **Online** hosts or joins a game over the internet or your home network (see below).
-- **Settings** has fullscreen, vsync, the **retro look** (OFF, LOUNGE or ARCADE, see Art direction), **graphics** (LOW, MEDIUM or HIGH), volume, camera shake, **UI shake** (the little jolt when you press a button), controller **rumble** on/off, strike replay on/off, an FPS counter, **wild frames** on/off, **last picks first** on/off (a head start in the draft for whoever is behind, see below) and **player symbols** on/off (colour-blind friendly shapes, see below). Long menu pages scroll (following the highlighted row) so they fit small screens. Settings and the last match options are saved on this computer (`user://settings.cfg`).
+- **Settings** has fullscreen, vsync, the **retro look** (OFF, LOUNGE or ARCADE, see Art direction), **graphics** (LOW, MEDIUM or HIGH), volume, camera shake, **UI shake** (the little jolt when you press a button), controller **rumble** on/off, strike replay on/off, an FPS counter, **wild frames** on/off, **last picks first** on/off (a head start in the draft for whoever is behind, see below), **TOO EASY!** on/off (no sweep bonus when everyone makes it and every pin falls, see below) and **player symbols** on/off (colour-blind friendly shapes, see below). Long menu pages scroll (following the highlighted row) so they fit small screens. Settings and the last match options are saved on this computer (`user://settings.cfg`).
 - **How to play** is a short picture guide to a frame: draft a piece, build it into the lane, then roll and smash the pins (see below).
 - **Controls**, **Credits** and **Quit**.
 
@@ -125,6 +125,14 @@ Looks are changed between games in the closet on the hub, not at the start of a 
 To keep matches close, whoever is **last on the scoreboard** gets the first pick of the crate. From frame 2 on, the draft opens with a gold **FIRST PICK P2** banner and a gold **FIRST PICK** badge under that player's pointer. Everyone else's pointer goes see-through with a **WAIT 2** countdown: they can move it and line up a card, but can't grab anything for **2.5 seconds**. The head start ends early as soon as the first picker grabs a card. If two players are tied for last, they both get it. Nobody gets it in frame 1 or when everyone has the same score. If the draft clock runs out, first pickers are given their card before anyone else. Bots play by the same rule, and online the host decides who's last and everyone sees the badges.
 
 Switch it off in **Settings > LAST PICKS FIRST**. The rules are in `scripts/draft_build.gd` (change `HEAD_START` to make the wait longer or shorter).
+
+### TOO EASY!
+
+![The TOO EASY! stamp: every marble made it and every pin fell](docs/too_easy.png)
+
+A track nobody can miss is boring, so the game punishes it. If **every marble** (two or more) reaches the pins and **every pin falls**, the track was too easy: nobody gets the **+5 sweep bonus** (the strike bonus for clearing the rack) that frame, and a big red **TOO EASY!** stamp slams onto the screen instead of the STRIKE! banner. (Everyone making it already cancels the race bonus, so that frame is just pins, KOs and traps.) The scoreboard line for the frame says so too. So build a track that's hard, but not impossible: if one marble falls off, or one pin stays up, scoring is back to normal.
+
+It's on to start with. Switch it off in **Settings > TOO EASY!**. Online, the host's setting decides and everyone sees the stamp. The rule is `apply_too_easy()` in `scripts/scoring.gd`, and the stamp is `show_too_easy()` in `scripts/hud.gd`.
 
 ### TRAPPED! points
 
@@ -469,7 +477,7 @@ The track finishes in a bowling alley: a maple lane with arrows, gutters either 
 | First / second / third marble to reach the pins (yellow line) | +3 / +2 / +1 |
 | Your piece knocks another player's marble out (gutter cut) | +2 |
 
-If every marble reaches the pins, nobody gets the race bonus. If no marble reaches the pins in 30 seconds, nobody scores that frame.
+If every marble reaches the pins, nobody gets the race bonus. **TOO EASY!** (a Settings switch, on to start with): if every marble reaches the pins and every pin falls too, nobody gets the sweep bonus either. If no marble reaches the pins in 30 seconds, nobody scores that frame.
 
 ## Tuning the feel
 
@@ -672,6 +680,7 @@ godot --headless --script res://tests/test_photo_mode.gd
 godot --headless --fixed-fps 120 --script res://tests/test_daily_challenge.gd
 godot --headless --fixed-fps 120 --script res://tests/test_traps.gd
 godot --headless --fixed-fps 120 --script res://tests/test_last_picks_first.gd
+godot --headless --fixed-fps 120 --script res://tests/test_too_easy.gd
 godot --headless --fixed-fps 120 --script res://tests/test_skee_jump.gd
 godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
 godot --headless --fixed-fps 120 --script res://tests/test_corkscrew.gd

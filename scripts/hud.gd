@@ -1568,6 +1568,76 @@ func show_strike(player: int, color: Color) -> void:
 	_strike_player = player
 
 
+## The TOO EASY! stamp: every marble made it and every pin fell, so nobody
+## got the sweep bonus (Settings > TOO EASY!). A big red rubber stamp,
+## tilted, that slams down onto the middle of the screen. It shows instead
+## of STRIKE! and holds the scores back for the same time.
+var _too_easy: CenterContainer
+var _too_easy_stamp: PanelContainer
+
+
+func show_too_easy() -> void:
+	const RED := Color(0.92, 0.16, 0.16)
+	if _too_easy == null:
+		_too_easy = CenterContainer.new()
+		_too_easy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_too_easy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_too_easy)
+		_too_easy_stamp = PanelContainer.new()
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.1, 0.03, 0.04, 0.55)
+		style.border_color = RED
+		style.set_border_width_all(12)
+		style.set_corner_radius_all(22)
+		style.content_margin_left = 48
+		style.content_margin_right = 48
+		style.content_margin_top = 8
+		style.content_margin_bottom = 8
+		_too_easy_stamp.add_theme_stylebox_override("panel", style)
+		_too_easy.add_child(_too_easy_stamp)
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", -10)
+		_too_easy_stamp.add_child(box)
+		var big := Label.new()
+		big.text = "TOO EASY!"
+		big.add_theme_font_override("font", TITLE_FONT)
+		big.add_theme_font_size_override("font_size", 140)
+		big.add_theme_color_override("font_color", RED.lightened(0.1))
+		big.add_theme_color_override("font_outline_color", Color(0.1, 0.02, 0.03))
+		big.add_theme_constant_override("outline_size", 20)
+		big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(big)
+		var small := Label.new()
+		small.text = "NO SWEEP BONUS"
+		small.add_theme_font_override("font", TITLE_FONT)
+		small.add_theme_font_size_override("font_size", 40)
+		small.add_theme_color_override("font_color", Color(1, 0.9, 0.85))
+		small.add_theme_color_override("font_outline_color", Color(0.1, 0.02, 0.03))
+		small.add_theme_constant_override("outline_size", 10)
+		small.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(small)
+	_too_easy.visible = true
+	_too_easy.modulate.a = 1.0
+	_too_easy_stamp.reset_size()
+	_too_easy_stamp.pivot_offset = _too_easy_stamp.get_combined_minimum_size() / 2.0
+	_too_easy_stamp.scale = Vector2.ONE * 2.6
+	_too_easy_stamp.rotation = -0.05
+	_strike_left = 2.2
+	var tw := create_tween()
+	tw.set_parallel(true)
+	# Slams down fast, like a rubber stamp.
+	tw.tween_property(_too_easy_stamp, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(_too_easy_stamp, "rotation", -0.16, 0.22).set_ease(Tween.EASE_IN)
+	tw.chain().tween_interval(1.5)
+	tw.chain().tween_property(_too_easy, "modulate:a", 0.0, 0.4)
+	tw.chain().tween_callback(func(): _too_easy.visible = false)
+
+
+## True while the TOO EASY! stamp is up (for tests).
+func too_easy_showing() -> bool:
+	return _too_easy != null and _too_easy.visible
+
+
 ## "ACHIEVEMENT UNLOCKED" card that slides up in the corner for a few
 ## seconds. Several in a row wait their turn. It sits on its own layer so it
 ## shows over the closet, the crate screen and menus too.

@@ -7,7 +7,8 @@ extends SceneTree
 ## pop as P1's marble falls off P2's piece) and firstpick (LAST PICKS FIRST:
 ## the draft opening with P2's FIRST PICK badge), giant (the GIANT PINS
 ## rack, from the pin camera) and fog (a roll under the FOG rule), and
-## skee (SKEE-JUMP: a perfect 300 and the HIGH SCORES board).
+## skee (SKEE-JUMP: a perfect 300 and the HIGH SCORES board), and tooeasy
+## (every marble at the pins, every pin down: the TOO EASY! stamp).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -29,6 +30,7 @@ func _initialize() -> void:
 	if mode == "trap": shot_at = 40
 	if mode == "firstpick": shot_at = 50
 	if mode == "skee": shot_at = 75
+	if mode == "tooeasy": shot_at = 11
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.settings.graphics_auto = false   # software drawing is slow; keep the look fixed
@@ -57,7 +59,7 @@ func _setup() -> void:
 				game.force_theme = arg
 				game._new_match()
 				game.show_title()
-		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog":
+		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "tooeasy":
 			game.force_theme = arg
 			game.settings.player_count = 2
 			game.settings.bot_count = 2
@@ -175,6 +177,31 @@ func _tick() -> void:
 				game.state = game.State.MATCH_OVER
 				game._start_awards()
 				game.awards_left = 999.0   # hold it for the picture
+		"tooeasy":
+			# Every marble made it and every pin fell: TOO EASY! stamp.
+			if _t == 4:
+				game.settings.strike_replay = false
+				game.settings.too_easy = true
+				game._prepare_roll()
+				game._release_marbles()
+				game.state = game.State.ROLLING
+				for m in game.marbles:
+					m.arrived = true
+					m.freeze = true
+					m.global_position = game.deck.to_global(Vector3(m.player_id * 0.9 - 1.35, -2.4, -14))
+					game.arrival_order.append(m.player_id)
+				for i in game.rack.pins.size():
+					var pin = game.rack.pins[i]
+					pin.credited_to = i % game.marbles.size()
+					pin.fallen = true
+					var t: Transform3D = pin.global_transform
+					pin.global_transform = Transform3D(t.basis.rotated(Vector3.RIGHT, PI / 2), t.origin + Vector3(0, -0.3, 0))
+					pin.freeze = true
+				game.sweep_player = 0
+			if _t == 5:
+				game.camera.snap_to(game.camera.target)
+			if _t == 8:
+				game._finish_frame()
 		"trap":
 			# P1's marble goes over the edge off P2's pop bumper: TRAPPED BY P2!
 			if _t == 4:

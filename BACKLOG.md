@@ -18,13 +18,10 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## Up next
 
-1. **To do** · **Points breakdown bars** *(suggested by Claude)*
-   After each frame, each player's score bar grows in coloured chunks (pins, strike bonus, first to the pins, traps), with a small label on each chunk, so it's clear at a glance why someone scored.
-
-2. **To do** · **Chaos crate** *(suggested by Claude)*
+1. **To do** · **Chaos crate** *(suggested by Claude)*
    Now and then a surprise piece nobody picked drops onto the track before the roll (with a warning sign), for extra chaos.
 
-3. **To do** · **Quick reactions** *(suggested by Claude)*
+2. **To do** · **Quick reactions** *(suggested by Claude)*
    Press a button during build or roll to pop a little picture bubble over your marble (laughing, angry, thumbs up). No sound, just pictures, and handy online too.
 
 ## Needs you (Claude can't do these alone)
@@ -43,6 +40,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 - **Done** · **TOO EASY! rule** *(suggested by Claude)* (December 11, branch `nightly/too-easy-rule`)
   A Settings switch (on to start with): if every marble reaches the pins and every pin falls, nobody gets the +5 sweep bonus that frame and a big red TOO EASY! stamp shows.
+- **Done** · **Points breakdown bars** *(suggested by Claude)* (December 11, branch `nightly/points-breakdown-bars`)
+  Under the scoreboard after each frame, each player's bar grows in coloured chunks (PINS, SWEEP, RACE, KO, TRAP) with a label on each, so you can see why everyone scored. Works online too.
 
 - **Done** · **Ring and loop achievements** *(suggested by Claude)* (December 3, merged December 11, branch `nightly/ring-loop-achievements`)
   New achievements: LOOP THE LOOP (go round a Loop-de-Loop), ACE PILOT (a SKY RINGS lap under 20 seconds) and GHOSTBUSTER (beat the ghost by a second). Online, the host tells a guest's computer when the guest earns one.

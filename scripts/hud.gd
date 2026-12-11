@@ -42,6 +42,7 @@ var _board_lines: Label
 var _board_frames := -1
 var _board_key := ""
 var _board_shown := {}   # total each player's row shows while counting up
+var _points_bars: PointsBars  # this frame's points in coloured chunks, under the board
 var _coins_screen: Control   # COINS EARNED, after the podium
 var _coins_grid: GridContainer
 var _coins_key := ""
@@ -1069,6 +1070,13 @@ func _build_board() -> void:
 	_board_grid = VBoxContainer.new()
 	_board_grid.add_theme_constant_override("separation", 8)
 	box.add_child(_board_grid)
+	# POINTS BREAKDOWN BARS: why everyone scored this frame (points_bars.gd).
+	var bars_margin := MarginContainer.new()
+	bars_margin.add_theme_constant_override("margin_left", 14)
+	bars_margin.add_theme_constant_override("margin_right", 14)
+	_points_bars = PointsBars.new()
+	bars_margin.add_child(_points_bars)
+	box.add_child(bars_margin)
 	_board_lines = Label.new()
 	_board_lines.add_theme_font_size_override("font_size", 16)
 	_board_lines.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1194,11 +1202,24 @@ func _fill_board(game) -> void:
 		total.text = str(shown)
 		total.add_theme_color_override("font_color", color)
 
+	# The breakdown bars, for the frame that was just scored.
+	var show_bars: bool = game.state in [game.State.RESULTS, game.State.MATCH_OVER] \
+			and not game.last_result.is_empty()
+	_points_bars.get_parent().visible = show_bars
+	if show_bars:
+		var names := []
+		var colors := []
+		for p in game.player_count:
+			names.append(game.seat_name(p))
+			colors.append(game.player_colors[p])
+		_points_bars.set_result(game.last_result, names, colors)
+
 	var lines := []
 	match game.state:
 		game.State.RESULTS:
 			_board_title.text = "FRAME %d" % game.frame
-			lines.append(_frame_summary(game))
+			# The bars show each player's points; just the note goes here.
+			lines.append(game.last_result.get("note", ""))
 			lines.append(_coins_text(game, false))
 			if game.wild_for(game.frame + 1) != "":
 				lines.append("NEXT UP: A WILD FRAME!")
@@ -1229,6 +1250,7 @@ func _animate_board(game, frames: int, leader: int) -> void:
 	tw.tween_property(_board, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_board, "modulate:a", 1.0, 0.2)
 	var f: int = game.frame_points.size() - 1
+	_points_bars.play()
 	for p in game.player_count:
 		var gained: int = game.frame_points[f][p] if f >= 0 else 0
 		var to: int = game.totals[p]

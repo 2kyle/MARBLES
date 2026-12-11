@@ -200,7 +200,17 @@ How it works: the host's computer runs the whole game (physics, pins, scoring an
 
 ![The achievements page](docs/achievements.png)
 
-21 achievements, from finishing your first frame to pulling the Golden Ball. **ACHIEVEMENTS** on the title screen shows them all, with progress on counting ones (like 212 / 500 pins). Unlocking one pops up a badge in the corner. They belong to the computer (one Steam account), so any person playing here can earn them, but bots can't, and online each computer earns its own.
+24 achievements, from finishing your first frame to pulling the Golden Ball. **ACHIEVEMENTS** on the title screen shows them all, with progress on counting ones (like 212 / 500 pins). Unlocking one pops up a badge in the corner. They belong to the computer (one Steam account), so any person playing here can earn them, but bots can't, and online each computer earns its own.
+
+Three of them are about the newer toys:
+
+![Loop the Loop, Ace Pilot and Ghostbuster badges](docs/ring_loop_achievements.png)
+
+- **Loop the Loop:** go all the way round a Loop-de-Loop piece in a match (in over the top and out the other side).
+- **Ace Pilot:** fly a SKY RINGS lap with the biplane in under 20 seconds. A lap without the boost takes about 26, so boost on the straights and ease off for the turns (boosting through a turn swings you wide of the ring).
+- **Ghostbuster:** finish a TIME TRIAL run a whole second faster than the ghost (your old best run).
+
+Online, the host spots these for guests too (a guest's marble looping in a match, a guest's SKY RINGS lap or TIME TRIAL run) and tells the guest's computer to unlock it there.
 
 They're saved on this computer (`user://achievements.cfg`) and sent to Steam whenever Steam is running, including any you earned while it wasn't. With the test App ID (480) Steam doesn't know them yet; [docs/STEAM.md](docs/STEAM.md) has the list to add on the Steamworks site.
 
@@ -618,6 +628,7 @@ tests/
   test_crates.gd     opens 100,000 crates and checks the odds (1% trophy and so on)
   sim_bots.gd        one idle person and three bots: checks bots draft, build and roll on their own
   test_achievements.gd  achievements unlock, count, save and reach Steam; the game runs fine with no Steam
+  test_ring_loop_achievements.gd  LOOP THE LOOP, ACE PILOT and GHOSTBUSTER unlock (and bots don't get them)
   fake_steam.gd      a stand-in for Steam so tests can play over a "Steam lobby" without Steam
   sim_sports.gd      checks people-only island, name tags, a trampoline basket and a soccer goal
   sim_jungle.gd      checks the jungle: mushroom bounces, the hollow log, the cliff climb, secret gems and coins
@@ -643,6 +654,7 @@ godot --headless --fixed-fps 120 --script res://tests/sim_jungle.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_plane.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_solid.gd
 godot --headless --script res://tests/test_achievements.gd
+godot --headless --fixed-fps 120 --script res://tests/test_ring_loop_achievements.gd
 godot --headless --script res://tests/test_how_to_play.gd
 godot --headless --script res://tests/test_track_cards.gd
 godot --headless --fixed-fps 120 --script res://tests/test_strike_replay.gd

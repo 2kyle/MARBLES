@@ -1,3 +1,4 @@
+class_name LoopDeLoop
 extends Node3D
 ## LOOP-DE-LOOP: a full vertical loop on the lane. Marbles roll in on the
 ## left lane, round the loop (upside down at the top!) and come out on the
@@ -29,8 +30,15 @@ const THICK := 0.05
 const SHIFT := 0.74
 const STEPS := 56
 
+## Called with a marble that went all the way round (over the top and out
+## the bottom of the way out). main.gd uses it for the LOOP THE LOOP
+## achievement.
+static var on_looped: Callable
+
 var _cooldown := {}
 var _top_seen := {}
+## Marbles that went over the top and haven't come out yet.
+var _over_top := {}
 
 
 func _init() -> void:
@@ -105,6 +113,8 @@ func _init() -> void:
 	# The kick zone at the way in, and a zone at the top for the pop word.
 	add_child(_zone(Vector3(2.0 * HW - 0.08, 0.4, 0.5), Vector3(-SHIFT / 2.0, 0.2, 0.1), _on_enter))
 	add_child(_zone(Vector3(0.9, 0.35, 0.35), Vector3(0.0, 2.0 * R - 0.2, 0.0), _on_top))
+	# Just past the bottom of the way out: made it all the way round.
+	add_child(_zone(Vector3(2.0 * HW - 0.08, 0.4, 0.4), Vector3(SHIFT / 2.0, 0.2, -0.35), _on_out))
 
 
 ## Where the middle of the floor is at angle `a` round the loop (0 = the
@@ -222,13 +232,25 @@ func _on_enter(body: Node) -> void:
 	m.no_steer_time = 0.9
 	_cooldown[body] = 1.5
 	_top_seen.erase(body)
+	_over_top.erase(body)
 
 
 func _on_top(body: Node) -> void:
-	if not body is Marble or _top_seen.has(body):
+	if not body is Marble:
+		return
+	_over_top[body] = true
+	if _top_seen.has(body):
 		return
 	_top_seen[body] = true
 	PopText.spawn(self, global_position + global_basis.y * (2.0 * R + 0.5), "WHEEE!", Color(1.0, 0.6, 0.2), 0.9)
+
+
+func _on_out(body: Node) -> void:
+	if not _over_top.has(body):
+		return
+	_over_top.erase(body)
+	if on_looped.is_valid():
+		on_looped.call(body)
 
 
 func _process(delta: float) -> void:

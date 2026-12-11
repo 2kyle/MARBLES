@@ -18,22 +18,16 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## Up next
 
-1. **To do** · **Corkscrew TA** *(suggested by Claude)*
-   A full spiral that drops under itself. Needs the track to allow crossing over itself (supports and a clearance check by height), so it's a bigger job.
-
-2. **To do** · **Ring and loop achievements** *(suggested by Claude)*
-   New achievements: LOOP THE LOOP (go round a Loop-de-Loop), ACE PILOT (a SKY RINGS lap under 30 seconds) and GHOSTBUSTER (beat the ghost by a second).
-
-3. **To do** · **TOO EASY! rule** *(suggested by Claude)*
+1. **To do** · **TOO EASY! rule** *(suggested by Claude)*
    A Settings switch: if every marble gets a strike, nobody gets the strike bonus that frame and a big TOO EASY! stamp shows. Pushes everyone to build a track that's hard but not impossible.
 
-4. **To do** · **Points breakdown bars** *(suggested by Claude)*
+2. **To do** · **Points breakdown bars** *(suggested by Claude)*
    After each frame, each player's score bar grows in coloured chunks (pins, strike bonus, first to the pins, traps), with a small label on each chunk, so it's clear at a glance why someone scored.
 
-5. **To do** · **Chaos crate** *(suggested by Claude)*
+3. **To do** · **Chaos crate** *(suggested by Claude)*
    Now and then a surprise piece nobody picked drops onto the track before the roll (with a warning sign), for extra chaos.
 
-6. **To do** · **Quick reactions** *(suggested by Claude)*
+4. **To do** · **Quick reactions** *(suggested by Claude)*
    Press a button during build or roll to pop a little picture bubble over your marble (laughing, angry, thumbs up). No sound, just pictures, and handy online too.
 
 ## Needs you (Claude can't do these alone)
@@ -46,10 +40,18 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **SKEE-JUMP extras** *(suggested by Claude)* (December 1, branch `nightly/skee-jump-extras`)
-  A PERFECT 300 achievement (three 100s in one game), SKEE-JUMP for online guests (everyone sees the pop-ups and scoreboard, guests get their coins on their own computer), and a HIGH SCORES board beside the lane with each player's best game.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Ring and loop achievements** *(suggested by Claude)* (December 3, merged December 11, branch `nightly/ring-loop-achievements`)
+  New achievements: LOOP THE LOOP (go round a Loop-de-Loop), ACE PILOT (a SKY RINGS lap under 20 seconds) and GHOSTBUSTER (beat the ghost by a second). Online, the host tells a guest's computer when the guest earns one.
+
+- **Done** · **Corkscrew TA** *(suggested by Claude)* (December 2, merged December 11, branch `nightly/corkscrew-track`)
+  A new track card: a full spiral that drops about 6 m and comes out underneath itself. Track cards may cross over the track when they're at least 5 m above it, and support posts never poke through the track below.
+
+- **Done** · **SKEE-JUMP extras** *(suggested by Claude)* (December 1, merged December 11, branch `nightly/skee-jump-extras`)
+  A PERFECT 300 achievement, SKEE-JUMP for online guests, and a HIGH SCORES board beside the lane with each player's best game.
 
 - **Done** · **Online biplane, ghost and run board** *(suggested by Claude)* (November 30, branch `nightly/online-island-extras`)
   Online guests now see the biplane (and can fly it, with SKY RINGS coins paid on their own computer), the TIME TRIAL clocks and the ghost, and everyone's best run goes up on the RUN RECORDS board.

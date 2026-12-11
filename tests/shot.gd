@@ -7,7 +7,8 @@ extends SceneTree
 ## pop as P1's marble falls off P2's piece) and firstpick (LAST PICKS FIRST:
 ## the draft opening with P2's FIRST PICK badge), giant (the GIANT PINS
 ## rack, from the pin camera) and fog (a roll under the FOG rule), and
-## skee (SKEE-JUMP: a perfect 300 and the HIGH SCORES board).
+## skee (SKEE-JUMP: a perfect 300 and the HIGH SCORES board) and bars
+## (the scoreboard after frame 3 with the POINTS BREAKDOWN BARS grown in).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -29,6 +30,7 @@ func _initialize() -> void:
 	if mode == "trap": shot_at = 40
 	if mode == "firstpick": shot_at = 50
 	if mode == "skee": shot_at = 75
+	if mode == "bars": shot_at = 260
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.settings.graphics_auto = false   # software drawing is slow; keep the look fixed
@@ -57,7 +59,7 @@ func _setup() -> void:
 				game.force_theme = arg
 				game._new_match()
 				game.show_title()
-		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog":
+		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "bars":
 			game.force_theme = arg
 			game.settings.player_count = 2
 			game.settings.bot_count = 2
@@ -104,6 +106,21 @@ func _tick() -> void:
 		"draft":
 			if _t == 4:
 				game._start_draft()
+		"bars":
+			# Frame 3's scoreboard: P4 got a strike and the race, P2 trapped
+			# two marbles, P1 knocked a marble out.
+			if _t == 4:
+				game.frame = 3
+				game.arrival_order = [3, 0, 2]
+				game.sweep_player = 3
+				game.last_result = Scoring.score_frame(4, [3, 0, 2],
+						[3, 3, 3, 3, 3, 3, 0, 0, 2, 3], 3, [0], [1, 1])
+				game.frame_points = [[4, 2, 6, 3], [1, 5, 2, 7], game.last_result.points.duplicate()]
+				game.totals = [0, 0, 0, 0]
+				for f in game.frame_points:
+					for p in 4:
+						game.totals[p] += f[p]
+				game.state = game.State.RESULTS
 		"giant":
 			# GIANT PINS: the big rack, with the marbles just arrived.
 			if _t == 4:

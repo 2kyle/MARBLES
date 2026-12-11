@@ -7,7 +7,8 @@ extends SceneTree
 ## pop as P1's marble falls off P2's piece) and firstpick (LAST PICKS FIRST:
 ## the draft opening with P2's FIRST PICK badge), giant (the GIANT PINS
 ## rack, from the pin camera) and fog (a roll under the FOG rule), and
-## skee (SKEE-JUMP: a perfect 300 and the HIGH SCORES board).
+## skee (SKEE-JUMP: a perfect 300 and the HIGH SCORES board), and chaos
+## (a CHAOS CRATE bursting open, with another one still falling).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -29,6 +30,7 @@ func _initialize() -> void:
 	if mode == "trap": shot_at = 40
 	if mode == "firstpick": shot_at = 50
 	if mode == "skee": shot_at = 75
+	if mode == "chaos": shot_at = 400
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.settings.graphics_auto = false   # software drawing is slow; keep the look fixed
@@ -57,8 +59,10 @@ func _setup() -> void:
 				game.force_theme = arg
 				game._new_match()
 				game.show_title()
-		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog":
+		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "chaos":
 			game.force_theme = arg
+			if mode == "chaos":
+				game._rng.seed = 11   # the same track every time
 			game.settings.player_count = 2
 			game.settings.bot_count = 2
 			game._setup_local_seats()
@@ -86,6 +90,19 @@ func _setup() -> void:
 			game.settings.player_count = 2 if mode == "casino" or mode == "skee" else 1
 			game._enter_hub()
 
+## Drop a chaos crate with piece `id` near the players' build cursors (so
+## the camera sees it), `ahead` metres further down the track.
+func _chaos_drop(id: String, ahead: float, x: float) -> void:
+	var b: CourseBuilder = game.builder
+	var at: Vector2 = b.clamp_pos(Vector2(x, game.draft_build.cursor_pos[0].y - ahead))
+	for k in 12:
+		var spot = b.nearest_free(id, b.clamp_pos(at + Vector2(0, -1.0 * k)), 0.0)
+		if spot != null:
+			ChaosCrate.drop(b, id, spot, 0.0)
+			return
+	print("no room for a chaos crate")
+
+var _second_crate := false
 var _cam_done := false
 func _tick() -> void:
 	match mode:
@@ -211,6 +228,20 @@ func _tick() -> void:
 				game._start_draft()
 			if _t == 6:
 				game._start_build()
+		"chaos":
+			# CHAOS CRATE: one crate has burst open (CHAOS CRATE! and the
+			# warning sign over its piece), and a second is still falling.
+			if _t == 4:
+				game._start_draft()
+			if _t == 6:
+				game._start_build()
+			if _t == 8:
+				_chaos_drop("pendulum", 3.0, 0.6)
+			var c: Node = game.builder.get_node_or_null("ChaosCrate")
+			if _t > 8 and c != null and c.get("_opened") and not _second_crate:
+				_second_crate = true
+				_chaos_drop("pop_bumper", 7.0, -0.8)
+				shot_at = _t + 5
 		"return":
 			# Look along the bowling end: lane, gutters, pit and ball return.
 			if _t == 4:

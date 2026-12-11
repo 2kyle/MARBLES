@@ -24,10 +24,7 @@ This is the to-do list for the game, **most important at the top**. Every night 
 2. **To do** · **Points breakdown bars** *(suggested by Claude)*
    After each frame, each player's score bar grows in coloured chunks (pins, strike bonus, first to the pins, traps), with a small label on each chunk, so it's clear at a glance why someone scored.
 
-3. **To do** · **Chaos crate** *(suggested by Claude)*
-   Now and then a surprise piece nobody picked drops onto the track before the roll (with a warning sign), for extra chaos.
-
-4. **To do** · **Quick reactions** *(suggested by Claude)*
+3. **To do** · **Quick reactions** *(suggested by Claude)*
    Press a button during build or roll to pop a little picture bubble over your marble (laughing, angry, thumbs up). No sound, just pictures, and handy online too.
 
 ## Needs you (Claude can't do these alone)
@@ -43,6 +40,9 @@ This is the to-do list for the game, **most important at the top**. Every night 
 *(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Chaos crate** *(suggested by Claude)* (December 11, branch `nightly/chaos-crate`)
+  Now and then (about 1 frame in 4, never frame 1) a crate falls onto the track after the build and leaves a surprise piece nobody picked, with a warning sign and a grey flag; it never scores anyone points. Settings > CHAOS CRATE switches it off.
 
 - **Done** · **Ring and loop achievements** *(suggested by Claude)* (December 3, merged December 11, branch `nightly/ring-loop-achievements`)
   New achievements: LOOP THE LOOP (go round a Loop-de-Loop), ACE PILOT (a SKY RINGS lap under 20 seconds) and GHOSTBUSTER (beat the ghost by a second). Online, the host tells a guest's computer when the guest earns one.

@@ -22,8 +22,13 @@ signal track_reshaped
 ## A bomb went off and blew up `count` placed pieces (for the match awards).
 signal blasted(by_player: int, count: int)
 
-## One entry per placed piece: {id, pos, angle, by, node}.
+## One entry per placed piece: {id, pos, angle, by, node}. `by` is the
+## player who placed it, -1 for a starting piece, or NOBODY.
 var placed: Array = []
+
+## `by` for a piece from a CHAOS CRATE (see ChaosCrate): nobody picked it,
+## so it has a grey flag and never scores anyone a trap or knock-out.
+const NOBODY := -2
 
 ## Each player's colour. When set, every placed piece gets a little flag
 ## in its owner's colour, so everyone can see whose trap got them.
@@ -296,7 +301,7 @@ func place(id: String, pos: Vector2, angle: float, by_player: int) -> bool:
 	PieceStyle.dress(node, id)
 	node.transform = piece_xform(id, pos, angle)
 	if "placed_by" in node:
-		node.placed_by = by_player
+		node.placed_by = maxi(by_player, -1)   # chaos crate pieces knock out for nobody
 	if "is_exit" in node:
 		node.is_exit = id == "teleporter_exit"
 	add_child(node)
@@ -307,12 +312,13 @@ func place(id: String, pos: Vector2, angle: float, by_player: int) -> bool:
 
 
 ## A small pennant on a pole at the back corner of a placed piece, in the
-## colour of the player who put it there (none for starting pieces).
-## It's a child of the piece, so it goes when the piece is blown up.
+## colour of the player who put it there (none for starting pieces, grey
+## for a chaos crate's piece). It's a child of the piece, so it goes when
+## the piece is blown up.
 func _add_owner_flag(node: Node3D, id: String, pos: Vector2, by_player: int) -> void:
-	if by_player < 0 or by_player >= player_colors.size():
+	if by_player != NOBODY and (by_player < 0 or by_player >= player_colors.size()):
 		return
-	var color: Color = player_colors[by_player]
+	var color: Color = ChaosCrate.FLAG_COLOR if by_player == NOBODY else player_colors[by_player]
 	var r: float = PieceCatalog.info(id).radius
 	var spot := Vector2(clampf(pos.x + r * 0.7, -half_width - 0.3, half_width + 0.3), pos.y + r * 0.7)
 	var flag := Node3D.new()

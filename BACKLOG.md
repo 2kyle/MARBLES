@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Quick reactions** *(suggested by Claude)* (December 12, branch `nightly/quick-reactions`)
-  Press your react key (P1 F, P2 /, P3 P, P4 Num +) or flick the right stick during the draft, build or roll to pop a picture bubble over you: laughing, angry, thumbs up or wow. No sound, just pictures, and it works online too.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Quick reactions** *(suggested by Claude)* (December 12, branch `nightly/quick-reactions`)
+  Press your react key (P1 F, P2 /, P3 P, P4 Num +) or flick the right stick during the draft, build or roll to pop a picture bubble over you: laughing, angry, thumbs up or wow. No sound, just pictures, and it works online too.
 
 - **Done** · **TOO EASY! rule** *(suggested by Claude)* (December 11, branch `nightly/too-easy-rule`)
   A Settings switch (on to start with): if every marble reaches the pins and every pin falls, nobody gets the +5 sweep bonus that frame and a big red TOO EASY! stamp shows.

@@ -93,6 +93,8 @@ var state := State.MENU:
 	set(v):
 		state = v
 		_state_age = 0.0
+		if reactions and not REACT_STATES.has(v):
+			reactions.clear()
 ## Seconds since the state last changed. Space both hops and starts the next
 ## frame, so a press right after a change is ignored (see seat_pressed).
 var _state_age := 0.0
@@ -132,6 +134,10 @@ var awards_left := 0.0
 var _finish_times := {}
 ## TRAPPED! points: who touched whose piece before falling off (see Traps).
 var traps := Traps.new()
+## QUICK REACTIONS: picture bubbles over players (reactions.gd).
+var reactions: Reactions
+## When the react keys work: the draft, the build and the roll.
+const REACT_STATES := [State.DRAFT, State.BUILD, State.COUNTDOWN, State.ROLLING, State.RESULTS]
 ## Online island: who's rolled through the PLAY arch (ready for a match),
 ## seconds left before the match starts once everyone is (-1 = not
 ## counting), and a short wait so rolling through once doesn't flip twice.
@@ -256,6 +262,10 @@ func _ready() -> void:
 	UIFeel.shake_amount = settings.ui_shake
 	draft_build.setup(builder, player_count, player_colors)
 	hud.thumbnails = $Thumbnails
+	reactions = Reactions.new()
+	reactions.name = "Reactions"
+	reactions.anchor = reaction_anchor
+	hud.add_child(reactions)
 	menu = MainMenu.new()
 	menu.settings = settings
 	menu.daily = daily
@@ -1777,6 +1787,7 @@ func _poll_seats(delta: float) -> void:
 		_pressed[p] = list
 		if list.has("confirm") and state == State.ROLLING:
 			_hop_latch[p] = true
+		_check_react(p, list)
 
 
 func seat_lean(p: int) -> Vector2:
@@ -1800,6 +1811,49 @@ func seat_held(p: int, button: String) -> bool:
 	if seat_kinds[p] == Seat.LOCAL:
 		return Input.is_action_pressed(Controls.action_name(seat_keys[p], button))
 	return false
+
+
+# ------------------------------------------------------------ Quick reactions
+
+## Host (or offline): a seat pressed its react key or flicked its right
+## stick. Show the bubble here and on every guest's computer.
+func _check_react(p: int, presses: Array) -> void:
+	if not REACT_STATES.has(state):
+		return
+	for b in presses:
+		var kind := -1
+		if b == "react":
+			kind = reactions.next_reaction(p, player_colors[p])
+		elif str(b).begins_with("react_"):
+			kind = int(str(b).substr(6))
+			reactions.show_reaction(p, kind, player_colors[p])
+		if kind >= 0:
+			net.send_event("react", {"seat": p, "kind": kind})
+
+
+## A bot cheering for itself (after a strike, say).
+func bot_react(p: int, kind: int) -> void:
+	if is_bot(p) and REACT_STATES.has(state):
+		reactions.show_reaction(p, kind, player_colors[p])
+		net.send_event("react", {"seat": p, "kind": kind})
+
+
+## Where a seat's reaction bubble points, in screen pixels (or null when
+## it's off screen): the card pointer in the draft, the build cursor in
+## the build, the marble while rolling.
+func reaction_anchor(p: int) -> Variant:
+	if state == State.DRAFT:
+		return hud.pointer_tip(p)
+	var at := Vector3.INF
+	if state == State.BUILD:
+		var cursors := draft_build.cursor_world_positions()
+		if p < cursors.size():
+			at = cursors[p] + Vector3.UP * 0.4
+	elif p < marbles.size() and is_instance_valid(marbles[p]):
+		at = marbles[p].global_position + Vector3.UP * 0.45
+	if at == Vector3.INF or camera.is_position_behind(at):
+		return null
+	return camera.unproject_position(at)
 
 
 # ------------------------------------------------------------ Online
@@ -1982,6 +2036,8 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 				hub.sports.skee.show_ball(data.seat, data.points, data.balls, data.score, data.at)
 				if data.balls >= SkeeJump.BALLS and profile_of(data.seat) >= 0:
 					_skee_reward(data.seat, 0, data.score)
+		"react":
+			reactions.show_reaction(int(data.seat), int(data.kind), player_colors[int(data.seat)])
 		"ach":
 			# The host saw one of my marbles earn an achievement.
 			if data.seat == net.my_seat:
@@ -2378,6 +2434,7 @@ func _show_frame_result(striker: int) -> void:
 	elif striker >= 0:
 		hud.show_strike(striker, player_colors[striker])
 		_rumble(striker, 0.8, 1.0, 0.5)
+		bot_react(striker, Reactions.THUMBS)
 	net.send_event("result", {"result": last_result, "totals": totals, "points": frame_points,
 			"coins": coins_earned, "match_coins": match_coins, "breakdown": coin_breakdown,
 			"state": state, "striker": striker, "awards": awards})

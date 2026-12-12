@@ -28,6 +28,8 @@ func _ready() -> void:
 			_key_color[key] = PLAYER_COLORS[p]
 	_key_color[KEY_ENTER] = PLAYER_COLORS[1]
 	_key_color[KEY_KP_ENTER] = PLAYER_COLORS[1]
+	for p in Controls.REACT_KEYS.size():
+		_key_color[Controls.REACT_KEYS[p]] = PLAYER_COLORS[p]
 	for action in Controls.GAME_KEYS:
 		for key in Controls.GAME_KEYS[action]:
 			_key_color[key] = GAME_COLOR
@@ -48,9 +50,9 @@ func _draw() -> void:
 const ROWS := [
 	[["Esc", KEY_ESCAPE, 1.0], ["", 0, 0.5], ["F1", 0, 1.0], ["F2", 0, 1.0], ["F3", 0, 1.0], ["F4", 0, 1.0], ["", 0, 0.5], ["F5", 0, 1.0], ["F6", 0, 1.0], ["F7", 0, 1.0], ["F8", 0, 1.0]],
 	[["`", 0, 1.0], ["1", 0, 1.0], ["2", 0, 1.0], ["3", 0, 1.0], ["4", 0, 1.0], ["5", 0, 1.0], ["6", 0, 1.0], ["7", 0, 1.0], ["8", 0, 1.0], ["9", 0, 1.0], ["0", 0, 1.0], ["-", 0, 1.0], ["=", 0, 1.0], ["Bksp", 0, 2.0]],
-	[["Tab", KEY_TAB, 1.5], ["Q", KEY_Q, 1.0], ["W", KEY_W, 1.0], ["E", KEY_E, 1.0], ["R", KEY_R, 1.0], ["T", 0, 1.0], ["Y", 0, 1.0], ["U", KEY_U, 1.0], ["I", KEY_I, 1.0], ["O", KEY_O, 1.0], ["P", 0, 1.0], ["[", 0, 1.0], ["]", 0, 1.0], ["\\", 0, 1.5]],
-	[["Caps", 0, 1.75], ["A", KEY_A, 1.0], ["S", KEY_S, 1.0], ["D", KEY_D, 1.0], ["F", 0, 1.0], ["G", 0, 1.0], ["H", 0, 1.0], ["J", KEY_J, 1.0], ["K", KEY_K, 1.0], ["L", KEY_L, 1.0], [";", 0, 1.0], ["'", 0, 1.0], ["Enter", KEY_ENTER, 2.25]],
-	[["Shift", 0, 2.25], ["Z", 0, 1.0], ["X", 0, 1.0], ["C", KEY_C, 1.0], ["V", KEY_V, 1.0], ["B", 0, 1.0], ["N", 0, 1.0], ["M", 0, 1.0], [",", 0, 1.0], [".", 0, 1.0], ["/", 0, 1.0], ["Shift", KEY_SHIFT, 2.75]],
+	[["Tab", KEY_TAB, 1.5], ["Q", KEY_Q, 1.0], ["W", KEY_W, 1.0], ["E", KEY_E, 1.0], ["R", KEY_R, 1.0], ["T", 0, 1.0], ["Y", 0, 1.0], ["U", KEY_U, 1.0], ["I", KEY_I, 1.0], ["O", KEY_O, 1.0], ["P", KEY_P, 1.0], ["[", 0, 1.0], ["]", 0, 1.0], ["\\", 0, 1.5]],
+	[["Caps", 0, 1.75], ["A", KEY_A, 1.0], ["S", KEY_S, 1.0], ["D", KEY_D, 1.0], ["F", KEY_F, 1.0], ["G", 0, 1.0], ["H", 0, 1.0], ["J", KEY_J, 1.0], ["K", KEY_K, 1.0], ["L", KEY_L, 1.0], [";", 0, 1.0], ["'", 0, 1.0], ["Enter", KEY_ENTER, 2.25]],
+	[["Shift", 0, 2.25], ["Z", 0, 1.0], ["X", 0, 1.0], ["C", KEY_C, 1.0], ["V", KEY_V, 1.0], ["B", 0, 1.0], ["N", 0, 1.0], ["M", 0, 1.0], [",", 0, 1.0], [".", 0, 1.0], ["/", KEY_SLASH, 1.0], ["Shift", KEY_SHIFT, 2.75]],
 	[["Ctrl", 0, 1.5], ["", 0, 1.0], ["Alt", 0, 1.5], ["Space", KEY_SPACE, 6.0], ["Alt", 0, 1.5], ["", 0, 1.0], ["Ctrl", 0, 1.5]],
 ]
 const ARROWS := [["", 0, 1.0], ["^", KEY_UP, 1.0], ["", 0, 1.0]]
@@ -88,6 +90,7 @@ func _draw_keyboard() -> void:
 			var k: Array = NUMPAD[r][c]
 			_key(Rect2(nx + c * (u + gap), ny + r * (u + gap), u, u), k[0], k[1])
 	_key(Rect2(nx + 3 * (u + gap), ny + 2 * (u + gap), u, 2 * u + gap), "Ent", KEY_KP_ENTER)
+	_key(Rect2(nx + 3 * (u + gap), ny, u, 2 * u + gap), "+", KEY_KP_ADD)
 
 	# Legend underneath.
 	var ly := origin.y + 6 * (u + gap) + 22.0
@@ -101,6 +104,8 @@ func _draw_keyboard() -> void:
 	ly += 26.0
 	draw_rect(Rect2(0, ly - 13, 16, 16), GAME_COLOR)
 	_text(Vector2(22, ly), "Space start / next   Tab scores   R retry   V camera   C bumping   Esc pause", 14, Color.WHITE)
+	ly += 22.0
+	_text(Vector2(22, ly), "Reactions (draft, build, roll):  P1 F   P2 /   P3 P   P4 Num +   (press again for the next picture)", 14, Color(1, 1, 1, 0.8))
 
 
 func _key(rect: Rect2, label: String, code: int) -> void:
@@ -135,9 +140,9 @@ func _draw_controller() -> void:
 	var dp := c + Vector2(-55, 40)
 	draw_rect(Rect2(dp + Vector2(-27, -9), Vector2(54, 18)), PLAYER_COLORS[0].darkened(0.1))
 	draw_rect(Rect2(dp + Vector2(-9, -27), Vector2(18, 54)), PLAYER_COLORS[0].darkened(0.1))
-	# Right stick (unused).
+	# Right stick: flick for a quick reaction.
 	draw_circle(c + Vector2(55, 40), 26, dark)
-	draw_circle(c + Vector2(55, 40), 16, dark.lightened(0.2))
+	draw_circle(c + Vector2(55, 40), 16, PLAYER_COLORS[2])
 	# Face buttons.
 	var face := c + Vector2(110, -20)
 	var buttons := [["Y", Vector2(0, -26), GAME_COLOR], ["A", Vector2(0, 26), Color(0.4, 0.85, 0.45)],
@@ -158,11 +163,12 @@ func _draw_controller() -> void:
 		[c + Vector2(-25, -35), Vector2(20, 236), "Back (hold)", "scoreboard"],
 	]
 	var right := [
-		[face + Vector2(0, 26), Vector2(860, 250), "A", "pick, grab, drop, hop, wear, open, bet"],
-		[face + Vector2(-26, 0), Vector2(860, 180), "X or RB", "turn / flip a piece, done"],
-		[face + Vector2(26, 0), Vector2(860, 120), "B", "back, leave a plate"],
-		[face + Vector2(0, -26), Vector2(860, 60), "Y", "start match / next frame"],
+		[face + Vector2(0, 26), Vector2(860, 208), "A", "pick, grab, drop, hop, wear, open, bet"],
+		[face + Vector2(-26, 0), Vector2(860, 156), "X or RB", "turn / flip a piece, done"],
+		[face + Vector2(26, 0), Vector2(860, 104), "B", "back, leave a plate"],
+		[face + Vector2(0, -26), Vector2(860, 52), "Y", "start match / next frame"],
 		[c + Vector2(25, -35), Vector2(860, 0), "Start", "pause"],
+		[c + Vector2(55, 40), Vector2(860, 260), "Right stick (flick)", "react: < laugh  > angry  ^ thumbs  v wow"],
 	]
 	for item in left:
 		_callout(item[0], item[1], item[2], item[3], false)

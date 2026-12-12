@@ -649,6 +649,14 @@ func _update_draft(game) -> void:
 		ptr.move_to_front()
 
 
+## QUICK REACTIONS: the tip of a player's draft pointer on screen (it
+## stays where it was after they grab a card), or null before it's shown.
+func pointer_tip(p: int) -> Variant:
+	if p >= _pointers.size() or (_pointers[p] as Control).position == Vector2.ZERO:
+		return null
+	return (_pointers[p] as Control).position + Vector2(12, 0)
+
+
 func _build_cards(crate: Array) -> void:
 	for c in _card_layer.get_children():
 		c.queue_free()
@@ -1886,6 +1894,8 @@ func _update_hints(game) -> void:
 			items += [[_gk("SPACE"), next], [_gk("TAB"), "Scores"]]
 	if not items.is_empty() and items[-1] is String:
 		items.pop_back()
+	if game.REACT_STATES.has(game.state) and not game.local_seats().is_empty():
+		items += ["|", [_react_keys(game), "React"]]
 	var key := str(items)
 	if key == _hints_key:
 		return
@@ -1919,6 +1929,16 @@ func _gk(key: String) -> String:
 	if not Controls.any_pad():
 		return key
 	return {"SPACE": "SPACE / Y", "ESC": "ESC / START", "TAB": "TAB / BACK", "V": "V / LB", "Z X": "Z X / R-STICK"}.get(key, key)
+
+
+## Every local player's react key, for the hints ("F / P", or "R-STICK").
+static func _react_keys(game) -> String:
+	var names := []
+	for p in game.local_seats():
+		var k: String = "R-STICK" if Controls.using_pad[game.seat_keys[p]] else Controls.react_key_name(game.seat_keys[p])
+		if not names.has(k):
+			names.append(k)
+	return " ".join(names)
 
 
 static func _key_names(p: int) -> Dictionary:

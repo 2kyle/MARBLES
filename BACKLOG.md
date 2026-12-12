@@ -18,8 +18,7 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## Up next
 
-1. **To do** · **Quick reactions** *(suggested by Claude)*
-   Press a button during build or roll to pop a little picture bubble over your marble (laughing, angry, thumbs up). No sound, just pictures, and handy online too.
+*(Nothing waiting. Tell Claude your next idea!)*
 
 ## Needs you (Claude can't do these alone)
 
@@ -31,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Quick reactions** *(suggested by Claude)* (December 12, branch `nightly/quick-reactions`)
+  Press your react key (P1 F, P2 /, P3 P, P4 Num +) or flick the right stick during the draft, build or roll to pop a picture bubble over you: laughing, angry, thumbs up or wow. No sound, just pictures, and it works online too.
 
 ## Done
 

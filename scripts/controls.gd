@@ -17,6 +17,20 @@ const PLAYER_KEYS := [
 ]
 const DIRECTIONS := ["left", "right", "forward", "back", "rotate", "confirm"]
 
+## QUICK REACTIONS (reactions.gd): each player's react key. Every press
+## pops the next picture in a bubble over you.
+const REACT_KEYS := [KEY_F, KEY_SLASH, KEY_P, KEY_KP_ADD]
+## On a controller, flick the right stick to pick a picture straight away:
+## [action, axis, direction]. react_0 is Reactions.LAUGH, and so on.
+const PAD_REACT := [
+	["react_0", JOY_AXIS_RIGHT_X, -1.0],   # left: laugh
+	["react_1", JOY_AXIS_RIGHT_X, 1.0],    # right: angry
+	["react_2", JOY_AXIS_RIGHT_Y, -1.0],   # up: thumbs up
+	["react_3", JOY_AXIS_RIGHT_Y, 1.0],    # down: wow
+]
+## A flick has to push the stick this far.
+const REACT_DEADZONE := 0.6
+
 ## Each player's controller (the same device number as the player).
 ## Move is the left stick or the D-pad.
 const PAD_BUTTONS := {
@@ -62,6 +76,17 @@ static func setup() -> void:
 		for d in DIRECTIONS.size():
 			_add(action_name(p, DIRECTIONS[d]), [PLAYER_KEYS[p][d]])
 		_add(action_name(p, "cancel"), [])
+		_add(action_name(p, "react"), [REACT_KEYS[p]])
+		for r in PAD_REACT:
+			var flick := InputEventJoypadMotion.new()
+			flick.device = p
+			flick.axis = r[1]
+			flick.axis_value = r[2]
+			var act := action_name(p, r[0])
+			if not InputMap.has_action(act):
+				InputMap.add_action(act, REACT_DEADZONE)
+			if not InputMap.action_has_event(act, flick):
+				InputMap.action_add_event(act, flick)
 		# This player's controller.
 		for dir in PAD_MOVE:
 			var m: Array = PAD_MOVE[dir]
@@ -140,6 +165,11 @@ static func describe(player: int) -> String:
 		return "arrows move, Right Shift rotate, Enter place"
 	return "%s %s %s %s move, %s rotate, %s place" % [
 			names[2], names[0], names[3], names[1], names[4], names[5]]
+
+
+## The react key's name for the on-screen hints ("F", "/", "P", "NUM +").
+static func react_key_name(player: int) -> String:
+	return ["F", "/", "P", "NUM +"][posmod(player, 4)]
 
 
 static func action_name(player: int, direction: String) -> String:

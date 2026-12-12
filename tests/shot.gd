@@ -10,7 +10,9 @@ extends SceneTree
 ## skee (SKEE-JUMP: a perfect 300 and the HIGH SCORES board), tooeasy
 ## (every marble at the pins, every pin down: the TOO EASY! stamp), bars
 ## (the scoreboard after frame 3 with the POINTS BREAKDOWN BARS grown in)
-## and chaos (a CHAOS CRATE bursting open, with another one still falling).
+## and chaos (a CHAOS CRATE bursting open, with another one still falling),
+## and reactions (QUICK REACTIONS: all four players' picture bubbles over
+## their marbles at the start gate).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -35,6 +37,7 @@ func _initialize() -> void:
 	if mode == "tooeasy": shot_at = 11
 	if mode == "bars": shot_at = 260
 	if mode == "chaos": shot_at = 400
+	if mode == "reactions": shot_at = 150
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	game.settings.graphics_auto = false   # software drawing is slow; keep the look fixed
@@ -63,7 +66,7 @@ func _setup() -> void:
 				game.force_theme = arg
 				game._new_match()
 				game.show_title()
-		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "tooeasy", "bars", "chaos":
+		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "tooeasy", "bars", "chaos", "reactions":
 			game.force_theme = arg
 			if mode == "chaos":
 				game._rng.seed = 11   # the same track every time
@@ -113,6 +116,14 @@ func _tick() -> void:
 		"roll":
 			if _t == 4:
 				game._start_countdown()
+		"reactions":
+			if _t == 4:
+				game._start_countdown()
+			game._countdown = 5.0   # hold the countdown: everyone at the gate
+			if _t == shot_at - 6:
+				for p in game.player_count:
+					game.reactions.show_reaction(p, p, game.player_colors[p])
+					game.reactions._live[p].age = 0.6
 		"end":
 			if _t == 4:
 				game.state = game.State.ROLLING

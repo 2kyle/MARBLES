@@ -152,6 +152,20 @@ The surprise piece belongs to **nobody**: it has a grey flag, and it never gives
 
 Switch it off in **Settings > CHAOS CRATE**. The rules are in `scripts/chaos_crate.gd` (change `CHANCE` to make crates more or less common, or `pieces()` to choose what can come out).
 
+### Quick reactions
+
+![Four reaction bubbles over the marbles at the start gate: laughing, thumbs up, wow and angry](docs/reactions.png)
+
+Say something without saying anything. During the **draft**, the **build** and the **roll** (and on the scores after a frame), press your **react key** and a little speech bubble in your colour pops up over you with a picture in it: a **laughing** face, an **angry** face, a **thumbs up** or a **wow** face. Press again while it's up to swap to the next picture. It floats for about two seconds, then fades. No words and no sound, just pictures.
+
+- **React keys:** P1 **F**, P2 **/** (slash, next to Right Shift), P3 **P**, P4 **Num +**.
+- **Controller:** flick the **right stick** to pick a picture straight away: left laugh, right angry, up thumbs up, down wow.
+- **Where it shows:** over your card pointer in the draft, over your build cursor in the build, and over your marble while rolling. If marbles are bunched up (like at the start gate), the bubbles shuffle apart so they don't cover each other.
+- **Online:** your press goes to the host like your other buttons, and everyone sees your bubble.
+- **Bots** give a thumbs up when they get a strike.
+
+The pictures are drawn in code with simple shapes in `scripts/reactions.gd` (change `LIFE` to keep bubbles up longer). The keys are `REACT_KEYS` and `PAD_REACT` in `scripts/controls.gd`.
+
 A match is 10 frames. Every match starts on a new random track that winds left and right, banks through its corners and has at least one steep drop, high above the water. Some tracks also have a gap. It starts empty. A marble that flies off the track splashes into the water and is out for that frame.
 
 ### Corkscrew
@@ -442,6 +456,7 @@ Player 1's hop / place / grab key is **Space** (E still works too). Everything w
 | Draft: move pointer / grab | W A S D / Space | Arrows / Enter | Left stick / A |
 | Build: move / rotate (flip for track cards) / place | W A S D / Q / Space | Arrow keys / Right Shift / Enter | Left stick / X or RB / A |
 | Roll: lean / hop | W A S D / Space | Arrow keys / Enter | Left stick (analog) / A |
+| Quick reaction (draft, build, roll) | F (P3 P, P4 Num +) | / | Flick the right stick |
 | Hub: roll / hop / leave a plate | W A S D / Space / Q | Arrows / Enter / Right Shift | Left stick / A / B or X |
 | Hub: turn the camera | Z / X, or hold the right mouse button and drag; mouse wheel to zoom | | Right stick |
 | Photo mode: fly / up-down / look / take photo / leave | W A S D / E Q / arrows or mouse drag / Enter or P / Esc | | Left stick / RB LB / right stick / A / B |
@@ -714,6 +729,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_chaos_crate.gd
 godot --headless --fixed-fps 120 --script res://tests/test_skee_jump.gd
 godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
 godot --headless --fixed-fps 120 --script res://tests/test_corkscrew.gd
+godot --headless --fixed-fps 120 --script res://tests/test_reactions.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

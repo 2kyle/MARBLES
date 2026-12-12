@@ -35,7 +35,8 @@ const DEFAULT_PORT := 24680
 const MAX_PLAYERS := 4
 ## Buttons whose presses are sent to the host (as running counts, so a
 ## press is never lost even if a packet is).
-const BUTTONS := ["confirm", "rotate", "cancel", "left", "right", "forward", "back", "roll"]
+const BUTTONS := ["confirm", "rotate", "cancel", "left", "right", "forward", "back", "roll",
+		"react", "react_0", "react_1", "react_2", "react_3"]
 
 enum Role { OFFLINE, HOST, CLIENT }
 

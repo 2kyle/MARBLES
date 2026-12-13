@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Trapdoor piece** *(suggested by Claude)* (December 13, branch `nightly/trapdoor-piece`)
-  A new piece: two wooden doors in the lane that drop open every 3.2 seconds (amber lamps blink first, red while open). Fall in and you're out; whoever placed it gets +2. Hop it or time your run. Bots hop it, and it opens at the same moment for everyone online.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Trapdoor piece** *(suggested by Claude)* (December 13, branch `nightly/trapdoor-piece`)
+  A new piece: two wooden doors in the lane that drop open every 3.2 seconds (amber lamps blink first, red while open). Fall in and you're out; whoever placed it gets +2. Hop it or time your run. Bots hop it, and it opens at the same moment for everyone online.
 
 - **Done** · **Quick reactions** *(suggested by Claude)* (December 12, branch `nightly/quick-reactions`)
   Press your react key (P1 F, P2 /, P3 P, P4 Num +) or flick the right stick during the draft, build or roll to pop a picture bubble over you: laughing, angry, thumbs up or wow. No sound, just pictures, and it works online too.

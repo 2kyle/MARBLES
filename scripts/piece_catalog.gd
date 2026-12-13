@@ -125,6 +125,13 @@ const PIECES := {
 		"kind": "piece", "radius": 1.5, "base_rotation": 0.0,
 		"new": true,
 	},
+	"trapdoor": {
+		"name": "Trapdoor",
+		"about": "Drops open now and then",
+		"scene": "res://scenes/pieces/trapdoor.tscn",
+		"kind": "piece", "radius": 1.2, "base_rotation": 0.0,
+		"new": true,
+	},
 	"track_bend": {
 		"name": "Track Bend",
 		"about": "Bends the track",

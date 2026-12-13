@@ -168,6 +168,14 @@ The pictures are drawn in code with simple shapes in `scripts/reactions.gd` (cha
 
 A match is 10 frames. Every match starts on a new random track that winds left and right, banks through its corners and has at least one steep drop, high above the water. Some tracks also have a gap. It starts empty. A marble that flies off the track splashes into the water and is out for that frame.
 
+### Trapdoor
+
+![Two Trapdoors: the near one has dropped open with red lamps, the far one is still shut](docs/trapdoor.png)
+
+The **Trapdoor** is a new piece: two wooden doors set into the lane with a hazard-striped frame and a lamp on each corner. Most of the time the doors are shut and marbles roll straight over. Every 3.2 seconds the lamps **blink amber** and the doors rattle, then they **drop open** for about a second (lamps go red). A marble on the doors then falls in with a **PLUNK!** and is out for the frame, and whoever placed the trapdoor gets **+2**, just like a gutter cut. Hop over it, or time your run so you cross while it's shut. Bots hop it when they see the amber lamps.
+
+Every trapdoor runs on the roll's clock, so online guests see the doors drop at the same moment as the host (and only the host decides who fell in). Two trapdoors open at different times, worked out from where they sit. The timing is at the top of `scripts/trapdoor.gd` (`PERIOD` for the whole cycle, `WARN_AT`, `OPEN_AT` and `SHUT_AT` for when each part starts).
+
 ### Corkscrew
 
 ![A Corkscrew: the track spirals down and passes under itself, with posts moved out beside the lower track](docs/corkscrew.png)
@@ -428,6 +436,7 @@ Pieces further down the track move with it, and the pins move to the new end.
 | TA: Zig-Zag | Adds three quick bends: left, right, left (rotate key flips it) |
 | TA: Rollercoaster Hill | Adds a climb then a steep drop. Slow marbles may roll back and need a push |
 | TA: Corkscrew | Adds a full spiral, left or right (rotate key flips it): the track turns all the way round, dropping about 6 m as it goes, and comes out **underneath** where it went in. See [Corkscrew](#corkscrew) |
+| Trapdoor | Two doors in the lane that drop open every few seconds (amber lamps warn first, red means open). Fall in and your frame is over. Whoever placed it gets +2. See [Trapdoor](#trapdoor) |
 | Bomb (item) | Drop it on the lane to blow up every piece inside the red circle. It doesn't stay |
 
 ![The pieces in their painted-toy finish](docs/pieces.png)
@@ -516,7 +525,7 @@ The track finishes in a bowling alley: a maple lane with arrows, gutters either 
 | Each pin your marble knocks down (a chain reaction counts for whoever started it) | 1 |
 | Clean sweep: you knock down the last pin standing | +5 |
 | First / second / third marble to reach the pins (yellow line) | +3 / +2 / +1 |
-| Your piece knocks another player's marble out (gutter cut) | +2 |
+| Your piece knocks another player's marble out (gutter cut or trapdoor) | +2 |
 
 If every marble reaches the pins, nobody gets the race bonus. **TOO EASY!** (a Settings switch, on to start with): if every marble reaches the pins and every pin falls too, nobody gets the sweep bonus either. If no marble reaches the pins in 30 seconds, nobody scores that frame.
 
@@ -639,6 +648,7 @@ scripts/
   decor.gd           start/finish arches, lanterns, braces, rocks, islands, buoys
   thumbnails.gd      live pictures of each piece for the draft cards
   booster_pad.gd, carpet_strip.gd, gutter_cut.gd, spinner.gd, tilt_table.gd   piece behaviour
+  trapdoor.gd        the Trapdoor: doors that drop open on the roll clock
   controls.gd        all the key and controller bindings
   controls_diagram.gd  the drawn keyboard and controller on the Controls page
   art_style.gd       the shared look: sky, haze and puffy clouds
@@ -730,6 +740,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_skee_jump.gd
 godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
 godot --headless --fixed-fps 120 --script res://tests/test_corkscrew.gd
 godot --headless --fixed-fps 120 --script res://tests/test_reactions.gd
+godot --headless --fixed-fps 120 --script res://tests/test_trapdoor.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

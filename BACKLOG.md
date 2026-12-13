@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Trapdoor piece** *(suggested by Claude)* (December 13, branch `nightly/trapdoor-piece`)
+  A new piece: two wooden doors in the lane that drop open every 3.2 seconds (amber lamps blink first, red while open). Fall in and you're out; whoever placed it gets +2. Hop it or time your run. Bots hop it, and it opens at the same moment for everyone online.
 
 ## Done
 

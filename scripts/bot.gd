@@ -175,6 +175,18 @@ func _roll(game, delta: float) -> void:
 		_hop_wait = 1.0
 		if _rng.randf() >= skill.miss:
 			presses.append("confirm")
+	# Hop over a trapdoor just ahead that's about to open (or is open).
+	if _hop_wait <= 0.0:
+		var ahead := 0.9 + speed * 0.12
+		for t in m.get_tree().get_nodes_in_group("trapdoors"):
+			var door: Trapdoor = t
+			var td := track.distance_of(door.global_position)
+			if td - d > ahead - 0.4 and td - d < ahead + 0.4 and door.dangerous() \
+					and absf(lane.basis.x.dot(door.global_position - lane.origin) - across) < 1.3:
+				_hop_wait = 1.0
+				if _rng.randf() >= skill.miss:
+					presses.append("confirm")
+				break
 
 
 func _skill() -> Dictionary:

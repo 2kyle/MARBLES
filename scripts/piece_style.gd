@@ -51,6 +51,11 @@ const STYLES := {
 		"Rim": {"base": Color(1.0, 0.35, 0.3), "accent": WHITE, "pattern": "stripes", "scale": 5.0, "axis": Vector3(1, 0, 1)},
 		"Hole": {"base": Color(0.1, 0.08, 0.14), "rough": 1.0},
 	},
+	"trapdoor": {
+		"Rim": {"base": Color(1.0, 0.8, 0.2), "accent": INK, "pattern": "stripes", "scale": 6.0, "axis": Vector3(1, 0, 1)},
+		"Hole": {"base": Color(0.06, 0.04, 0.08), "rough": 1.0},
+		"Door": {"base": Color(0.62, 0.42, 0.26), "accent": Color(0.44, 0.29, 0.17), "pattern": "wood", "scale": 5.0, "axis": Vector3(0, 0, 1)},
+	},
 	"curve": {
 		"*": {"base": Color(0.25, 0.5, 0.95), "accent": WHITE, "pattern": "stripes", "scale": 6.0, "axis": Vector3.UP},
 	},

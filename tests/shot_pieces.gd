@@ -4,6 +4,8 @@ extends SceneTree
 ##       the Pop Bumper, Bounce Pad, Magnet and Pendulum placed on the lane
 ##   godot --script res://tests/shot_pieces.gd -- <out.png> draft
 ##       a draft with the newest cards on offer (they wear NEW! stickers)
+##   godot --script res://tests/shot_pieces.gd -- <out.png> trapdoor
+##       two Trapdoors: one dropping open (red lamps), one about to (amber)
 ##   godot --script res://tests/shot_pieces.gd -- <out.png> skee
 ##       the SKEE-JUMP arcade lane on the sports island
 var game: Node
@@ -70,6 +72,27 @@ func _process(_d: float) -> bool:
 			var f := tr.world_frame_at(4.0)
 			game.camera.global_position = f.origin + f.basis.y * 4.2 + f.basis.z * 1.5
 			game.camera.look_at(tr.world_frame_at(17.0).origin)
+	elif mode == "trapdoor":
+		var b: CourseBuilder = game.builder
+		if _t == 4:
+			b.place("trapdoor", Vector2(-0.9, -8.5), 0.0, 1)
+			b.place("trapdoor", Vector2(1.0, -11.5), 0.0, 0)
+		if _t >= 5:
+			game.hud.visible = false
+			game.hud._ready_title.visible = false
+			game.hud._ready_sub.visible = false
+			# Hold the first one wide open and the second one in its warning.
+			var doors: Array = b.placed.filter(func(p): return p.id == "trapdoor").map(func(p): return p.node)
+			var wants := [Trapdoor.OPEN_AT + Trapdoor.SWING + 0.2, Trapdoor.WARN_AT + 0.05]
+			for k in mini(doors.size(), 2):
+				var door: Trapdoor = doors[k]
+				door._t = wants[k] - door.phase_at(0.0) + Trapdoor.PERIOD
+			game.camera.set_process(false)
+			game.camera.set_physics_process(false)
+			var tr: Track = game.track
+			var f := tr.world_frame_at(5.0)
+			game.camera.global_position = f.origin + f.basis.y * 3.0 + f.basis.z * 0.5
+			game.camera.look_at(tr.world_frame_at(10.5).origin)
 	if _t == (30 if mode == "skee" else 80):
 		var img := root.get_viewport().get_texture().get_image()
 		img.save_png(out)

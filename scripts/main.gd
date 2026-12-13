@@ -1321,6 +1321,9 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# Trapdoors all open and shut on the roll's clock (the same online).
+	Trapdoor.sync(state == State.COUNTDOWN or state == State.ROLLING,
+			-_countdown if state == State.COUNTDOWN else _roll_time, net.is_client())
 	if net.is_client():
 		return
 	net.send_snapshot(delta, _make_snapshot)

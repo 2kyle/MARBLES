@@ -187,6 +187,17 @@ func _roll(game, delta: float) -> void:
 				if _rng.randf() >= skill.miss:
 					presses.append("confirm")
 				break
+	# Hop over a boxing glove's punch just ahead while it winds up.
+	if _hop_wait <= 0.0:
+		var ahead := 0.7 + speed * 0.12
+		for g in m.get_tree().get_nodes_in_group("gloves"):
+			var glove: BoxingGlove = g
+			var gd := track.distance_of(glove.global_position)
+			if gd - d > ahead - 0.4 and gd - d < ahead + 0.4 and glove.dangerous():
+				_hop_wait = 1.0
+				if _rng.randf() >= skill.miss:
+					presses.append("confirm")
+				break
 
 
 func _skill() -> Dictionary:

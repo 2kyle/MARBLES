@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Boxing Glove piece** *(suggested by Claude)* (December 14, branch `nightly/boxing-glove-piece`)
-  A new piece: a red boxing glove on a spring at the side of a striped strip. Every 2.8 seconds it winds up (amber lamp) and punches marbles sideways with a POW!. Turn it to aim the punch. Knock a rival off the track for the TRAPPED! point. Bots hop it, and it punches at the same moment for everyone online.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Boxing Glove piece** *(suggested by Claude)* (December 14, merged in #25, branch `nightly/boxing-glove-piece`)
+  A new piece: a red boxing glove on a spring at the side of a striped strip. Every 2.8 seconds it winds up (amber lamp) and punches marbles sideways with a POW!. Turn it to aim the punch. Knock a rival off the track for the TRAPPED! point. Bots hop it, and it punches at the same moment for everyone online.
 
 - **Done** · **Trapdoor piece** *(suggested by Claude)* (December 13, branch `nightly/trapdoor-piece`)
   A new piece: two wooden doors in the lane that drop open every 3.2 seconds (amber lamps blink first, red while open). Fall in and you're out; whoever placed it gets +2. Hop it or time your run. Bots hop it, and it opens at the same moment for everyone online.

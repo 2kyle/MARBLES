@@ -176,6 +176,16 @@ The **Trapdoor** is a new piece: two wooden doors set into the lane with a hazar
 
 Every trapdoor runs on the roll's clock, so online guests see the doors drop at the same moment as the host (and only the host decides who fell in). Two trapdoors open at different times, worked out from where they sit. The timing is at the top of `scripts/trapdoor.gd` (`PERIOD` for the whole cycle, `WARN_AT`, `OPEN_AT` and `SHUT_AT` for when each part starts).
 
+### Boxing Glove
+
+![Two Boxing Gloves on the lane: the near one punched all the way out across the hazard stripes, the far one pulled back ready to punch](docs/boxing_glove.png)
+
+The **Boxing Glove** is a new piece: a big red glove on a spring, sitting in a striped box at one side of a hazard-striped strip. Every 2.8 seconds the lamp on its box **blinks amber** and the glove pulls back and shakes, then it **PUNCHES** out across the strip (lamp goes red). A marble in its way gets batted sideways with a **POW!**. Each punch hits a marble once. Knock a rival off the track with it and you get the **TRAPPED!** point. Hop over it, or time your run so you pass while it's resting.
+
+When you place it, the arrow under your cursor shows which way it punches, and the rotate key turns it (punch left, right, or even straight back up the lane). Bots hop it when they see it winding up.
+
+Like the Trapdoor, every glove runs on the roll's clock, so online guests see the punch at the same moment as the host (and only the host decides who got hit). The timing and punch strength are at the top of `scripts/boxing_glove.gd` (`PERIOD`, `WIND_AT`, `PUNCH_AT`, and `KICK` for how hard it hits).
+
 ### Corkscrew
 
 ![A Corkscrew: the track spirals down and passes under itself, with posts moved out beside the lower track](docs/corkscrew.png)
@@ -437,6 +447,7 @@ Pieces further down the track move with it, and the pins move to the new end.
 | TA: Rollercoaster Hill | Adds a climb then a steep drop. Slow marbles may roll back and need a push |
 | TA: Corkscrew | Adds a full spiral, left or right (rotate key flips it): the track turns all the way round, dropping about 6 m as it goes, and comes out **underneath** where it went in. See [Corkscrew](#corkscrew) |
 | Trapdoor | Two doors in the lane that drop open every few seconds (amber lamps warn first, red means open). Fall in and your frame is over. Whoever placed it gets +2. See [Trapdoor](#trapdoor) |
+| Boxing Glove | A spring-loaded glove that winds up (amber lamp) and punches marbles sideways across its striped strip every few seconds. Turn it to aim the punch. See [Boxing Glove](#boxing-glove) |
 | Bomb (item) | Drop it on the lane to blow up every piece inside the red circle. It doesn't stay |
 
 ![The pieces in their painted-toy finish](docs/pieces.png)
@@ -488,7 +499,7 @@ The look is **toy diorama** with a **retro bowling alley** finish: soft, matte, 
 - **Retro look** (`scripts/retro_filter.gd`, `shaders/retro_screen.gdshader`): a screen filter under the HUD. LOUNGE (the default) gives amber highlights, purple shadows, dark corners and a little film grain; ARCADE adds faint CRT scanlines and colour fringing; OFF is the plain picture. Every effect has its own strength at the top of the shader.
 - **Marquee lights** (`shaders/marquee_lights.gdshader`): chase-light bulbs along the top of the track walls, like an old alley sign. They chase toward the pins, so they also show which way to roll.
 - **Retro sign title** (`scripts/retro_title.gd`): the title's bobbing letters on stacked orange, red and purple stripe shadows, and the matching three-stripe trim on menus and draft cards.
-- **Comic pop words** (`scripts/pop_text.gd`): POP!, BOING!, THUD!, WHOOSH! (boosters), ZAP! (teleporters), GUTTER!, BONK! (big marble crashes), WHACK! (pendulums and spinners) and WHEEE! (the Loop-de-Loop) pop out of the world. A marble that falls off the track gets a word for the world it lands in: SPLASH! at the beach, KER-SPLAT! in the city, FIZZLE! in the caves, FLUMP! in the snow and POOF! in the clouds (`fall_word()` in each `scripts/arena/` file). `PopText.spawn(node, where, "TEXT", colour)` adds one anywhere.
+- **Comic pop words** (`scripts/pop_text.gd`): POP!, BOING!, THUD!, WHOOSH! (boosters), ZAP! (teleporters), GUTTER!, BONK! (big marble crashes), WHACK! (pendulums and spinners), POW! (boxing gloves) and WHEEE! (the Loop-de-Loop) pop out of the world. A marble that falls off the track gets a word for the world it lands in: SPLASH! at the beach, KER-SPLAT! in the city, FIZZLE! in the caves, FLUMP! in the snow and POOF! in the clouds (`fall_word()` in each `scripts/arena/` file). `PopText.spawn(node, where, "TEXT", colour)` adds one anywhere.
 
 - **Ink outlines** (`shaders/ink_outline.gdshader`): thin dark outlines round shapes and creases, like a hand-inked cartoon, fading out in the distance.
 - **Graphics setting** (`ArtStyle.quality`): HIGH adds soft shadows in corners (ambient occlusion), glow, sharp far shadows and the smoothest edges; MEDIUM keeps glow, shorter shadows and lighter edge smoothing; LOW turns shadows, outlines and edge smoothing off for older laptops. Until you pick a level yourself, the game steps it down once if your computer is struggling (under 40 frames a second for a few seconds) and tells you.
@@ -649,6 +660,7 @@ scripts/
   thumbnails.gd      live pictures of each piece for the draft cards
   booster_pad.gd, carpet_strip.gd, gutter_cut.gd, spinner.gd, tilt_table.gd   piece behaviour
   trapdoor.gd        the Trapdoor: doors that drop open on the roll clock
+  boxing_glove.gd    the Boxing Glove: a spring glove that punches on the roll clock
   controls.gd        all the key and controller bindings
   controls_diagram.gd  the drawn keyboard and controller on the Controls page
   art_style.gd       the shared look: sky, haze and puffy clouds
@@ -671,7 +683,7 @@ tests/
   test_controls.gd   presses fake keys and controller buttons through menus, settings and a match
   sim_roll.gd        plays frames with no one at the keys and prints results
   sim_items.gd       tries the teleporter, wind fan, Wall Breaker, Narrow Bridge and S-Bend, and
-                     any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, track_oil...)
+                     any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, boxing_glove, track_oil...)
   sim_skee.gd        rolls SKEE-JUMP at several speeds and prints the scores
   test_skee_jump.gd  a perfect 300 (coins, saved best, achievement), the HIGH SCORES board, SHORT! vs OVER!
   shot_pieces.gd     screenshots of the newest pieces, draft cards and SKEE-JUMP
@@ -741,6 +753,7 @@ godot --headless --fixed-fps 120 --script res://tests/perf_probe.gd
 godot --headless --fixed-fps 120 --script res://tests/test_corkscrew.gd
 godot --headless --fixed-fps 120 --script res://tests/test_reactions.gd
 godot --headless --fixed-fps 120 --script res://tests/test_trapdoor.gd
+godot --headless --fixed-fps 120 --script res://tests/test_boxing_glove.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

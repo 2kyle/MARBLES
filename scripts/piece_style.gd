@@ -56,6 +56,14 @@ const STYLES := {
 		"Hole": {"base": Color(0.06, 0.04, 0.08), "rough": 1.0},
 		"Door": {"base": Color(0.62, 0.42, 0.26), "accent": Color(0.44, 0.29, 0.17), "pattern": "wood", "scale": 5.0, "axis": Vector3(0, 0, 1)},
 	},
+	"boxing_glove": {
+		"Plate": {"base": Color(1.0, 0.8, 0.2), "accent": INK, "pattern": "stripes", "scale": 6.0, "axis": Vector3(1, 0, 1)},
+		"Box": {"base": Color(0.9, 0.15, 0.15), "accent": WHITE, "pattern": "stripes", "scale": 8.0, "axis": Vector3.UP, "rough": 0.4},
+		"Spring": {"base": Color(0.75, 0.77, 0.8), "accent": Color(0.45, 0.47, 0.52), "pattern": "stripes", "scale": 30.0, "axis": Vector3(0, 0, 1), "rough": 0.3},
+		"Fist": {"base": Color(0.95, 0.12, 0.12), "rough": 0.2},
+		"Thumb": {"base": Color(0.95, 0.12, 0.12), "rough": 0.2},
+		"Cuff": {"base": WHITE, "rough": 0.6},
+	},
 	"curve": {
 		"*": {"base": Color(0.25, 0.5, 0.95), "accent": WHITE, "pattern": "stripes", "scale": 6.0, "axis": Vector3.UP},
 	},

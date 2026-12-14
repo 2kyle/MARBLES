@@ -6,6 +6,8 @@ extends SceneTree
 ##       a draft with the newest cards on offer (they wear NEW! stickers)
 ##   godot --script res://tests/shot_pieces.gd -- <out.png> trapdoor
 ##       two Trapdoors: one dropping open (red lamps), one about to (amber)
+##   godot --script res://tests/shot_pieces.gd -- <out.png> glove
+##       two Boxing Gloves: one mid-punch, one winding up
 ##   godot --script res://tests/shot_pieces.gd -- <out.png> skee
 ##       the SKEE-JUMP arcade lane on the sports island
 var game: Node
@@ -92,6 +94,29 @@ func _process(_d: float) -> bool:
 			var tr: Track = game.track
 			var f := tr.world_frame_at(5.0)
 			game.camera.global_position = f.origin + f.basis.y * 3.0 + f.basis.z * 0.5
+			game.camera.look_at(tr.world_frame_at(10.5).origin)
+	elif mode == "glove":
+		var b: CourseBuilder = game.builder
+		if _t == 4:
+			b.place("boxing_glove", Vector2(0.0, -8.5), 0.0, 1)
+			b.place("boxing_glove", Vector2(0.0, -12.0), 180.0, 0)
+		if _t >= 5:
+			game.hud.visible = false
+			game.hud._ready_title.visible = false
+			game.hud._ready_sub.visible = false
+			# Hold the first one at full stretch and the second one winding up.
+			var gloves: Array = b.placed.filter(func(p): return p.id == "boxing_glove").map(func(p): return p.node)
+			var wants := [BoxingGlove.PUNCH_AT + BoxingGlove.PUNCH_TIME + 0.05, BoxingGlove.PUNCH_AT - 0.06]
+			for k in mini(gloves.size(), 2):
+				var g: BoxingGlove = gloves[k]
+				g._t = wants[k] - g.phase_at(0.0) + BoxingGlove.PERIOD
+				g.set_physics_process(false)
+				g._show(g.phase_at(g._t))
+			game.camera.set_process(false)
+			game.camera.set_physics_process(false)
+			var tr: Track = game.track
+			var f := tr.world_frame_at(5.0)
+			game.camera.global_position = f.origin + f.basis.y * 3.0 + f.basis.x * 1.2 + f.basis.z * 0.5
 			game.camera.look_at(tr.world_frame_at(10.5).origin)
 	if _t == (30 if mode == "skee" else 80):
 		var img := root.get_viewport().get_texture().get_image()

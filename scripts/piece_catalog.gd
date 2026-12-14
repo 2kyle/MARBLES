@@ -132,6 +132,15 @@ const PIECES := {
 		"kind": "piece", "radius": 1.2, "base_rotation": 0.0,
 		"new": true,
 	},
+	"boxing_glove": {
+		"name": "Boxing Glove",
+		"about": "Punches balls sideways",
+		"scene": "res://scenes/pieces/boxing_glove.tscn",
+		# Built punching down its own -z; turned 90 so it punches across.
+		"kind": "piece", "radius": 1.2, "base_rotation": 90.0,
+		"aimed": true,
+		"new": true,
+	},
 	"track_bend": {
 		"name": "Track Bend",
 		"about": "Bends the track",

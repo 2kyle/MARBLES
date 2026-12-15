@@ -8,6 +8,8 @@ extends SceneTree
 ##       two Trapdoors: one dropping open (red lamps), one about to (amber)
 ##   godot --script res://tests/shot_pieces.gd -- <out.png> glove
 ##       two Boxing Gloves: one mid-punch, one winding up
+##   godot --script res://tests/shot_pieces.gd -- <out.png> ice
+##       an Ice Patch with a marble skidding across it
 ##   godot --script res://tests/shot_pieces.gd -- <out.png> skee
 ##       the SKEE-JUMP arcade lane on the sports island
 var game: Node
@@ -118,6 +120,24 @@ func _process(_d: float) -> bool:
 			var f := tr.world_frame_at(5.0)
 			game.camera.global_position = f.origin + f.basis.y * 3.0 + f.basis.x * 1.2 + f.basis.z * 0.5
 			game.camera.look_at(tr.world_frame_at(10.5).origin)
+	elif mode == "ice":
+		var b: CourseBuilder = game.builder
+		if _t == 4:
+			print("ice placed: ", b.place("ice_patch", Vector2(-0.5, -7.0), 0.0, 1))
+		if _t >= 5:
+			game.hud.visible = false
+			game.hud._ready_title.visible = false
+			game.hud._ready_sub.visible = false
+			# Park a marble on the ice so it's clear how big it is.
+			var m: Marble = game.marbles[0]
+			m.freeze = true
+			m.global_position = b.lane_xform(Vector2(-0.3, -6.6), 0.0, 0.32).origin
+			game.camera.set_process(false)
+			game.camera.set_physics_process(false)
+			var tr: Track = game.track
+			var f := tr.world_frame_at(5.0)
+			game.camera.global_position = f.origin + f.basis.y * 3.4 + f.basis.x * 0.6 + f.basis.z * 1.5
+			game.camera.look_at(tr.world_frame_at(10.0).origin)
 	if _t == (30 if mode == "skee" else 80):
 		var img := root.get_viewport().get_texture().get_image()
 		img.save_png(out)

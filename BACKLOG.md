@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Ice Patch piece** *(suggested by Claude)* (December 15, branch `nightly/ice-patch-piece`)
+  A new piece: a slippery sheet of ice. While a marble is on it, steering does nothing, so it slides on the way it was going (with a SLIP!). Line up early or hop across. Works the same online.
 
 ## Done
 

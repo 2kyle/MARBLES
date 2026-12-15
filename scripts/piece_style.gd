@@ -64,6 +64,11 @@ const STYLES := {
 		"Thumb": {"base": Color(0.95, 0.12, 0.12), "rough": 0.2},
 		"Cuff": {"base": WHITE, "rough": 0.6},
 	},
+	"ice_patch": {
+		"Ice": {"base": Color(0.66, 0.87, 1.0), "accent": Color(0.76, 0.92, 1.0), "pattern": "stripes", "scale": 3.0, "axis": Vector3(1, 0, -0.6), "rough": 0.05},
+		"Frost": {"base": Color(0.93, 0.97, 1.0), "rough": 0.9},
+		"*": {"base": Color(0.95, 0.98, 1.0), "rough": 0.8},
+	},
 	"curve": {
 		"*": {"base": Color(0.25, 0.5, 0.95), "accent": WHITE, "pattern": "stripes", "scale": 6.0, "axis": Vector3.UP},
 	},

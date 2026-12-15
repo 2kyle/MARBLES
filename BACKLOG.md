@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Ice Patch piece** *(suggested by Claude)* (December 15, branch `nightly/ice-patch-piece`)
-  A new piece: a slippery sheet of ice. While a marble is on it, steering does nothing, so it slides on the way it was going (with a SLIP!). Line up early or hop across. Works the same online.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Ice Patch piece** *(suggested by Claude)* (December 15, merged in #26, branch `nightly/ice-patch-piece`)
+  A new piece: a slippery sheet of ice. While a marble is on it, steering does nothing, so it slides on the way it was going (with a SLIP!). Line up early or hop across. Works the same online.
 
 - **Done** · **Boxing Glove piece** *(suggested by Claude)* (December 14, merged in #25, branch `nightly/boxing-glove-piece`)
   A new piece: a red boxing glove on a spring at the side of a striped strip. Every 2.8 seconds it winds up (amber lamp) and punches marbles sideways with a POW!. Turn it to aim the punch. Knock a rival off the track for the TRAPPED! point. Bots hop it, and it punches at the same moment for everyone online.

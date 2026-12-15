@@ -186,6 +186,14 @@ When you place it, the arrow under your cursor shows which way it punches, and t
 
 Like the Trapdoor, every glove runs on the roll's clock, so online guests see the punch at the same moment as the host (and only the host decides who got hit). The timing and punch strength are at the top of `scripts/boxing_glove.gd` (`PERIOD`, `WIND_AT`, `PUNCH_AT`, and `KICK` for how hard it hits).
 
+### Ice Patch
+
+![An Ice Patch on the lane: a pale blue sheet of ice with white cracks and snow lumps on its corners, with a marble sliding across it](docs/ice_patch.png)
+
+The **Ice Patch** is a new piece: a slippery sheet of pale blue ice with white cracks and a snow lump on each corner. While your marble is on it, **steering does nothing**. It slides on with whatever speed and direction it had when it hit the ice (and the ice even keeps it gliding a little), and a **SLIP!** pops up. So line up your run before you reach it. Hopping still works, so you can jump across it. Put one just before a gap, a gutter cut or a bend, and rivals have to aim early or slide straight into trouble.
+
+Nothing on it moves, so it works the same in online games. How slippery it is lives at the top of `scripts/ice_patch.gd` (`GLIDE` for the extra slide, `SLIDE_OFF` for how long steering stays off after you leave the ice).
+
 ### Corkscrew
 
 ![A Corkscrew: the track spirals down and passes under itself, with posts moved out beside the lower track](docs/corkscrew.png)
@@ -448,6 +456,7 @@ Pieces further down the track move with it, and the pins move to the new end.
 | TA: Corkscrew | Adds a full spiral, left or right (rotate key flips it): the track turns all the way round, dropping about 6 m as it goes, and comes out **underneath** where it went in. See [Corkscrew](#corkscrew) |
 | Trapdoor | Two doors in the lane that drop open every few seconds (amber lamps warn first, red means open). Fall in and your frame is over. Whoever placed it gets +2. See [Trapdoor](#trapdoor) |
 | Boxing Glove | A spring-loaded glove that winds up (amber lamp) and punches marbles sideways across its striped strip every few seconds. Turn it to aim the punch. See [Boxing Glove](#boxing-glove) |
+| Ice Patch | A slippery sheet of ice: no steering while you're on it, you just slide the way you were going. Hop to get across. See [Ice Patch](#ice-patch) |
 | Bomb (item) | Drop it on the lane to blow up every piece inside the red circle. It doesn't stay |
 
 ![The pieces in their painted-toy finish](docs/pieces.png)
@@ -661,6 +670,7 @@ scripts/
   booster_pad.gd, carpet_strip.gd, gutter_cut.gd, spinner.gd, tilt_table.gd   piece behaviour
   trapdoor.gd        the Trapdoor: doors that drop open on the roll clock
   boxing_glove.gd    the Boxing Glove: a spring glove that punches on the roll clock
+  ice_patch.gd       the Ice Patch: no steering while a marble is on it
   controls.gd        all the key and controller bindings
   controls_diagram.gd  the drawn keyboard and controller on the Controls page
   art_style.gd       the shared look: sky, haze and puffy clouds
@@ -683,7 +693,7 @@ tests/
   test_controls.gd   presses fake keys and controller buttons through menus, settings and a match
   sim_roll.gd        plays frames with no one at the keys and prints results
   sim_items.gd       tries the teleporter, wind fan, Wall Breaker, Narrow Bridge and S-Bend, and
-                     any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, boxing_glove, track_oil...)
+                     any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, boxing_glove, ice_patch, track_oil...)
   sim_skee.gd        rolls SKEE-JUMP at several speeds and prints the scores
   test_skee_jump.gd  a perfect 300 (coins, saved best, achievement), the HIGH SCORES board, SHORT! vs OVER!
   shot_pieces.gd     screenshots of the newest pieces, draft cards and SKEE-JUMP
@@ -754,6 +764,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_corkscrew.gd
 godot --headless --fixed-fps 120 --script res://tests/test_reactions.gd
 godot --headless --fixed-fps 120 --script res://tests/test_trapdoor.gd
 godot --headless --fixed-fps 120 --script res://tests/test_boxing_glove.gd
+godot --headless --fixed-fps 120 --script res://tests/test_ice_patch.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

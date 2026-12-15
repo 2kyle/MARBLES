@@ -141,6 +141,13 @@ const PIECES := {
 		"aimed": true,
 		"new": true,
 	},
+	"ice_patch": {
+		"name": "Ice Patch",
+		"about": "No steering on the ice",
+		"scene": "res://scenes/pieces/ice_patch.tscn",
+		"kind": "piece", "radius": 1.1, "base_rotation": 0.0,
+		"new": true,
+	},
 	"track_bend": {
 		"name": "Track Bend",
 		"about": "Bends the track",

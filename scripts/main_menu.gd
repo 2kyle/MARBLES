@@ -11,7 +11,9 @@ extends CanvasLayer
 ## invite Steam friends, add bots and start.
 ## DAILY CHALLENGE shows today's track (the same for everyone, see
 ## DailyChallenge), each player's best score today and their streak.
-## ACHIEVEMENTS lists every achievement and which ones you have.
+## ACHIEVEMENTS lists every achievement and which ones you have. Its
+## CAREER STATS button opens STATS: each player's lifetime totals (matches,
+## wins, pins, strikes..., see Profiles.STATS), the leader of each in gold.
 ## PHOTO MODE (on the pause menu) freezes the game for a free camera (PhotoMode).
 ## HOW TO PLAY is a short picture guide (draft, build, roll). main.gd also
 ## shows it over the first match anyone starts on this computer.
@@ -48,6 +50,8 @@ var _photo_button: Button
 var settings: GameSettings
 ## Best scores and streaks for the DAILY CHALLENGE page (set by main.gd).
 var daily: DailyChallenge
+## Coins, looks and CAREER STATS for each seat (set by main.gd).
+var profiles: Profiles
 ## Set by main.gd; the online page asks it whether Steam is running.
 var steam: SteamService
 ## True while the pause menu is up (during a match).
@@ -150,6 +154,7 @@ func _ready() -> void:
 	_build_online_page()
 	_build_lobby_page()
 	_build_achievements_page()
+	_build_stats_page()
 	_build_settings_page()
 	_build_controls_page()
 	_build_credits_page()
@@ -617,12 +622,19 @@ func _build_achievements_page() -> void:
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
-	var back_button := _button(page, "BACK", back)
+	# BACK, and beside it CAREER STATS (left/right moves between them).
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	page.add_child(buttons)
+	var back_button := _button(buttons, "BACK", back)
+	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(buttons, "CAREER STATS", func(): _push("stats"))
 	# Up/down on the keyboard or a controller scrolls the list.
-	back_button.gui_input.connect(func(e: InputEvent):
-		if e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
-			scroll.scroll_vertical += 120 if e.is_action_pressed("ui_down") else -120
-			back_button.accept_event())
+	for b in buttons.get_children():
+		b.gui_input.connect(func(e: InputEvent):
+			if e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
+				scroll.scroll_vertical += 120 if e.is_action_pressed("ui_down") else -120
+				b.accept_event())
 	page.set_meta("sync", func():
 		for c in grid.get_children():
 			c.free()
@@ -651,6 +663,49 @@ func _build_achievements_page() -> void:
 			words.add_child(how)
 			row.add_child(words)
 			grid.add_child(row))
+
+
+## CAREER STATS: a table with a row for each stat and a column for each
+## player seat at this computer, lifetime totals since the game was first
+## played here. The best number in each row is gold. Rebuilt each time it's
+## shown so it's always up to date.
+func _build_stats_page() -> void:
+	var page := _page("stats", "CAREER STATS")
+	_note(page, "Everything you've done in matches on this computer. Online, your games count for P1.")
+	var grid := GridContainer.new()
+	grid.columns = 1 + Profiles.SEATS
+	grid.add_theme_constant_override("h_separation", 26)
+	grid.add_theme_constant_override("v_separation", 4)
+	page.add_child(grid)
+	_button(page, "BACK", back)
+	page.set_meta("sync", func():
+		for c in grid.get_children():
+			c.free()
+		grid.add_child(_stat_cell("", Color.WHITE, false))
+		for i in Profiles.SEATS:
+			var col: Color = profiles.look(i).color.color if profiles else Color.WHITE
+			grid.add_child(_stat_cell("P%d" % (i + 1), col, true))
+		for st in Profiles.STATS:
+			grid.add_child(_stat_cell(st.name, Color(1, 1, 1, 0.75), false, HORIZONTAL_ALIGNMENT_LEFT))
+			var values := []
+			for i in Profiles.SEATS:
+				values.append(profiles.stat(i, st.key) if profiles else 0)
+			var top: int = values.max()
+			for v in values:
+				var lead: bool = v > 0 and v == top
+				grid.add_child(_stat_cell(str(v), GOLD if lead else Color(1, 1, 1, 0.85 if v > 0 else 0.35), lead)))
+
+
+func _stat_cell(text: String, color: Color, bold: bool, align := HORIZONTAL_ALIGNMENT_RIGHT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = align
+	l.custom_minimum_size = Vector2(150 if align == HORIZONTAL_ALIGNMENT_LEFT else 56, 0)
+	if bold:
+		l.add_theme_font_override("font", TITLE_FONT)
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_color", color)
+	return l
 
 
 func _build_credits_page() -> void:

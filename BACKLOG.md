@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Career stats page** *(suggested by Claude)* (December 16, branch `nightly/career-stats-page`)
+  ACHIEVEMENTS > CAREER STATS shows each player's lifetime totals side by side: matches, wins, frames, pins, strikes, knockouts, traps, falls and best match score, with the leader of each row in gold. Bots don't count; online games count for P1.
 
 ## Done
 

@@ -269,6 +269,7 @@ func _ready() -> void:
 	menu = MainMenu.new()
 	menu.settings = settings
 	menu.daily = daily
+	menu.profiles = profiles
 	add_child(menu)
 	menu.play_requested.connect(_on_play_requested)
 	menu.daily_requested.connect(_on_daily_requested)
@@ -2138,6 +2139,7 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 				hud.show_strike(data.striker, player_colors[data.striker])
 				_rumble(data.striker, 0.8, 1.0, 0.5)
 			_frame_achievements(data.striker)
+			_record_career(data.striker)
 			if state == State.MATCH_OVER:
 				awards = data.get("awards", [])
 				_start_awards()
@@ -2395,6 +2397,7 @@ func _finish_frame() -> void:
 		awards = match_stats.results(player_count)
 		_record_daily()
 	_frame_achievements(striker)
+	_record_career(striker)
 	if striker >= 0 and _start_replay(striker):
 		return   # the scores come in once the replay is over
 	_show_frame_result(striker)
@@ -2500,6 +2503,35 @@ func _frame_achievements(striker: int) -> void:
 		steam.presence("Just finished a match")
 	else:
 		steam.presence("In a match (frame %d of %d)" % [frame, frames_per_match])
+
+
+## CAREER STATS (the title screen's STATS page) for the people at this
+## computer, once a frame is scored: pins, strikes, knockouts, traps and
+## falls every frame, then matches, wins and best score when it's over.
+## Host and online clients both run this for their own players.
+func _record_career(striker: int) -> void:
+	var max_total: int = totals.max()
+	var changed := false
+	for p in player_count:
+		var prof := profile_of(p)
+		if prof < 0:
+			continue
+		changed = true
+		profiles.add_stat(prof, "frames")
+		profiles.add_stat(prof, "pins", last_result.pins[p])
+		profiles.add_stat(prof, "knockouts", last_result.knockouts[p])
+		profiles.add_stat(prof, "traps", last_result.traps[p])
+		if striker == p:
+			profiles.add_stat(prof, "strikes")
+		if p < marbles.size() and (marbles[p] as Marble).out:
+			profiles.add_stat(prof, "falls")
+		if state == State.MATCH_OVER:
+			profiles.add_stat(prof, "matches")
+			profiles.record_match_score(prof, totals[p])
+			if player_count > 1 and totals[p] == max_total and totals.count(max_total) == 1:
+				profiles.add_stat(prof, "wins")
+	if changed:
+		profiles.save_to_disk()
 
 
 ## Strike! Play the last moments back in slow motion from by the pins.

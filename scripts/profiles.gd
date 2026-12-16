@@ -17,6 +17,23 @@ const COINS_PER_PIN := 1
 const COINS_FOR_PLACE := [50, 30, 15, 5]
 const COINS_FOR_FINISHING := 10
 
+## CAREER STATS (the STATS page on the title screen): lifetime totals for
+## each seat, counted for the people playing at this computer (bots and
+## other computers' players don't count here). Each entry is the key it is
+## saved under and the name on the page. "best_match" keeps the highest
+## match score; every other number just adds up.
+const STATS := [
+	{"key": "matches", "name": "MATCHES"},
+	{"key": "wins", "name": "WINS"},
+	{"key": "frames", "name": "FRAMES"},
+	{"key": "pins", "name": "PINS"},
+	{"key": "strikes", "name": "STRIKES"},
+	{"key": "knockouts", "name": "KNOCKOUTS"},
+	{"key": "traps", "name": "TRAPS"},
+	{"key": "falls", "name": "FALLS"},
+	{"key": "best_match", "name": "BEST MATCH"},
+]
+
 var seats: Array = []
 
 
@@ -32,6 +49,8 @@ func _init() -> void:
 			"best_run": 0.0,
 			# Best SKEE-JUMP game (three balls), points (0 = none yet).
 			"skee_best": 0,
+			# Lifetime totals for the STATS page (see STATS).
+			"stats": {},
 		})
 
 
@@ -52,6 +71,10 @@ func load_from_disk() -> void:
 		seats[i].secrets = cfg.get_value(sec, "secrets", [])
 		seats[i].best_run = float(cfg.get_value(sec, "best_run", 0.0))
 		seats[i].skee_best = int(cfg.get_value(sec, "skee_best", 0))
+		var saved: Dictionary = cfg.get_value(sec, "stats", {})
+		for st in STATS:
+			if saved.has(st.key):
+				seats[i].stats[st.key] = int(saved[st.key])
 		var eq: Dictionary = cfg.get_value(sec, "equipped", {})
 		for slot in Cosmetics.SLOTS:
 			if eq.has(slot) and owns(i, slot, eq[slot]):
@@ -68,6 +91,7 @@ func save_to_disk() -> void:
 		cfg.set_value(sec, "secrets", seats[i].secrets)
 		cfg.set_value(sec, "best_run", seats[i].best_run)
 		cfg.set_value(sec, "skee_best", seats[i].skee_best)
+		cfg.set_value(sec, "stats", seats[i].stats)
 	cfg.save(PATH)
 
 
@@ -94,6 +118,26 @@ func record_skee(seat: int, score: int) -> bool:
 	if score <= seats[seat].skee_best:
 		return false
 	seats[seat].skee_best = score
+	return true
+
+
+## One of a seat's CAREER STATS (0 if it hasn't happened yet).
+func stat(seat: int, key: String) -> int:
+	return int(seats[seat].stats.get(key, 0))
+
+
+## Add to one of a seat's CAREER STATS.
+func add_stat(seat: int, key: String, n := 1) -> void:
+	if n != 0:
+		seats[seat].stats[key] = stat(seat, key) + n
+
+
+## Note a finished match's score (after its "matches" count went up).
+## Returns true if it's the seat's new best (a first match always is).
+func record_match_score(seat: int, score: int) -> bool:
+	if stat(seat, "matches") > 1 and score <= stat(seat, "best_match"):
+		return false
+	seats[seat].stats["best_match"] = score
 	return true
 
 

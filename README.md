@@ -276,6 +276,14 @@ They're saved on this computer (`user://achievements.cfg`) and sent to Steam whe
 
 The badges are drawn in code (`scripts/achievement_icon.gd`). `steam/achievements/` has every one as a 256 x 256 PNG, in colour and grey (locked), ready to upload to Steam. To redraw them after a change, run `godot --script res://tools/make_achievement_icons.gd` (not headless). The list itself is `LIST` in `scripts/achievements.gd`.
 
+### Career stats
+
+![The CAREER STATS page](docs/career_stats.png)
+
+On the title screen, **ACHIEVEMENTS > CAREER STATS** shows everyone's lifetime totals side by side, one column for each player (P1 to P4, in their marble colour): **MATCHES** played, **WINS** (clear first place with at least two players), **FRAMES**, **PINS**, **STRIKES**, **KNOCKOUTS** (rivals you bumped off), **TRAPS** (TRAPPED! points), **FALLS** (times your own marble fell off) and **BEST MATCH** (your highest match score). The best number in each row is gold, so you can see who's ahead at a glance.
+
+They count for the people playing at this computer (bots don't count), in normal matches and the daily challenge, and they're saved with each seat's coins and looks (`user://profiles.cfg`). Online, your games count for P1 on your own computer. The list is `STATS` at the top of `scripts/profiles.gd`.
+
 ### The closet
 
 ![The closet](docs/closet.png)
@@ -636,7 +644,7 @@ scripts/
   closet.gd          the full-screen closet
   crate_screen.gd    opening a loot crate
   item_icons.gd      the little pictures of each look (and the trophy)
-  profiles.gd        each seat's coins, owned looks and equipped look (saved)
+  profiles.gd        each seat's coins, owned looks, equipped look and career stats (saved)
   marble_trail.gd    marble trails (ribbon, sparkles, flame and so on)
   track_gen.gd       makes random track layouts and applies track cards
   track.gd           builds the track's floor, walls and posts from the curve
@@ -712,6 +720,7 @@ tests/
   sim_bots.gd        one idle person and three bots: checks bots draft, build and roll on their own
   test_achievements.gd  achievements unlock, count, save and reach Steam; the game runs fine with no Steam
   test_ring_loop_achievements.gd  LOOP THE LOOP, ACE PILOT and GHOSTBUSTER unlock (and bots don't get them)
+  test_career_stats.gd  career stats add up each frame and match, save, and show on the CAREER STATS page
   fake_steam.gd      a stand-in for Steam so tests can play over a "Steam lobby" without Steam
   sim_sports.gd      checks people-only island, name tags, a trampoline basket and a soccer goal
   sim_jungle.gd      checks the jungle: mushroom bounces, the hollow log, the cliff climb, secret gems and coins
@@ -765,6 +774,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_reactions.gd
 godot --headless --fixed-fps 120 --script res://tests/test_trapdoor.gd
 godot --headless --fixed-fps 120 --script res://tests/test_boxing_glove.gd
 godot --headless --fixed-fps 120 --script res://tests/test_ice_patch.gd
+godot --headless --fixed-fps 120 --script res://tests/test_career_stats.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

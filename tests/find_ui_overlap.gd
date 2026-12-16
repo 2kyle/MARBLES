@@ -35,7 +35,7 @@ func _initialize() -> void:
 		["settings", 20, func(): game.menu._push("settings")],
 	]
 	# Every other title-menu page.
-	for page in ["play", "daily", "howto", "online", "controls", "achievements", "credits"]:
+	for page in ["play", "daily", "howto", "online", "controls", "achievements", "stats", "credits"]:
 		steps.append([page, 20, func():
 			game.menu.open_main()
 			game.menu._push(page)])

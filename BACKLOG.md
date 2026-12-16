@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Career stats page** *(suggested by Claude)* (December 16, branch `nightly/career-stats-page`)
-  ACHIEVEMENTS > CAREER STATS shows each player's lifetime totals side by side: matches, wins, frames, pins, strikes, knockouts, traps, falls and best match score, with the leader of each row in gold. Bots don't count; online games count for P1.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Career stats page** *(suggested by Claude)* (December 16, merged in #27, branch `nightly/career-stats-page`)
+  ACHIEVEMENTS > CAREER STATS shows each player's lifetime totals side by side: matches, wins, frames, pins, strikes, knockouts, traps, falls and best match score, with the leader of each row in gold. Bots don't count; online games count for P1.
 
 - **Done** · **Ice Patch piece** *(suggested by Claude)* (December 15, merged in #26, branch `nightly/ice-patch-piece`)
   A new piece: a slippery sheet of ice. While a marble is on it, steering does nothing, so it slides on the way it was going (with a SLIP!). Line up early or hop across. Works the same online.

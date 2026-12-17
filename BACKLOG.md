@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Piece guide** *(suggested by Claude)* (December 17, branch `nightly/piece-guide`)
-  HOW TO PLAY > PIECE GUIDE lists every piece, track card and item with its picture, what it does and a playing tip, so friends trying the game can read up before a match. Pieces from the latest update say NEW!.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Piece guide** *(suggested by Claude)* (December 17, merged in #28, branch `nightly/piece-guide`)
+  HOW TO PLAY > PIECE GUIDE lists every piece, track card and item with its picture, what it does and a playing tip, so friends trying the game can read up before a match. Pieces from the latest update say NEW!.
 
 - **Done** · **Career stats page** *(suggested by Claude)* (December 16, merged in #27, branch `nightly/career-stats-page`)
   ACHIEVEMENTS > CAREER STATS shows each player's lifetime totals side by side: matches, wins, frames, pins, strikes, knockouts, traps, falls and best match score, with the leader of each row in gold. Bots don't count; online games count for P1.

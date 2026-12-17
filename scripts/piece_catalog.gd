@@ -1,7 +1,7 @@
 class_name PieceCatalog
 extends RefCounted
 ## Everything players can draft. To add a piece: make its scene in
-## scenes/pieces/, then add an entry here.
+## scenes/pieces/, then add an entry here (and a tip in PieceGuide.TIPS).
 ##
 ## kind: "piece" stays on the lane; "bomb" is a one-shot item that blows up
 ##     placed pieces near where it lands; "track" is a TA (track-altering

@@ -270,6 +270,7 @@ func _ready() -> void:
 	menu.settings = settings
 	menu.daily = daily
 	menu.profiles = profiles
+	menu.thumbnails = $Thumbnails
 	add_child(menu)
 	menu.play_requested.connect(_on_play_requested)
 	menu.daily_requested.connect(_on_daily_requested)

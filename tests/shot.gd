@@ -12,7 +12,7 @@ extends SceneTree
 ## (the scoreboard after frame 3 with the POINTS BREAKDOWN BARS grown in)
 ## and chaos (a CHAOS CRATE bursting open, with another one still falling),
 ## and reactions (QUICK REACTIONS: all four players' picture bubbles over
-## their marbles at the start gate).
+## their marbles at the start gate), and pieces (the PIECE GUIDE page).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -79,6 +79,10 @@ func _setup() -> void:
 			# The DAILY CHALLENGE page on the title screen.
 			game.settings.player_count = 2
 			game.menu._push("daily")
+		"pieces":
+			# The PIECE GUIDE page (title > HOW TO PLAY > PIECE GUIDE).
+			game.menu._push("howto")
+			game.menu._push("pieces")
 		"dailyready":
 			# The ready screen of today's DAILY CHALLENGE (pieces already down).
 			game.settings.player_count = 1

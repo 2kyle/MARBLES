@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Piece guide** *(suggested by Claude)* (December 17, branch `nightly/piece-guide`)
+  HOW TO PLAY > PIECE GUIDE lists every piece, track card and item with its picture, what it does and a playing tip, so friends trying the game can read up before a match. Pieces from the latest update say NEW!.
 
 ## Done
 

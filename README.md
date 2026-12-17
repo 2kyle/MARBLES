@@ -21,7 +21,7 @@ The game opens on the **BOWLING WIP** title screen (a working title; it's `TITLE
 - **The Hub** drops everyone onto a small floating island to roll about, hop and try things out (see below).
 - **Online** hosts or joins a game over the internet or your home network (see below).
 - **Settings** has fullscreen, vsync, the **retro look** (OFF, LOUNGE or ARCADE, see Art direction), **graphics** (LOW, MEDIUM or HIGH), volume, camera shake, **UI shake** (the little jolt when you press a button), controller **rumble** on/off, strike replay on/off, an FPS counter, **wild frames** on/off, **last picks first** on/off (a head start in the draft for whoever is behind, see below), **TOO EASY!** on/off (no sweep bonus when everyone makes it and every pin falls, see below) and **player symbols** on/off (colour-blind friendly shapes, see below). Long menu pages scroll (following the highlighted row) so they fit small screens. Settings and the last match options are saved on this computer (`user://settings.cfg`).
-- **How to play** is a short picture guide to a frame: draft a piece, build it into the lane, then roll and smash the pins (see below).
+- **How to play** is a short picture guide to a frame: draft a piece, build it into the lane, then roll and smash the pins (see below). Its **PIECE GUIDE** button lists every piece in the game.
 - **Controls**, **Credits** and **Quit**.
 
 During a match (or on the island), **Esc** opens the pause menu: RESUME, RETRY FRAME, **PHOTO MODE** (see below), SETTINGS, CONTROLS and QUIT TO MENU.
@@ -33,6 +33,14 @@ During a match (or on the island), **Esc** opens the pause menu: RESUME, RETRY F
 The first time anyone starts a match on this computer, a short guide pops up over the READY? screen. It has three little animated pictures, one per step of a frame: **Draft** (grab a piece card with your pointer), **Build** (slide, turn and drop your piece on a winding lane) and **Roll** (race down the twisty lane to the pins). Under each picture are the buttons for that step, drawn like real keyboard keys and controller buttons (for example the WASD keys or the left stick to move, Space or A to grab). Press **NEXT** (or right) to flip through, **BACK** (or left) to go back, and **GOT IT!** or **SKIP** (or Esc) to start playing. It only pops up once; after that it's always on the title screen under **HOW TO PLAY**. The game remembers you've seen it in `user://settings.cfg`, so deleting that file brings the pop-up back.
 
 The pictures are drawn in code in `scripts/how_to_play.gd`, and the words and button prompts for each step are in the `STEPS` list at the top of that file if you want to change them.
+
+### Piece guide
+
+![The PIECE GUIDE page](docs/piece_guide.png)
+
+On **HOW TO PLAY**, press **PIECE GUIDE** (or press down from NEXT on a keyboard or controller) to see every piece you can draft, in three groups: **PIECES** (they stay on the lane), **TRACK CARDS** (they reshape the track, names in gold) and **ITEMS** (the bomb). Each one has its picture (the same little picture as its draft card), what it does, and a playing tip, like "Turn it to aim the punch at an open edge for a TRAPPED! point". Pieces from the latest update say **NEW!**. It works from the pop-up before your first match too, so a new friend can read up before playing. Esc or BACK goes back to HOW TO PLAY.
+
+The tips live in `TIPS` in `scripts/piece_guide.gd`, one short line per piece; the name and "what it does" come from `scripts/piece_catalog.gd`. Tip: when you add a new piece, give it a tip there too. `tests/test_piece_guide.gd` fails if a piece has none, so you can't forget.
 
 ### Daily challenge
 
@@ -634,6 +642,7 @@ scripts/
   rack.gd            sets up the 28 pins
   scoring.gd         the scoring rules, on their own
   piece_catalog.gd   the list of draftable pieces (add new ones here)
+  piece_guide.gd     the PIECE GUIDE page's groups and a playing tip for every piece
   draft_build.gd     draft and build rules
   cosmetics.gd       every marble look and its rarity
   hats.gd            builds the hat shapes
@@ -775,6 +784,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_trapdoor.gd
 godot --headless --fixed-fps 120 --script res://tests/test_boxing_glove.gd
 godot --headless --fixed-fps 120 --script res://tests/test_ice_patch.gd
 godot --headless --fixed-fps 120 --script res://tests/test_career_stats.gd
+godot --headless --script res://tests/test_piece_guide.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

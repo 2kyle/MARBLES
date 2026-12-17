@@ -16,7 +16,9 @@ extends CanvasLayer
 ## wins, pins, strikes..., see Profiles.STATS), the leader of each in gold.
 ## PHOTO MODE (on the pause menu) freezes the game for a free camera (PhotoMode).
 ## HOW TO PLAY is a short picture guide (draft, build, roll). main.gd also
-## shows it over the first match anyone starts on this computer.
+## shows it over the first match anyone starts on this computer. Its PIECE
+## GUIDE button lists every piece with its picture, what it does and a tip
+## (see PieceGuide).
 ##
 ## Keyboard: arrows (or W/S) move between buttons, Enter (or E) picks,
 ## left/right change a setting, Esc goes back. The mouse works too.
@@ -52,6 +54,9 @@ var settings: GameSettings
 var daily: DailyChallenge
 ## Coins, looks and CAREER STATS for each seat (set by main.gd).
 var profiles: Profiles
+## The pieces' little pictures for the PIECE GUIDE (set by main.gd; the
+## guide shows plain tiles without it).
+var thumbnails: Thumbnails
 ## Set by main.gd; the online page asks it whether Steam is running.
 var steam: SteamService
 ## True while the pause menu is up (during a match).
@@ -159,6 +164,7 @@ func _ready() -> void:
 	_build_controls_page()
 	_build_credits_page()
 	_build_how_to_play_page()
+	_build_piece_guide_page()
 	_build_pause_page()
 
 	var version := Label.new()
@@ -738,6 +744,12 @@ func _build_how_to_play_page() -> void:
 	_howto_next = _button(row, "NEXT  >", func(): _howto_go(1), true)
 	_howto_prev = _button(row, "<  BACK", func(): _howto_go(-1))
 	_button(row, "SKIP", _howto_done)
+	# Every piece, with a picture and a tip. Left/right flips pages, so on
+	# a keyboard or controller, down is the way to reach it (up comes back).
+	var guide := _button(row, "PIECE GUIDE", func(): _push("pieces"))
+	for b in [_howto_next, _howto_prev]:
+		b.focus_neighbor_bottom = b.get_path_to(guide)
+	guide.focus_neighbor_top = guide.get_path_to(_howto_next)
 	# Left/right on any of the buttons flips the page, like a picture book.
 	for b in row.get_children():
 		(b as Button).gui_input.connect(func(e: InputEvent):
@@ -785,6 +797,99 @@ func _howto_done() -> void:
 		back()
 	else:
 		close()
+
+
+## PIECE GUIDE: every piece you can draft, in three groups (pieces, track
+## cards, items), each with its picture, name, what it does and a tip. The
+## words live in PieceGuide; the pictures are the draft cards' ones.
+func _build_piece_guide_page() -> void:
+	var page := _page("pieces", "PIECE GUIDE")
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(780, 420)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
+	page.set_meta("stretch", scroll)   # the list fills the room the screen has
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	var back_button := _button(page, "BACK", back)
+	# Up/down on the keyboard or a controller scrolls the list.
+	back_button.gui_input.connect(func(e: InputEvent):
+		if e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
+			scroll.scroll_vertical += 120 if e.is_action_pressed("ui_down") else -120
+			back_button.accept_event())
+	# Built once, on first show (the pictures are ready by then).
+	page.set_meta("sync", func():
+		if list.get_child_count() > 0:
+			return
+		for sec in PieceGuide.SECTIONS:
+			var ids := PieceGuide.ids_of(sec.kind)
+			if ids.is_empty():
+				continue
+			var head := Label.new()
+			head.text = "%s  (%d)" % [sec.name, ids.size()]
+			head.add_theme_font_override("font", TITLE_FONT)
+			head.add_theme_font_size_override("font_size", 24)
+			head.add_theme_color_override("font_color", GOLD)
+			list.add_child(head)
+			var note := Label.new()
+			note.text = sec.note
+			note.add_theme_font_size_override("font_size", 14)
+			note.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+			list.add_child(note)
+			var grid := GridContainer.new()
+			grid.columns = 2
+			grid.add_theme_constant_override("h_separation", 18)
+			grid.add_theme_constant_override("v_separation", 10)
+			list.add_child(grid)
+			for id in ids:
+				grid.add_child(_piece_guide_row(id)))
+
+
+## One piece in the guide: picture on the left, words on the right.
+func _piece_guide_row(id: String) -> Control:
+	var row := HBoxContainer.new()
+	row.name = id
+	row.add_theme_constant_override("separation", 12)
+	row.custom_minimum_size = Vector2(375, 72)
+	var pic_bg := PanelContainer.new()
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(1, 1, 1, 0.08)
+	bg.set_corner_radius_all(10)
+	pic_bg.add_theme_stylebox_override("panel", bg)
+	pic_bg.custom_minimum_size = Vector2(72, 72)
+	pic_bg.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var tex: Texture2D = thumbnails.texture_for(id) if thumbnails else null
+	if tex:
+		var pic := TextureRect.new()
+		pic.texture = tex
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(72, 72)
+		pic_bg.add_child(pic)
+	row.add_child(pic_bg)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title := Label.new()
+	title.text = PieceCatalog.display_name(id) + ("   NEW!" if PieceCatalog.is_new(id) else "")
+	title.add_theme_font_override("font", TITLE_FONT)
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", GOLD if PieceCatalog.is_track(id) else Color.WHITE)
+	words.add_child(title)
+	var about := Label.new()
+	about.text = PieceCatalog.info(id).about
+	about.add_theme_font_size_override("font_size", 15)
+	about.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
+	words.add_child(about)
+	var tip := Label.new()
+	tip.text = PieceGuide.tip(id)
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip.add_theme_font_size_override("font_size", 13)
+	tip.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+	words.add_child(tip)
+	row.add_child(words)
+	return row
 
 
 func _build_pause_page() -> void:

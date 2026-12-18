@@ -296,7 +296,7 @@ They count for the people playing at this computer (bots don't count), in normal
 
 ![The closet](docs/closet.png)
 
-Roll onto the CUSTOMIZE plate on the hub and the closet fills the screen. Your marble spins on a pedestal on the left; on the right are five tabs, **HATS**, **EYES**, **COLOR**, **STYLE** and **TRAIL**, each a grid of cards with a little picture of the look. Your coins are in the top right corner.
+Roll onto the CUSTOMIZE plate on the hub and the closet fills the screen. Your marble spins on a pedestal on the left; on the right are five tabs, **HATS**, **EYES**, **COLOR**, **STYLE** and **TRAIL**, each a grid of cards with a little picture of the look, plus a **NAME** tab for your player name (see [Player names](#player-names)). Your coins are in the top right corner.
 
 - Move with your lean keys or stick. Up from the top row reaches the tabs, and pushing past the left or right edge of the grid flips to the next tab.
 - Whatever you highlight is tried on the big marble straight away, even if you don't own it yet.
@@ -305,6 +305,14 @@ Roll onto the CUSTOMIZE plate on the hub and the closet fills the screen. Your m
 - Your turn key (Q for P1, B on a controller) closes the closet and rolls you off the plate.
 
 What's in it: 17 hats (party hat, beanie, ball cap, traffic cone, top hat, cowboy hat, chef hat, bunny ears, flower crown, propeller cap, pirate hat, viking helmet, rubber duck, wizard hat, crown and halo), 13 ball colours, 9 styles (Gloss, Stripes, Checkers, Chrome, Swirl, Neon, Glass, Lava, Galaxy) 5 trails (Ribbon, Sparkles, Bubbles, Flame, Rainbow) and 13 pairs of eyes. Everyone starts with no hat, four colours, Gloss, the Ribbon trail, and Classic eyes, Dots or no eyes at all.
+
+### Player names
+
+![The NAME tab in the closet](docs/player_names.png)
+
+The closet's sixth tab, **NAME**, lets each player pick a name instead of P1, P2 and so on, old arcade high-score style: six letter boxes, **up/down** changes the letter (A to Z, then 0 to 9, then a blank), **left/right** moves between boxes, and your place key saves and steps to the next box. Letters are also saved as you go. Pushing left past the first box (or right past the last) goes to the next tab, like the card grid.
+
+Your name then shows everywhere your P1 used to: the score chips, scoreboard, points bars, draft pointers, owner flags, TRAPPED BY ...!, coins, awards and podium screens, your name tag on the island, your Golden Ball Trophy plaque, the RUN RECORDS and SKEE-JUMP boards and the CAREER STATS headings. Leave every box blank to go back to P1. Bots keep their BOT names (and nobody can call themselves BOT or BOT2, to avoid mix-ups). Online games still say P1 to P4 for now, so everyone's screens agree. Names are saved with each seat's coins and looks (`user://profiles.cfg`); the rules are `NAME_LEN` and `NAME_CHARS` at the top of `scripts/profiles.gd`.
 
 ### Eyes
 
@@ -653,7 +661,7 @@ scripts/
   closet.gd          the full-screen closet
   crate_screen.gd    opening a loot crate
   item_icons.gd      the little pictures of each look (and the trophy)
-  profiles.gd        each seat's coins, owned looks, equipped look and career stats (saved)
+  profiles.gd        each seat's coins, owned looks, equipped look, career stats and name (saved)
   marble_trail.gd    marble trails (ribbon, sparkles, flame and so on)
   track_gen.gd       makes random track layouts and applies track cards
   track.gd           builds the track's floor, walls and posts from the curve
@@ -730,6 +738,7 @@ tests/
   test_achievements.gd  achievements unlock, count, save and reach Steam; the game runs fine with no Steam
   test_ring_loop_achievements.gd  LOOP THE LOOP, ACE PILOT and GHOSTBUSTER unlock (and bots don't get them)
   test_career_stats.gd  career stats add up each frame and match, save, and show on the CAREER STATS page
+  test_player_names.gd  player names are tidied, picked on the closet's NAME tab, saved, and shown instead of P1 (not for bots)
   fake_steam.gd      a stand-in for Steam so tests can play over a "Steam lobby" without Steam
   sim_sports.gd      checks people-only island, name tags, a trampoline basket and a soccer goal
   sim_jungle.gd      checks the jungle: mushroom bounces, the hollow log, the cliff climb, secret gems and coins
@@ -784,6 +793,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_trapdoor.gd
 godot --headless --fixed-fps 120 --script res://tests/test_boxing_glove.gd
 godot --headless --fixed-fps 120 --script res://tests/test_ice_patch.gd
 godot --headless --fixed-fps 120 --script res://tests/test_career_stats.gd
+godot --headless --fixed-fps 120 --script res://tests/test_player_names.gd
 godot --headless --script res://tests/test_piece_guide.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
@@ -805,6 +815,8 @@ To check that no on-screen text overlaps other text (or runs off the screen), ru
 ```
 godot --resolution 1280x720 --script res://tests/find_ui_overlap.gd -- shots/ 2 2
 ```
+
+Add `names` on the end to give every player the widest possible name (WWWWWW) for the run, or `names=KYLE` for your own, to check player names fit on every screen.
 
 `tests/perf_probe.gd` prints how long each frame takes during a match and in the hub.
 

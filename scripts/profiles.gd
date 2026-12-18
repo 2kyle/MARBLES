@@ -34,6 +34,14 @@ const STATS := [
 	{"key": "best_match", "name": "BEST MATCH"},
 ]
 
+## PLAYER NAMES (the NAME tab in the closet): each seat can pick a short
+## arcade-style name, shown instead of P1..P4 on the scoreboard, draft
+## pointers, owner flags, name tags and so on. Up to NAME_LEN characters
+## from NAME_CHARS (picked with up/down, like an old high-score table).
+## Empty means "use P1..P4". Online games still use P1..P4.
+const NAME_LEN := 6
+const NAME_CHARS := " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
 var seats: Array = []
 
 
@@ -51,6 +59,8 @@ func _init() -> void:
 			"skee_best": 0,
 			# Lifetime totals for the STATS page (see STATS).
 			"stats": {},
+			# The seat's chosen name ("" = P1..P4), see NAME_LEN.
+			"name": "",
 		})
 
 
@@ -71,6 +81,7 @@ func load_from_disk() -> void:
 		seats[i].secrets = cfg.get_value(sec, "secrets", [])
 		seats[i].best_run = float(cfg.get_value(sec, "best_run", 0.0))
 		seats[i].skee_best = int(cfg.get_value(sec, "skee_best", 0))
+		seats[i].name = clean_name(str(cfg.get_value(sec, "name", "")))
 		var saved: Dictionary = cfg.get_value(sec, "stats", {})
 		for st in STATS:
 			if saved.has(st.key):
@@ -92,7 +103,39 @@ func save_to_disk() -> void:
 		cfg.set_value(sec, "best_run", seats[i].best_run)
 		cfg.set_value(sec, "skee_best", seats[i].skee_best)
 		cfg.set_value(sec, "stats", seats[i].stats)
+		cfg.set_value(sec, "name", seats[i].name)
 	cfg.save(PATH)
+
+
+## A seat's name as shown in the game: the one picked in the closet, or
+## P1..P4 if they haven't picked one.
+func player_name(seat: int) -> String:
+	if seat < 0 or seat >= seats.size() or seats[seat].name == "":
+		return "P%d" % (seat + 1)
+	return seats[seat].name
+
+
+## The name exactly as typed ("" if none), for the closet's editor.
+func raw_name(seat: int) -> String:
+	return seats[seat].name
+
+
+func set_player_name(seat: int, text: String) -> void:
+	seats[seat].name = clean_name(text)
+
+
+## Tidy a name: capitals, only NAME_CHARS, no spaces at the ends or doubled
+## in the middle, at most NAME_LEN long. A name that would read like a
+## bot's ("BOT", "BOT2") is dropped so nobody gets mixed up.
+static func clean_name(text: String) -> String:
+	var out := ""
+	for ch in text.to_upper():
+		if NAME_CHARS.contains(ch) and not (ch == " " and (out == "" or out.ends_with(" "))):
+			out += ch
+	out = out.left(NAME_LEN).strip_edges()
+	if out.begins_with("BOT") and out.substr(3).is_valid_int() or out == "BOT":
+		return ""
+	return out
 
 
 ## A seat's fastest practice run (seconds), or 0 if they haven't done one.

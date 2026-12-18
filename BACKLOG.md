@@ -18,7 +18,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## Up next
 
-*(Nothing waiting. Tell Claude your next idea!)*
+- **To do** · **Player names online** *(suggested by Claude)*
+  Send each player's closet name to everyone in an online game (in the lobby, like Steam names), so the scoreboard and draft show real names online too instead of P1 to P4.
 
 ## Needs you (Claude can't do these alone)
 
@@ -30,7 +31,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Player names** *(suggested by Claude)* (December 18, branch `nightly/player-names`)
+  A NAME tab in the closet: pick a name of up to 6 letters, arcade-style (up/down changes a letter, left/right moves). It shows instead of P1 on the scoreboard, draft, flags, name tags, trophies and boards. Bots keep BOT names; online games still say P1 to P4.
 
 ## Done
 

@@ -510,7 +510,7 @@ func _refresh_run_board() -> void:
 	for prof in profiles.seats.size():
 		var best := profiles.best_run(prof)
 		if best > 0.0:
-			rows.append(["P%d" % (prof + 1), best, Color.WHITE])
+			rows.append([profiles.player_name(prof), best, Color.WHITE])
 	hub.trial.show_records(rows)
 
 
@@ -778,7 +778,7 @@ func _refresh_skee_board() -> void:
 				rows.append([nick if nick != "" else s.name, s.skee])
 	else:
 		for prof in profiles.seats.size():
-			rows.append(["P%d" % (prof + 1), profiles.skee_best(prof)])
+			rows.append([profiles.player_name(prof), profiles.skee_best(prof)])
 	hub.sports.skee.show_scores(rows)
 
 
@@ -1758,6 +1758,10 @@ func seat_name(p: int) -> String:
 			if is_bot(q):
 				n += 1
 		return "BOT" if n == 1 else "BOT%d" % (p + 1)
+	# Local play: the name picked in the closet (online games keep P1..P4,
+	# so everyone's screens agree).
+	if not (net and net.active()) and profile_of(p) >= 0:
+		return profiles.player_name(profile_of(p))
 	return "P%d" % (p + 1)
 
 

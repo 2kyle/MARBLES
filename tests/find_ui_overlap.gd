@@ -3,7 +3,10 @@ extends SceneTree
 ## Steps through the screens of a match and the hub, and at each one lists
 ## any two visible bits of text whose letters overlap, and any text that
 ## runs off the screen. Also saves a picture of each screen.
-##   godot --resolution 1280x720 --script res://tests/find_ui_overlap.gd -- <out dir> [people] [bots]
+##   godot --resolution 1280x720 --script res://tests/find_ui_overlap.gd -- <out dir> [people] [bots] [names]
+## Pass "names" last to give every player the widest name (WWWWWW) for the
+## run, to check PLAYER NAMES fit everywhere (not saved), or "names=KYLE"
+## for a name of your own.
 ## (Needs a real window, so run it with a screen, or xvfb-run on Linux.)
 
 var game: Node
@@ -14,6 +17,9 @@ var _out := "user://ui/"
 var _problems := 0
 var people := 2
 var bots := 2
+
+## Everyone's own names while the "names" option is on (put back at the end).
+var _real_names: Array = []
 
 ## [name, frames to wait, what to do].
 var steps: Array = []
@@ -28,10 +34,21 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(_out)
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
+	var long_name := ""
+	for arg in a:
+		if arg == "names":
+			long_name = "W".repeat(Profiles.NAME_LEN)
+		elif arg.begins_with("names="):
+			long_name = arg.substr(6)
 	game.settings.graphics_auto = false   # software drawing is slow; keep the look fixed
 	game.settings.show_fps = true   # check the FPS counter too
 	steps = [
-		["title", 20, func(): pass],
+		["title", 20, func():
+			# (After the game has loaded the saved profiles.)
+			if long_name != "":
+				for i in Profiles.SEATS:
+					_real_names.append(game.profiles.raw_name(i))
+					game.profiles.set_player_name(i, long_name)],
 		["settings", 20, func(): game.menu._push("settings")],
 	]
 	# Every other title-menu page.
@@ -76,6 +93,7 @@ func _initialize() -> void:
 			game.settings.player_count = people
 			game._enter_hub()],
 		["closet", 40, func(): game._on_hub_customize(0)],
+		["closet_name", 20, func(): game.closet._show_tab(Closet.NAME_TAB, false)],
 		["crate", 40, func():
 			game._close_closet()
 			game._on_hub_crates(0)],
@@ -100,6 +118,11 @@ func _process(_d: float) -> bool:
 		return false
 	if _step >= steps.size():
 		print("UI OVERLAP: %d problem(s)" % _problems)
+		if not _real_names.is_empty():
+			# Put the real names back (the closet and crates save profiles).
+			for i in _real_names.size():
+				game.profiles.set_player_name(i, _real_names[i])
+			game.profiles.save_to_disk()
 		quit(1 if _problems > 0 else 0)
 		return true
 	var s: Array = steps[_step]

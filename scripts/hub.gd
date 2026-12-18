@@ -526,7 +526,7 @@ func refresh_trophies(profiles: Profiles, count: int) -> void:
 		var col: Color = Cosmetics.find("color", profiles.equipped(p, "color")).color
 		var holder := Node3D.new()
 		holder.position = TROPHY_POS + Vector3((i % 2) * 1.8, 0, floori(i / 2.0) * 1.8)
-		holder.add_child(ItemIcons.trophy_model(col, "P%d" % (p + 1)))
+		holder.add_child(ItemIcons.trophy_model(col, profiles.player_name(p)))
 		holder.scale = Vector3.ONE * 1.2
 		add_child(holder)
 		_trophies.append(holder)

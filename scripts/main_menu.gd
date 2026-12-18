@@ -690,7 +690,7 @@ func _build_stats_page() -> void:
 		grid.add_child(_stat_cell("", Color.WHITE, false))
 		for i in Profiles.SEATS:
 			var col: Color = profiles.look(i).color.color if profiles else Color.WHITE
-			grid.add_child(_stat_cell("P%d" % (i + 1), col, true))
+			grid.add_child(_stat_cell(profiles.player_name(i) if profiles else "P%d" % (i + 1), col, true))
 		for st in Profiles.STATS:
 			grid.add_child(_stat_cell(st.name, Color(1, 1, 1, 0.75), false, HORIZONTAL_ALIGNMENT_LEFT))
 			var values := []

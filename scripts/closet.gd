@@ -5,6 +5,8 @@ extends CanvasLayer
 ## pedestal on the left; the right side has five tabs (HATS, EYES, COLOR,
 ## STYLE, TRAIL) full of item cards with little pictures. Looks you haven't
 ## won yet are shown dark with a lock: they come from loot crates.
+## A sixth tab, NAME, picks the player's name arcade-style: left/right picks
+## a letter box, up/down changes the letter (saved as you go).
 ##
 ## Like everything else, the closet never reads the keyboard. main.gd calls
 ## request_move / request_confirm with each player's input.
@@ -14,6 +16,9 @@ const MARBLE_SCENE := preload("res://scenes/marble.tscn")
 const COLUMNS := 4
 const CARD_SIZE := Vector2(150, 178)
 const GOLD := Color(1.0, 0.82, 0.3)
+## The NAME tab comes after the look tabs.
+const NAME_TAB := 5
+const TAB_COUNT := NAME_TAB + 1
 
 ## Who is in the closet (-1 = closed).
 var player := -1
@@ -44,6 +49,13 @@ var _stand: Node3D
 var _marble: Marble
 var _time := 0.0
 var _status_flash := 0.0
+## The NAME tab: its box, one {panel, label, up, down} per letter, the
+## letters being edited and which box the cursor is on.
+var _name_box: Control
+var _name_cells: Array = []
+var _name_chars: Array = []
+var _name_pos := 0
+var _hint_text := ""
 
 
 func _ready() -> void:
@@ -88,7 +100,7 @@ func _process(delta: float) -> void:
 	if _stand:
 		# The ball turns on its pedestal; on the trail tab it does little
 		# laps so you can see the trail.
-		var r := 0.16 if Cosmetics.SLOTS[tab] == "trail" else 0.0
+		var r := 0.16 if tab < NAME_TAB and Cosmetics.SLOTS[tab] == "trail" else 0.0
 		_marble.position = _marble.position.lerp(Vector3(cos(_time * 2.2) * r, 0.45 + sin(_time * 2.0) * 0.02,
 				sin(_time * 2.2) * r * 0.5), clampf(delta * 6.0, 0.0, 1.0))
 	var want := profiles.coins(player)
@@ -108,17 +120,22 @@ func request_move(dir: Vector2i) -> void:
 		return
 	if on_tabs:
 		if dir.x != 0:
-			_show_tab(wrapi(tab + dir.x, 0, Cosmetics.SLOTS.size()), true)
+			_show_tab(wrapi(tab + dir.x, 0, TAB_COUNT), true)
 		elif dir.y > 0:
 			on_tabs = false
 			_highlight()
+		return
+	if tab == NAME_TAB:
+		_name_move(dir)
 		return
 	var n := _cards.size()
 	var next := index
 	# Pushing past the left or right edge of the grid flips to the next tab.
 	var col := index % COLUMNS
 	if (dir.x < 0 and col == 0) or (dir.x > 0 and (col == COLUMNS - 1 or index == n - 1)):
-		_show_tab(wrapi(tab + dir.x, 0, Cosmetics.SLOTS.size()), true)
+		_show_tab(wrapi(tab + dir.x, 0, TAB_COUNT), true)
+		if tab == NAME_TAB and dir.x < 0:
+			_name_select(Profiles.NAME_LEN - 1)   # came in from the right
 		return
 	if dir.x != 0:
 		next = clampi(index + dir.x, 0, n - 1)
@@ -140,6 +157,9 @@ func request_confirm() -> void:
 	if on_tabs:
 		on_tabs = false
 		_highlight()
+		return
+	if tab == NAME_TAB:
+		_name_confirm()
 		return
 	var card: Dictionary = _cards[index]
 	var slot: String = Cosmetics.SLOTS[tab]
@@ -164,6 +184,16 @@ func request_confirm() -> void:
 
 func _show_tab(t: int, animate: bool) -> void:
 	tab = t
+	var naming := t == NAME_TAB
+	if naming and _scroll.visible:
+		# Keep the column as wide as the card grid, so the tabs don't shift.
+		_name_box.custom_minimum_size.x = _scroll.get_combined_minimum_size().x
+	_scroll.visible = not naming
+	_name_box.visible = naming
+	_hint.text = _name_hint() if naming else _hint_text
+	if naming:
+		_show_name_tab(animate)
+		return
 	var slot: String = Cosmetics.SLOTS[t]
 	for c in _grid.get_children():
 		_grid.remove_child(c)  # out of the layout now, not at the end of the frame
@@ -179,9 +209,7 @@ func _show_tab(t: int, animate: bool) -> void:
 		_grid.add_child(card.panel)
 		_cards.append(card)
 	_count.text = "%d / %d OWNED" % [owned, items.size()]
-	for i in _tabs.size():
-		var label: Label = _tabs[i].get_child(0)
-		label.add_theme_color_override("font_color", Color.WHITE if i == t else Color(1, 1, 1, 0.45))
+	_color_tabs()
 	_select(Cosmetics.index_of(slot, profiles.equipped(player, slot)), false, false)
 	if animate:
 		UIFeel.hover(_tabs[t])
@@ -198,6 +226,12 @@ func _show_tab(t: int, animate: bool) -> void:
 			var tw := p.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			tw.tween_interval(0.02 * i)
 			tw.tween_property(p, "modulate:a", 1.0, 0.18)
+
+
+func _color_tabs() -> void:
+	for i in _tabs.size():
+		var label: Label = _tabs[i].get_child(0)
+		label.add_theme_color_override("font_color", Color.WHITE if i == tab else Color(1, 1, 1, 0.45))
 
 
 func _move_underline(animate: bool) -> void:
@@ -249,6 +283,7 @@ func _highlight() -> void:
 		var s: StyleBoxFlat = _tabs[i].get_theme_stylebox("panel")
 		s.bg_color = Color(1, 1, 1, 0.22) if (on_tabs and i == tab) else Color(0, 0, 0, 0)
 	_underline.color = Color.WHITE if on_tabs else player_color
+	_name_highlight()
 
 
 ## Show the highlighted look on the big marble, even if it's locked.
@@ -492,15 +527,28 @@ func _build() -> void:
 		var ts := StyleBoxFlat.new()
 		ts.bg_color = Color(0, 0, 0, 0)
 		ts.set_corner_radius_all(12)
-		ts.content_margin_left = 14
-		ts.content_margin_right = 14
+		ts.content_margin_left = 8
+		ts.content_margin_right = 8
 		t.add_theme_stylebox_override("panel", ts)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var l := _label(Cosmetics.SLOT_NAMES[slot], 26, Color.WHITE)
+		var l := _label(Cosmetics.SLOT_NAMES[slot], 23, Color.WHITE)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		t.add_child(l)
 		_tab_row.add_child(t)
 		_tabs.append(t)
+	var name_tab := PanelContainer.new()
+	var nts := StyleBoxFlat.new()
+	nts.bg_color = Color(0, 0, 0, 0)
+	nts.set_corner_radius_all(12)
+	nts.content_margin_left = 8
+	nts.content_margin_right = 8
+	name_tab.add_theme_stylebox_override("panel", nts)
+	name_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var nl := _label("NAME", 23, Color.WHITE)
+	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_tab.add_child(nl)
+	_tab_row.add_child(name_tab)
+	_tabs.append(name_tab)
 	_underline = ColorRect.new()
 	_underline.color = player_color
 	_underline.position = Vector2(0, 52)
@@ -520,13 +568,175 @@ func _build() -> void:
 	_scroll.add_child(pad)
 	_grid = GridContainer.new()
 	_grid.columns = COLUMNS
-	_grid.add_theme_constant_override("h_separation", 18)
+	_grid.add_theme_constant_override("h_separation", 14)   # (room for six tabs at 720p)
 	_grid.add_theme_constant_override("v_separation", 18)
 	_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pad.add_child(_grid)
+	_build_name_box(right)
 	var k := Hud._key_names(player)
-	_hint = _label("%s  Browse (past the edge = next tab)      %s  Wear      %s  Close" % [k.move, k.confirm, k.rotate], 20, Color(1, 1, 1, 0.7))
+	_hint_text = "%s  Browse (past the edge = next tab)      %s  Wear      %s  Close" % [k.move, k.confirm, k.rotate]
+	_hint = _label(_hint_text, 20, Color(1, 1, 1, 0.7))
+	# Wraps instead of widening the column (which would shift the tabs when
+	# the hint changes on the NAME tab).
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(_hint)
+
+
+# ------------------------------------------------------------ NAME tab
+
+## The NAME tab's page: a row of big letter boxes (like an arcade high-score
+## table), with arrows over and under the one being changed.
+func _build_name_box(right: VBoxContainer) -> void:
+	_name_cells.clear()
+	_name_box = VBoxContainer.new()
+	_name_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_name_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_name_box.add_theme_constant_override("separation", 18)
+	_name_box.visible = false
+	right.add_child(_name_box)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	_name_box.add_child(row)
+	for i in Profiles.NAME_LEN:
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 6)
+		row.add_child(col)
+		var up := Arrow.new()
+		up.custom_minimum_size = Vector2(0, 22)
+		col.add_child(up)
+		var panel := PanelContainer.new()
+		panel.custom_minimum_size = Vector2(70, 92)
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(1, 1, 1, 0.08)
+		st.set_corner_radius_all(14)
+		st.set_border_width_all(3)
+		st.border_color = Color(1, 1, 1, 0)
+		panel.add_theme_stylebox_override("panel", st)
+		col.add_child(panel)
+		var l := _label("", 56, Color.WHITE)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		panel.add_child(l)
+		var down := Arrow.new()
+		down.down = true
+		down.custom_minimum_size = Vector2(0, 22)
+		col.add_child(down)
+		_name_cells.append({"panel": panel, "label": l, "up": up, "down": down})
+	var note := _label("Shown on the scoreboard, draft, flags and name tags.\nLeave it blank to be P%d. Online games still say P1..P4." % (player + 1),
+			20, Color(1, 1, 1, 0.6))
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_box.add_child(note)
+
+
+func _name_hint() -> String:
+	var k := Hud._key_names(player)
+	return "%s  Change letter / move      %s  Save      %s  Close" % [k.move, k.confirm, k.rotate]
+
+
+func _show_name_tab(animate: bool) -> void:
+	_cards.clear()
+	for c in _grid.get_children():
+		_grid.remove_child(c)
+		c.queue_free()
+	_count.text = "YOUR NAME: UP TO %d LETTERS" % Profiles.NAME_LEN
+	var raw := profiles.raw_name(player)
+	_name_chars.clear()
+	for i in Profiles.NAME_LEN:
+		_name_chars.append(raw[i] if i < raw.length() else " ")
+	_color_tabs()
+	if animate:
+		UIFeel.hover(_tabs[tab])
+	_move_underline.call_deferred(animate)
+	_name_select(mini(raw.length(), Profiles.NAME_LEN - 1), false)
+	_show_name()
+
+
+## The letters being edited, as text.
+func name_text() -> String:
+	return "".join(PackedStringArray(_name_chars))
+
+
+func _name_move(dir: Vector2i) -> void:
+	if dir.x != 0:
+		var to := _name_pos + dir.x
+		if to < 0 or to >= Profiles.NAME_LEN:
+			# Past either end: on to the next tab, like the card grid.
+			_show_tab(wrapi(tab + dir.x, 0, TAB_COUNT), true)
+			return
+		_name_select(to)
+	elif dir.y != 0:
+		# Up goes forward through the letters (A, B, C...), down goes back.
+		var at := Profiles.NAME_CHARS.find(_name_chars[_name_pos])
+		_name_chars[_name_pos] = Profiles.NAME_CHARS[wrapi(at - dir.y, 0, Profiles.NAME_CHARS.length())]
+		_save_name()
+		var cell: Dictionary = _name_cells[_name_pos]
+		_pop(cell.panel, 1.12)
+		UIFeel.hover(cell.panel)
+
+
+func _name_select(i: int, animate := true) -> void:
+	var old := _name_pos
+	_name_pos = clampi(i, 0, Profiles.NAME_LEN - 1)
+	_name_highlight()
+	if animate and old != _name_pos:
+		UIFeel.hover(_name_cells[_name_pos].panel)
+
+
+## Save the name and move to the next box (the last box stays put).
+func _name_confirm() -> void:
+	_save_name()
+	var cleaned := profiles.raw_name(player)
+	for c in _name_cells:
+		_pop(c.panel, 1.1)
+	UIFeel.strike(_name_cells[_name_pos].panel, player_color, 1.0, false)
+	_bounce_marble()
+	if cleaned == "" and name_text().strip_edges() != "":
+		UIFeel.deny(_name_cells[_name_pos].panel)
+		_set_status("THAT ONE'S FOR BOTS: YOU'RE P%d" % (player + 1), Color(1.0, 0.55, 0.5))
+	elif cleaned == "":
+		_set_status("NO NAME: YOU'RE P%d" % (player + 1), Color(0.5, 1.0, 0.6))
+	else:
+		_set_status("NAME SAVED!", Color(0.5, 1.0, 0.6))
+	if _name_pos < Profiles.NAME_LEN - 1:
+		_name_select(_name_pos + 1)
+
+
+func _save_name() -> void:
+	profiles.set_player_name(player, name_text())
+	profiles.save_to_disk()
+	_show_name()
+
+
+## The letters in the boxes, and the name under the marble.
+func _show_name() -> void:
+	for i in _name_cells.size():
+		var l: Label = _name_cells[i].label
+		var ch: String = _name_chars[i]
+		l.text = "_" if ch == " " else ch
+		l.add_theme_color_override("font_color", Color(1, 1, 1, 0.25) if ch == " " else Color.WHITE)
+	_item_name.text = profiles.player_name(player)
+	_item_rarity.text = "YOUR NAME"
+	_item_rarity.add_theme_color_override("font_color", player_color)
+	if _status_flash <= 0.0:
+		_item_status.text = "PRESS %s TO SAVE" % Hud._key_names(player).confirm
+		_item_status.add_theme_color_override("font_color", Color(1, 1, 1, 0.75))
+
+
+func _name_highlight() -> void:
+	if _name_cells.is_empty():
+		return
+	for i in _name_cells.size():
+		var c: Dictionary = _name_cells[i]
+		var on := i == _name_pos and not on_tabs and tab == NAME_TAB
+		var st: StyleBoxFlat = (c.panel as Control).get_theme_stylebox("panel")
+		st.border_color = player_color if on else Color(1, 1, 1, 0)
+		st.bg_color = Color(1, 1, 1, 0.2) if on else Color(1, 1, 1, 0.08)
+		# Faded out rather than hidden, so the boxes don't jump about.
+		(c.up as Control).modulate.a = 1.0 if on else 0.0
+		(c.down as Control).modulate.a = 1.0 if on else 0.0
+		(c.up as Arrow).color = player_color
+		(c.down as Arrow).color = player_color
 
 
 ## The little stage for the big marble: a pedestal, light and camera.
@@ -618,3 +828,18 @@ class LockIcon extends Control:
 		var body := Rect2(Vector2(w * 0.12, h * 0.42), Vector2(w * 0.76, h * 0.52))
 		draw_rect(body, Color(0.85, 0.87, 0.95))
 		draw_circle(body.get_center(), w * 0.09, Color(0.2, 0.22, 0.3))
+
+
+## A small triangle over or under the letter being changed on the NAME tab.
+class Arrow extends Control:
+	var down := false
+	var color := Color.WHITE:
+		set(v):
+			color = v
+			queue_redraw()
+
+	func _draw() -> void:
+		var c := Vector2(size.x / 2, size.y / 2)
+		var w := 14.0
+		var h := 9.0 * (1.0 if down else -1.0)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-w, -h), c + Vector2(w, -h), c + Vector2(0, h)]), color)

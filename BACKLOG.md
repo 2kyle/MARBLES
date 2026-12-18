@@ -31,10 +31,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Player names** *(suggested by Claude)* (December 18, branch `nightly/player-names`)
-  A NAME tab in the closet: pick a name of up to 6 letters, arcade-style (up/down changes a letter, left/right moves). It shows instead of P1 on the scoreboard, draft, flags, name tags, trophies and boards. Bots keep BOT names; online games still say P1 to P4.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Player names** *(suggested by Claude)* (December 18, merged in #29, branch `nightly/player-names`)
+  A NAME tab in the closet: pick a name of up to 6 letters, arcade-style (up/down changes a letter, left/right moves). It shows instead of P1 on the scoreboard, draft, flags, name tags, trophies and boards. Bots keep BOT names; online games still say P1 to P4.
 
 - **Done** · **Piece guide** *(suggested by Claude)* (December 17, merged in #28, branch `nightly/piece-guide`)
   HOW TO PLAY > PIECE GUIDE lists every piece, track card and item with its picture, what it does and a playing tip, so friends trying the game can read up before a match. Pieces from the latest update say NEW!.

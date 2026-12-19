@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Player names online** *(suggested by Claude)* (December 19, branch `nightly/player-names-online`)
-  Each player's closet name now goes round the online lobby, so the scoreboard, draft, flags, name tags and boards show real names online too instead of P1 to P4. Renaming on the island updates everyone. If two friends pick the same name, the second shows as P2 (or their seat) during the match.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Player names online** *(suggested by Claude)* (December 19, merged in #30, branch `nightly/player-names-online`)
+  Each player's closet name now goes round the online lobby, so the scoreboard, draft, flags, name tags and boards show real names online too instead of P1 to P4. Renaming on the island updates everyone. If two friends pick the same name, the second shows as P2 (or their seat) during the match.
 
 - **Done** · **Player names** *(suggested by Claude)* (December 18, merged in #29, branch `nightly/player-names`)
   A NAME tab in the closet: pick a name of up to 6 letters, arcade-style (up/down changes a letter, left/right moves). It shows instead of P1 on the scoreboard, draft, flags, name tags, trophies and boards. Bots keep BOT names; online games still say P1 to P4.

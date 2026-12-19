@@ -503,8 +503,7 @@ func _refresh_run_board() -> void:
 		for i in net.lobby.size():
 			var s: Dictionary = net.lobby[i]
 			if s.kind != "bot" and s.get("best", 0.0) > 0.0:
-				var nick: String = s.get("nick", "")
-				rows.append([nick if nick != "" else s.name, s.best, Color.WHITE])
+				rows.append([net.label_of(i), s.best, Color.WHITE])
 		hub.trial.show_records(rows)
 		return
 	for prof in profiles.seats.size():
@@ -630,9 +629,7 @@ func _enter_online_hub() -> void:
 func _hub_names() -> Array:
 	var names := []
 	for i in net.lobby.size():
-		var s: Dictionary = net.lobby[i]
-		var nick: String = s.get("nick", "")
-		var text: String = nick if nick != "" else s.name
+		var text: String = net.label_of(i)
 		if hub_ready[i]:
 			text += "  READY"
 		names.append(text)
@@ -772,10 +769,10 @@ func _refresh_skee_board() -> void:
 	var rows := []
 	if net.active():
 		# Online: everyone here, with the best game from their own computer.
-		for s in net.lobby:
+		for i in net.lobby.size():
+			var s: Dictionary = net.lobby[i]
 			if s.kind != "bot" and s.get("skee", 0) > 0:
-				var nick: String = s.get("nick", "")
-				rows.append([nick if nick != "" else s.name, s.skee])
+				rows.append([net.label_of(i), s.skee])
 	else:
 		for prof in profiles.seats.size():
 			rows.append([profiles.player_name(prof), profiles.skee_best(prof)])
@@ -810,6 +807,8 @@ func _close_closet() -> void:
 	var p := closet.player
 	closet.close()
 	profiles.save_to_disk()
+	if net.active() and profiles.raw_name(0) != net.my_pname:
+		net.send_pname(profiles.raw_name(0))
 	if net.is_client():
 		_hide_world(false)
 		net.send_look(profiles.seats[0].equipped.duplicate())
@@ -1758,9 +1757,13 @@ func seat_name(p: int) -> String:
 			if is_bot(q):
 				n += 1
 		return "BOT" if n == 1 else "BOT%d" % (p + 1)
-	# Local play: the name picked in the closet (online games keep P1..P4,
-	# so everyone's screens agree).
-	if not (net and net.active()) and profile_of(p) >= 0:
+	# Online: the name each player picked in the closet on their own
+	# computer, sent round in the lobby so everyone's screens agree.
+	if net and net.active():
+		var picked := net.pname_of(p)
+		return picked if picked != "" else "P%d" % (p + 1)
+	# Local play: the name picked in this computer's closet.
+	if profile_of(p) >= 0:
 		return profiles.player_name(profile_of(p))
 	return "P%d" % (p + 1)
 
@@ -1870,6 +1873,7 @@ func reaction_anchor(p: int) -> Variant:
 func _on_host_requested() -> void:
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
 	net.my_best = profiles.best_run(0)
+	net.my_pname = profiles.raw_name(0)
 	net.my_skee = profiles.skee_best(0)
 	net.bot_count = settings.bot_count
 	if net.host() != OK:
@@ -1879,6 +1883,7 @@ func _on_host_requested() -> void:
 func _on_steam_host_requested() -> void:
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
 	net.my_best = profiles.best_run(0)
+	net.my_pname = profiles.raw_name(0)
 	net.my_skee = profiles.skee_best(0)
 	net.bot_count = settings.bot_count
 	if not net.host_steam():
@@ -1894,6 +1899,7 @@ func _join_steam_lobby(lobby_id: int) -> void:
 		show_title()
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
 	net.my_best = profiles.best_run(0)
+	net.my_pname = profiles.raw_name(0)
 	net.my_skee = profiles.skee_best(0)
 	if net.join_steam(lobby_id):
 		menu.back_to_online()
@@ -1903,6 +1909,7 @@ func _join_steam_lobby(lobby_id: int) -> void:
 func _on_join_requested(address: String) -> void:
 	net.my_look_ids = profiles.seats[0].equipped.duplicate()
 	net.my_best = profiles.best_run(0)
+	net.my_pname = profiles.raw_name(0)
 	net.my_skee = profiles.skee_best(0)
 	# "address" or "address:port"
 	address = address.strip_edges()
@@ -1923,6 +1930,9 @@ func _refresh_lobby() -> void:
 		var who: String = {"host": "host", "player": "player", "bot": "bot"}.get(s.kind, s.kind)
 		var me := "   (you)" if i == net.my_seat and s.kind != "bot" else ""
 		var nick: String = s.get("nick", "")
+		var picked := net.pname_of(i)
+		if picked != "":
+			nick = picked + ("  (%s)" % nick if nick != "" else "")
 		var ready := "   READY" if state == State.HUB and i < 4 and hub_ready[i] and s.kind != "bot" else ""
 		lines.append("%s   %s%s%s" % [s.name, nick if nick != "" else who, me, ready])
 	menu.set_lobby_text("\n".join(lines), net.is_host())

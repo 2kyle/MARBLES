@@ -63,10 +63,15 @@ func _process(_delta: float) -> bool:
 	if _ticks == 2:
 		game.settings.bot_count = 1
 		game.settings.frames_per_match = 3
+		# A closet name for this test only: the game copies it when hosting,
+		# then this computer's own name goes straight back.
+		var saved_name: String = game.profiles.raw_name(0)
+		game.profiles.set_player_name(0, "HOSTY")
 		if _steam_mode:
 			game._on_steam_host_requested()
 		else:
 			game._on_host_requested()
+		game.profiles.set_player_name(0, saved_name)
 	if _ticks == 10:
 		check("hosting", game.net.is_host())
 		if _steam_mode:
@@ -86,11 +91,19 @@ func _process(_delta: float) -> bool:
 			if _steam_mode:
 				check("Steam names in the lobby " + str(game.net.lobby.map(func(s): return s.get("nick", ""))),
 						game.net.lobby[0].nick == "Hosty" and game.net.lobby[1].nick == "Guesty")
+			if not _steam_mode:
+				# (The friend may have already renamed to PAL, see below.)
+				check("closet names in the lobby " + str(game.net.lobby.map(func(s): return s.get("pname", ""))),
+						game.net.lobby[0].pname == "HOSTY" and game.net.lobby[1].pname in ["GUESTY", "PAL"])
 			check("hosting puts us on the island", game.state == game.State.HUB)
 			check("the friend's marble appeared on the island", game.hub.marbles.size() == 2)
 			_guest_start = game.hub.marbles[1].global_position
 			_ready_at = _ticks + 240
 		elif _ready_at > 0 and _ticks == _ready_at:
+			if not _steam_mode:
+				check("the friend renamed in their closet and the lobby has it", game.net.lobby[1].pname == "PAL")
+				check("island name tags show closet names " + str(game._hub_names()),
+						game._hub_names()[0].begins_with("HOSTY") and game._hub_names()[1].begins_with("PAL"))
 			var moved: float = game.hub.marbles[1].global_position.distance_to(_guest_start)
 			check("the friend rolls their own marble around the island (%.1f m)" % moved, moved > 1.0)
 			game._on_hub_play(0)
@@ -102,6 +115,9 @@ func _process(_delta: float) -> bool:
 			if _steam_mode:
 				check("nobody can join the Steam lobby mid-match", not fake.joinable)
 			check("3 seats: me, remote, bot", game.player_count == 3 and game.seat_kinds == [0, 2, 1, 0])
+			if not _steam_mode:
+				check("match names are closet names " + str([game.seat_name(0), game.seat_name(1), game.seat_name(2)]),
+						[game.seat_name(0), game.seat_name(1), game.seat_name(2)] == ["HOSTY", "PAL", "BOT"])
 		return false
 	if _back_at > 0:
 		if _ticks == _back_at:

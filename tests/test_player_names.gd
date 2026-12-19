@@ -2,8 +2,10 @@ extends SceneTree
 ## Checks PLAYER NAMES (the NAME tab in the closet): names are tidied (capitals,
 ## at most 6 letters, no bot names), saved with the profile, picked
 ## arcade-style in the closet (up/down changes a letter, left/right moves),
-## and shown instead of P1 in a local match. Bots and online games keep
-## their usual names. Your real names are put back afterwards.
+## and shown instead of P1 in a local match. Bots keep their usual names.
+## Online names (sent round in the lobby) are checked here for doubles, and
+## in a real online game by tests/run_net_test.sh. Your real names are put
+## back afterwards.
 ##   godot --headless --fixed-fps 120 --script res://tests/test_player_names.gd
 
 var game: Node
@@ -38,6 +40,16 @@ func _rules() -> void:
 	check("spaces trimmed and not doubled", Profiles.clean_name("  A   B  ") == "A B")
 	check("digits allowed", Profiles.clean_name("ace99") == "ACE99")
 	check("bot names refused", Profiles.clean_name("BOT") == "" and Profiles.clean_name("bot2") == "")
+	# Online: names come in the lobby; a name an earlier seat has stays P2..
+	var net := NetSession.new()
+	net.lobby = [{"kind": "host", "name": "P1", "nick": "", "pname": "KYLE"},
+			{"kind": "player", "name": "P2", "nick": "Steamy", "pname": "KYLE"},
+			{"kind": "player", "name": "P3", "nick": "", "pname": "SAM"},
+			{"kind": "bot", "name": "BOT4", "pname": "SAM"}]
+	check("online closet names " + str([net.pname_of(0), net.pname_of(1), net.pname_of(2), net.pname_of(3)]),
+			[net.pname_of(0), net.pname_of(1), net.pname_of(2), net.pname_of(3)] == ["KYLE", "", "SAM", ""])
+	check("a doubled name falls back to the Steam name on the island", net.label_of(1) == "Steamy")
+	net.free()
 	check("BOTTY is fine", Profiles.clean_name("BOTTY") == "BOTTY")
 	var p := Profiles.new()
 	check("no name = P1..P4", p.player_name(0) == "P1" and p.player_name(3) == "P4")

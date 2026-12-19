@@ -236,7 +236,7 @@ Bots fill empty seats and play by the same rules as people: they wander over to 
 
 1. One person picks **ONLINE → HOST ON STEAM**. The game makes a friends-only Steam lobby.
 2. In the **LOBBY**, **INVITE STEAM FRIENDS** opens Steam's friends list to send invites. Friends accept the invite, or pick **Join Game** on the host in their Steam friends list. If their game isn't open, Steam starts it and drops them straight into the lobby.
-3. Everyone lands on the host's **island** with their Steam name over their marble, and can roll around, open crates, dress up in the closet and bet on the derby together.
+3. Everyone lands on the host's **island** with their name over their marble (the one picked in the closet, else their Steam name), and can roll around, open crates, dress up in the closet and bet on the derby together.
 4. When you're ready, roll through the **PLAY** arch. Your tag says **READY** (roll through again to take it back). When everyone is ready, a 3-second countdown starts the match. The host can also press **Esc → START NOW**.
 5. After the match, everyone goes back to the island, and friends can join again.
 
@@ -312,7 +312,9 @@ What's in it: 17 hats (party hat, beanie, ball cap, traffic cone, top hat, cowbo
 
 The closet's sixth tab, **NAME**, lets each player pick a name instead of P1, P2 and so on, old arcade high-score style: six letter boxes, **up/down** changes the letter (A to Z, then 0 to 9, then a blank), **left/right** moves between boxes, and your place key saves and steps to the next box. Letters are also saved as you go. Pushing left past the first box (or right past the last) goes to the next tab, like the card grid.
 
-Your name then shows everywhere your P1 used to: the score chips, scoreboard, points bars, draft pointers, owner flags, TRAPPED BY ...!, coins, awards and podium screens, your name tag on the island, your Golden Ball Trophy plaque, the RUN RECORDS and SKEE-JUMP boards and the CAREER STATS headings. Leave every box blank to go back to P1. Bots keep their BOT names (and nobody can call themselves BOT or BOT2, to avoid mix-ups). Online games still say P1 to P4 for now, so everyone's screens agree. Names are saved with each seat's coins and looks (`user://profiles.cfg`); the rules are `NAME_LEN` and `NAME_CHARS` at the top of `scripts/profiles.gd`.
+Your name then shows everywhere your P1 used to: the score chips, scoreboard, points bars, draft pointers, owner flags, TRAPPED BY ...!, coins, awards and podium screens, your name tag on the island, your Golden Ball Trophy plaque, the RUN RECORDS and SKEE-JUMP boards and the CAREER STATS headings. Leave every box blank to go back to P1. Bots keep their BOT names (and nobody can call themselves BOT or BOT2, to avoid mix-ups). Names are saved with each seat's coins and looks (`user://profiles.cfg`); the rules are `NAME_LEN` and `NAME_CHARS` at the top of `scripts/profiles.gd`.
+
+**Online too.** When you host or join, your computer sends the name from your closet (seat 1's) along with your look, and the host passes everyone's names round in the lobby, so every screen shows the same names on the scoreboard, draft, flags and so on. Rename in the closet while you're on the island and everyone sees the new name. The lobby list shows your name next to your Steam name, and the island name tags and boards use your picked name first, then your Steam name, then P1 to P4. If two friends both pick the same name, the second one shows as their seat (P2, P3...) during the match so nobody gets mixed up. The host tidies every name it receives with the same rules, so nobody can sneak in a long or odd one. The code is `send_pname`, `pname_of` and `label_of` in `scripts/net.gd`.
 
 ### Eyes
 
@@ -738,7 +740,7 @@ tests/
   test_achievements.gd  achievements unlock, count, save and reach Steam; the game runs fine with no Steam
   test_ring_loop_achievements.gd  LOOP THE LOOP, ACE PILOT and GHOSTBUSTER unlock (and bots don't get them)
   test_career_stats.gd  career stats add up each frame and match, save, and show on the CAREER STATS page
-  test_player_names.gd  player names are tidied, picked on the closet's NAME tab, saved, and shown instead of P1 (not for bots)
+  test_player_names.gd  player names are tidied, picked on the closet's NAME tab, saved, and shown instead of P1 (not for bots), and online names that clash
   fake_steam.gd      a stand-in for Steam so tests can play over a "Steam lobby" without Steam
   sim_sports.gd      checks people-only island, name tags, a trampoline basket and a soccer goal
   sim_jungle.gd      checks the jungle: mushroom bounces, the hollow log, the cliff climb, secret gems and coins

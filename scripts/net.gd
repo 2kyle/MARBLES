@@ -51,6 +51,9 @@ var my_seat := 0
 var my_look_ids := {}
 ## My Steam name ("" without Steam), shown in the lobby.
 var my_nick := ""
+## The name I picked in the closet ("" if none), shown instead of P1..P4 on
+## everyone's scoreboard, draft and name tags. Lobby entries carry it as "pname".
+var my_pname := ""
 ## True while the game is over Steam rather than by address.
 var over_steam := false
 ## My best TIME TRIAL run in seconds (0 = none yet), sent to the host so it
@@ -149,7 +152,7 @@ func _start_host(peer: MultiplayerPeer) -> void:
 	multiplayer.multiplayer_peer = peer
 	role = Role.HOST
 	my_seat = 0
-	lobby = [{"kind": "host", "peer": 1, "name": "P1", "look": my_look_ids, "nick": my_nick, "best": my_best, "skee": my_skee}]
+	lobby = [{"kind": "host", "peer": 1, "name": "P1", "look": my_look_ids, "nick": my_nick, "pname": Profiles.clean_name(my_pname), "best": my_best, "skee": my_skee}]
 	_rebuild_lobby()
 	hosted.emit()
 
@@ -218,7 +221,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 
 func _on_connected() -> void:
-	_hello.rpc_id(1, my_look_ids, my_nick, my_best, my_skee)
+	_hello.rpc_id(1, my_look_ids, my_nick, my_best, my_skee, my_pname)
 	joined.emit()
 
 
@@ -248,14 +251,14 @@ func _drop(reason: String) -> void:
 # ------------------------------------------------------------ RPCs
 
 @rpc("any_peer", "reliable")
-func _hello(look_ids: Dictionary, nick: String, best: float, skee: int) -> void:
+func _hello(look_ids: Dictionary, nick: String, best: float, skee: int, pname: String) -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if has_meta("in_match"):
 		_kick.rpc_id(id, "That game has already started")
 		return
-	lobby.insert(humans(), {"kind": "player", "peer": id, "look": look_ids, "nick": nick.left(24), "best": maxf(best, 0.0), "skee": maxi(skee, 0)})
+	lobby.insert(humans(), {"kind": "player", "peer": id, "look": look_ids, "nick": nick.left(24), "pname": Profiles.clean_name(pname), "best": maxf(best, 0.0), "skee": maxi(skee, 0)})
 	_rebuild_lobby()
 
 
@@ -301,6 +304,51 @@ func _set_look(look_ids: Dictionary) -> void:
 			_rebuild_lobby()
 			look_changed.emit(i)
 			return
+
+
+## I picked a new name in the closet: show it on everyone's screens.
+func send_pname(text: String) -> void:
+	my_pname = text
+	if is_host():
+		lobby[0].pname = Profiles.clean_name(text)
+		_rebuild_lobby()
+	elif is_client():
+		_set_pname.rpc_id(1, text)
+
+
+@rpc("any_peer", "reliable")
+func _set_pname(text: String) -> void:
+	if not is_host():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	for s in lobby:
+		if s.peer == id:
+			# Cleaned here too, so a guest can't send a long or odd name.
+			s.pname = Profiles.clean_name(text)
+			_rebuild_lobby()
+			return
+
+
+## The closet name of the person in seat `i`, or "" for a bot, someone with
+## no name, or a name an earlier seat already has (they stay P2, P3... so
+## nobody gets mixed up when two friends both pick KYLE).
+func pname_of(i: int) -> String:
+	if i < 0 or i >= lobby.size() or lobby[i].kind == "bot":
+		return ""
+	var text: String = lobby[i].get("pname", "")
+	for j in i:
+		if lobby[j].kind != "bot" and lobby[j].get("pname", "") == text:
+			return ""
+	return text
+
+
+## A seat's name on the island's name tags and boards: the closet name, else
+## the Steam name, else P1..P4.
+func label_of(i: int) -> String:
+	if pname_of(i) != "":
+		return pname_of(i)
+	var nick: String = lobby[i].get("nick", "")
+	return nick if nick != "" else lobby[i].name
 
 
 ## I set a new best TIME TRIAL run: put it on everyone's RUN RECORDS board.

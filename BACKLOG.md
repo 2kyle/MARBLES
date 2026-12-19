@@ -18,8 +18,7 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## Up next
 
-- **To do** · **Player names online** *(suggested by Claude)*
-  Send each player's closet name to everyone in an online game (in the lobby, like Steam names), so the scoreboard and draft show real names online too instead of P1 to P4.
+*(Nothing left. Tell Claude a new idea, or it picks a small one itself.)*
 
 ## Needs you (Claude can't do these alone)
 
@@ -31,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Player names online** *(suggested by Claude)* (December 19, branch `nightly/player-names-online`)
+  Each player's closet name now goes round the online lobby, so the scoreboard, draft, flags, name tags and boards show real names online too instead of P1 to P4. Renaming on the island updates everyone. If two friends pick the same name, the second shows as P2 (or their seat) during the match.
 
 ## Done
 

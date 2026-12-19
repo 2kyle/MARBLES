@@ -57,7 +57,11 @@ func _process(_delta: float) -> bool:
 			# What Steam does when you accept a friend's invite.
 			fake.join_requested.emit(fake.LOBBY_BASE + fake.PORT, fake.HOST_ID)
 		else:
+			# A closet name for this test only (see net_host.gd).
+			var saved_name: String = game.profiles.raw_name(0)
+			game.profiles.set_player_name(0, "GUESTY")
 			game._on_join_requested("127.0.0.1")
+			game.profiles.set_player_name(0, saved_name)
 	if _ticks == 120 and _steam_mode:
 		check("accepting the invite joined the game over Steam", game.net.is_client() and game.net.over_steam)
 	if _ticks > 120 * 200:
@@ -70,6 +74,9 @@ func _process(_delta: float) -> bool:
 	if game.state == game.State.HUB and not _hub_seen:
 		_hub_seen = true
 		check("joining puts me on the host's island", game.net.is_client())
+		if not _steam_mode:
+			# Pick a new name in the closet while on the island.
+			game.net.send_pname("PAL")
 		Input.action_press(Controls.action_name(0, "forward"))
 		_lean_on = true
 	if _lean_on and game.state != game.State.HUB:
@@ -113,6 +120,9 @@ func _process(_delta: float) -> bool:
 		if game.frame == 1:
 			check("I'm seat 2", game.net.my_seat == 1)
 			check("3 seats, seat 3 shown as a bot", game.player_count == 3 and game.seat_name(2) == "BOT" and game.is_bot(2))
+			if not _steam_mode:
+				check("my screen shows everyone's closet names " + str([game.seat_name(0), game.seat_name(1)]),
+						game.seat_name(0) == "HOSTY" and game.seat_name(1) == "PAL")
 		if game.frame == 2:
 			_quit_at = _ticks + 120
 	return false

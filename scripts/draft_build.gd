@@ -60,8 +60,9 @@ func setup(p_builder: CourseBuilder, p_count: int, p_colors: Array) -> void:
 # ---------------------------------------------------------------- Draft
 
 ## `firsts`: who gets FIRST PICK this frame (see trailing()).
-func start_draft(crate_size: int, rng: RandomNumberGenerator, firsts: Array = []) -> void:
-	mirror_draft(PieceCatalog.random_crate(crate_size, rng, not builder.track.layout.is_empty()), firsts)
+## `off`: pieces switched off on the PIECES page (they never turn up).
+func start_draft(crate_size: int, rng: RandomNumberGenerator, firsts: Array = [], off: Array = []) -> void:
+	mirror_draft(PieceCatalog.random_crate(crate_size, rng, not builder.track.layout.is_empty(), off), firsts)
 
 
 ## Online client: show the same crate the host dealt.

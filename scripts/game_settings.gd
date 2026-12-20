@@ -50,6 +50,10 @@ var bot_count := 1
 var bot_level := 1
 var frames_per_match := 10
 var marbles_collide := true
+## PIECES page (PLAY > PIECES): ids of pieces, track cards and items that
+## never turn up in the draft or the chaos crate. Empty = everything on.
+## The daily challenge ignores it (its crates are the same for everyone).
+var pieces_off: Array = []
 ## True once the HOW TO PLAY guide has popped up before a first match, so
 ## it only pops up once (it's always on the title screen too).
 var seen_how_to_play := false
@@ -82,6 +86,10 @@ func load_from_disk() -> void:
 	bot_level = clampi(cfg.get_value("match", "bot_level", bot_level), 0, 3)
 	frames_per_match = cfg.get_value("match", "frames", frames_per_match)
 	marbles_collide = cfg.get_value("match", "bumping", marbles_collide)
+	pieces_off = []
+	for id in cfg.get_value("match", "pieces_off", []):
+		if PieceCatalog.PIECES.has(str(id)):   # a removed piece drops out
+			pieces_off.append(str(id))
 	seen_how_to_play = cfg.get_value("help", "seen_how_to_play", seen_how_to_play)
 
 
@@ -108,6 +116,7 @@ func save_to_disk() -> void:
 	cfg.set_value("match", "bot_level", bot_level)
 	cfg.set_value("match", "frames", frames_per_match)
 	cfg.set_value("match", "bumping", marbles_collide)
+	cfg.set_value("match", "pieces_off", pieces_off)
 	cfg.set_value("help", "seen_how_to_play", seen_how_to_play)
 	cfg.save(PATH)
 
@@ -124,3 +133,14 @@ func apply() -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(master_volume, 0.0001)))
 	AudioServer.set_bus_mute(bus, master_volume <= 0.001)
+
+
+## PIECES page: is this piece allowed in the draft?
+func piece_on(id: String) -> bool:
+	return not pieces_off.has(id)
+
+
+func set_piece_on(id: String, on: bool) -> void:
+	pieces_off.erase(id)
+	if not on:
+		pieces_off.append(id)

@@ -50,6 +50,10 @@ func _initialize() -> void:
 					_real_names.append(game.profiles.raw_name(i))
 					game.profiles.set_player_name(i, long_name)],
 		["settings", 20, func(): game.menu._push("settings")],
+		["piece_picker", 20, func():
+			game.menu.open_main()
+			game.menu._push("play")
+			game.menu._push("piece_picker")],
 	]
 	# Every other title-menu page.
 	for page in ["play", "daily", "howto", "online", "controls", "achievements", "stats", "credits"]:

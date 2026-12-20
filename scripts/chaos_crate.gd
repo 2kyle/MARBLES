@@ -41,14 +41,18 @@ var sign_height := 1.9
 ## Should frame `frame` get a crate, and which piece where? Returns {} for
 ## no crate, or {"id", "along", "x", "angle"}: `along` is 0..1 down the
 ## build area and `x` is -1..1 across it (see find_spot()).
-static func roll(seed_value: int, frame: int, on: bool, chance := CHANCE) -> Dictionary:
+## `off`: pieces switched off on the PIECES page; if that's all of them,
+## no crate.
+static func roll(seed_value: int, frame: int, on: bool, chance := CHANCE, off: Array = []) -> Dictionary:
 	if not on or frame <= 1:
 		return {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, frame, "chaos crate"])
 	if rng.randf() >= chance:
 		return {}
-	var pool := pieces()
+	var pool := pieces().filter(func(id): return not off.has(id))
+	if pool.is_empty():
+		return {}
 	return {
 		"id": pool[rng.randi_range(0, pool.size() - 1)],
 		"along": rng.randf_range(0.15, 0.85),

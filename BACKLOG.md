@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Choose the pieces** *(suggested by Claude)* (December 20, branch `nightly/piece-picker`)
+  PLAY > PIECES: an ON/OFF switch for every piece, item and track card. Switched-off ones never turn up in the draft or a chaos crate. ALL ON puts everything back. Online, the host's choice counts; the daily challenge always uses everything.
 
 ## Done
 

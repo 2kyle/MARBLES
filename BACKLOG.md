@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Recent matches** *(suggested by Claude)* (December 21, branch `nightly/recent-matches`)
-  ACHIEVEMENTS > CAREER STATS > RECENT MATCHES lists the last 10 matches finished on this computer: when, how many frames, daily or online, and everyone from first to last in their colour with their score. The winner's score is gold.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Recent matches** *(suggested by Claude)* (December 21, merged in #32, branch `nightly/recent-matches`)
+  ACHIEVEMENTS > CAREER STATS > RECENT MATCHES lists the last 10 matches finished on this computer: when, how many frames, daily or online, and everyone from first to last in their colour with their score. The winner's score is gold.
 
 - **Done** · **Choose the pieces** *(suggested by Claude)* (December 20, merged in #31, branch `nightly/piece-picker`)
   PLAY > PIECES: an ON/OFF switch for every piece, item and track card. Switched-off ones never turn up in the draft or a chaos crate. ALL ON puts everything back. Online, the host's choice counts; the daily challenge always uses everything.

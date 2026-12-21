@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Choose the pieces** *(suggested by Claude)* (December 20, branch `nightly/piece-picker`)
-  PLAY > PIECES: an ON/OFF switch for every piece, item and track card. Switched-off ones never turn up in the draft or a chaos crate. ALL ON puts everything back. Online, the host's choice counts; the daily challenge always uses everything.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Choose the pieces** *(suggested by Claude)* (December 20, merged in #31, branch `nightly/piece-picker`)
+  PLAY > PIECES: an ON/OFF switch for every piece, item and track card. Switched-off ones never turn up in the draft or a chaos crate. ALL ON puts everything back. Online, the host's choice counts; the daily challenge always uses everything.
 
 - **Done** · **Player names online** *(suggested by Claude)* (December 19, merged in #30, branch `nightly/player-names-online`)
   Each player's closet name now goes round the online lobby, so the scoreboard, draft, flags, name tags and boards show real names online too instead of P1 to P4. Renaming on the island updates everyone. If two friends pick the same name, the second shows as P2 (or their seat) during the match.

@@ -2552,8 +2552,23 @@ func _record_career(striker: int) -> void:
 			profiles.record_match_score(prof, totals[p])
 			if player_count > 1 and totals[p] == max_total and totals.count(max_total) == 1:
 				profiles.add_stat(prof, "wins")
+	if changed and state == State.MATCH_OVER:
+		_record_history()
 	if changed:
 		profiles.save_to_disk()
+
+
+## RECENT MATCHES (CAREER STATS > RECENT MATCHES): note the match that just
+## ended, with everyone's name, colour and score (bots and online friends
+## too), so the people here can look back at it later.
+func _record_history() -> void:
+	var players := []
+	for p in player_count:
+		players.append({"name": seat_name(p), "score": int(totals[p]),
+				"color": (player_colors[p] as Color).to_html(false),
+				"bot": is_bot(p), "me": profile_of(p) >= 0})
+	var kind := "daily" if daily_on else ("online" if net and net.active() else "local")
+	profiles.record_history(players, frames_per_match, kind)
 
 
 ## Strike! Play the last moments back in slow motion from by the pins.

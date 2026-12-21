@@ -160,6 +160,7 @@ func _ready() -> void:
 	_build_lobby_page()
 	_build_achievements_page()
 	_build_stats_page()
+	_build_history_page()
 	_build_settings_page()
 	_build_controls_page()
 	_build_credits_page()
@@ -688,7 +689,13 @@ func _build_stats_page() -> void:
 	grid.add_theme_constant_override("h_separation", 26)
 	grid.add_theme_constant_override("v_separation", 4)
 	page.add_child(grid)
-	_button(page, "BACK", back)
+	# BACK, and beside it RECENT MATCHES (left/right moves between them).
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	page.add_child(buttons)
+	var back_button := _button(buttons, "BACK", back)
+	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(buttons, "RECENT MATCHES", func(): _push("history"))
 	page.set_meta("sync", func():
 		for c in grid.get_children():
 			c.free()
@@ -705,6 +712,90 @@ func _build_stats_page() -> void:
 			for v in values:
 				var lead: bool = v > 0 and v == top
 				grid.add_child(_stat_cell(str(v), GOLD if lead else Color(1, 1, 1, 0.85 if v > 0 else 0.35), lead)))
+
+
+## RECENT MATCHES: the last few matches played on this computer, newest
+## first (Profiles.history). Each row says when it ended, how many frames
+## and what kind of game, then everyone from first to last in their marble
+## colour with their score; the winner's score is gold. Rebuilt each time
+## it's shown.
+func _build_history_page() -> void:
+	var page := _page("history", "RECENT MATCHES")
+	_note(page, "The last %d matches finished on this computer, newest first." % Profiles.HISTORY_MAX)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(700, 420)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
+	page.set_meta("stretch", scroll)   # the list fills the room the screen has
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var back_button := _button(page, "BACK", back)
+	# Up/down on the keyboard or a controller scrolls the list.
+	back_button.gui_input.connect(func(e: InputEvent):
+		if e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down"):
+			scroll.scroll_vertical += 90 if e.is_action_pressed("ui_down") else -90
+			back_button.accept_event())
+	page.set_meta("sync", func():
+		scroll.scroll_vertical = 0
+		for c in list.get_children():
+			c.free()
+		var matches: Array = profiles.history if profiles else []
+		if matches.is_empty():
+			var none := Label.new()
+			none.text = "No matches yet. Finish one and it shows up here."
+			none.add_theme_font_size_override("font_size", 18)
+			none.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+			list.add_child(none)
+		for entry in matches:
+			list.add_child(_history_row(entry)))
+
+
+## One RECENT MATCHES row (see _build_history_page).
+func _history_row(entry: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	var when := VBoxContainer.new()
+	when.add_theme_constant_override("separation", 0)
+	when.custom_minimum_size = Vector2(170, 0)
+	var date := Label.new()
+	date.text = Profiles.history_when(entry)
+	date.add_theme_font_override("font", TITLE_FONT)
+	date.add_theme_font_size_override("font_size", 18)
+	when.add_child(date)
+	var what := Label.new()
+	var frames := int(entry.get("frames", 0))
+	var kind: String = {"daily": "DAILY", "online": "ONLINE"}.get(str(entry.get("kind", "")), "")
+	what.text = ("%d FRAME%s" % [frames, "" if frames == 1 else "S"]) + ("  ·  " + kind if kind != "" else "")
+	what.add_theme_font_size_override("font_size", 14)
+	what.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
+	when.add_child(what)
+	row.add_child(when)
+	var winner := Profiles.history_winner(entry)
+	var players: Array = entry.players
+	for i in players.size():
+		var pl: Dictionary = players[i]
+		var chip := VBoxContainer.new()
+		chip.add_theme_constant_override("separation", -2)
+		chip.custom_minimum_size = Vector2(104, 0)
+		var who := Label.new()
+		who.text = str(pl.get("name", "?"))
+		who.add_theme_font_override("font", TITLE_FONT)
+		who.add_theme_font_size_override("font_size", 18)
+		var col := Color.from_string(str(pl.get("color", "")), Color.WHITE)
+		if pl.get("bot", false):
+			col.a = 0.7
+		who.add_theme_color_override("font_color", col)
+		chip.add_child(who)
+		var score := Label.new()
+		score.text = str(int(pl.get("score", 0))) + ("  WIN" if i == winner else "")
+		score.add_theme_font_override("font", TITLE_FONT)
+		score.add_theme_font_size_override("font_size", 20)
+		score.add_theme_color_override("font_color", GOLD if i == winner else Color(1, 1, 1, 0.85))
+		chip.add_child(score)
+		row.add_child(chip)
+	return row
 
 
 func _stat_cell(text: String, color: Color, bold: bool, align := HORIZONTAL_ALIGNMENT_RIGHT) -> Label:

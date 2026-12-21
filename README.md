@@ -302,6 +302,14 @@ On the title screen, **ACHIEVEMENTS > CAREER STATS** shows everyone's lifetime t
 
 They count for the people playing at this computer (bots don't count), in normal matches and the daily challenge, and they're saved with each seat's coins and looks (`user://profiles.cfg`). Online, your games count for P1 on your own computer. The list is `STATS` at the top of `scripts/profiles.gd`.
 
+### Recent matches
+
+![The RECENT MATCHES page](docs/recent_matches.png)
+
+On the CAREER STATS page, **RECENT MATCHES** lists the last 10 matches finished on this computer, newest first. Each row says when the match ended, how many frames it had and whether it was a DAILY or ONLINE game, then everyone who played from first place to last, in their marble colour with their score. The winner's score is gold with WIN beside it (a tie or a one-player game has no winner). Bots and online friends are in it too, under the names they had.
+
+It's handy for settling "who won last night?" with friends. The list is saved with the profiles (`user://profiles.cfg`); how many it keeps is `HISTORY_MAX` at the top of `scripts/profiles.gd`.
+
 ### The closet
 
 ![The closet](docs/closet.png)
@@ -673,7 +681,7 @@ scripts/
   closet.gd          the full-screen closet
   crate_screen.gd    opening a loot crate
   item_icons.gd      the little pictures of each look (and the trophy)
-  profiles.gd        each seat's coins, owned looks, equipped look, career stats and name (saved)
+  profiles.gd        each seat's coins, owned looks, equipped look, career stats, name and recent matches (saved)
   marble_trail.gd    marble trails (ribbon, sparkles, flame and so on)
   track_gen.gd       makes random track layouts and applies track cards
   track.gd           builds the track's floor, walls and posts from the curve
@@ -750,6 +758,7 @@ tests/
   test_achievements.gd  achievements unlock, count, save and reach Steam; the game runs fine with no Steam
   test_ring_loop_achievements.gd  LOOP THE LOOP, ACE PILOT and GHOSTBUSTER unlock (and bots don't get them)
   test_career_stats.gd  career stats add up each frame and match, save, and show on the CAREER STATS page
+  test_recent_matches.gd  finished matches go on RECENT MATCHES in finishing order, save, keep the last 10, and show with the winner in gold
   test_player_names.gd  player names are tidied, picked on the closet's NAME tab, saved, and shown instead of P1 (not for bots), and online names that clash
   fake_steam.gd      a stand-in for Steam so tests can play over a "Steam lobby" without Steam
   sim_sports.gd      checks people-only island, name tags, a trampoline basket and a soccer goal
@@ -808,6 +817,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_career_stats.gd
 godot --headless --fixed-fps 120 --script res://tests/test_player_names.gd
 godot --headless --script res://tests/test_piece_guide.gd
 godot --headless --fixed-fps 120 --script res://tests/test_piece_picker.gd
+godot --headless --fixed-fps 120 --script res://tests/test_recent_matches.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

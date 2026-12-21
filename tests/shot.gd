@@ -13,7 +13,8 @@ extends SceneTree
 ## and chaos (a CHAOS CRATE bursting open, with another one still falling),
 ## and reactions (QUICK REACTIONS: all four players' picture bubbles over
 ## their marbles at the start gate), pieces (the PIECE GUIDE page) and
-## picker (PLAY > PIECES, with a few pieces switched off).
+## picker (PLAY > PIECES, with a few pieces switched off) and history
+## (CAREER STATS > RECENT MATCHES, with a made-up list, not saved).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -94,6 +95,30 @@ func _setup() -> void:
 			for c in box.get_children():
 				if c is MainMenu.Stepper and c.caption == "SPINNER":
 					c.grab_focus.call_deferred()   # scroll down to the faded OFF rows
+		"history":
+			# RECENT MATCHES with some made-up matches (not saved).
+			var cols := ["ff5ca8", "ffd23f", "a66bff", "8be04e"]
+			var games := [
+				[["KYLE", 64], ["SAM", 71], ["BOT", 40]],
+				[["KYLE", 88], ["SAM", 52], ["JO", 88], ["BOT", 31]],
+				[["KYLE", 39]],
+				[["KYLE", 55], ["SAM", 49]],
+				[["KYLE", 102], ["BOT", 77], ["BOT3", 90]],
+				[["KYLE", 47], ["P2", 61]],
+			]
+			game.profiles.history = []
+			var t := int(Time.get_unix_time_from_datetime_string("2026-12-21T22:40:00"))
+			for g in games.size():
+				var pl := []
+				for i in games[g].size():
+					var who: String = games[g][i][0]
+					pl.append({"name": who, "score": games[g][i][1], "color": cols[i],
+							"bot": who.begins_with("BOT"), "me": i == 0})
+				var kind: String = ["local", "local", "daily", "online", "local", "online"][g]
+				game.profiles.record_history(pl, 3 if kind == "daily" else 5, kind, t - (games.size() - g) * 2700)
+			game.menu._push("achievements")
+			game.menu._push("stats")
+			game.menu._push("history")
 		"dailyready":
 			# The ready screen of today's DAILY CHALLENGE (pieces already down).
 			game.settings.player_count = 1

@@ -13,6 +13,7 @@ var _wait := 0
 var _ticks := 0
 var _saved_replay := true
 var _saved_stats: Array = []
+var _saved_history: Array = []
 var _before := {}
 
 
@@ -24,6 +25,7 @@ func _initialize() -> void:
 	_saved_replay = game.settings.strike_replay
 	for i in Profiles.SEATS:
 		_saved_stats.append(game.profiles.seats[i].stats.duplicate())
+	_saved_history = game.profiles.history.duplicate(true)
 
 
 func check(what: String, ok: bool) -> void:
@@ -176,6 +178,7 @@ func _done() -> bool:
 	game.settings.strike_replay = _saved_replay
 	for i in Profiles.SEATS:
 		game.profiles.seats[i].stats = _saved_stats[i]
+	game.profiles.history = _saved_history
 	game.profiles.save_to_disk()
 	print("ALL PASSED" if _fails == 0 else "%d FAILED" % _fails)
 	quit(1 if _fails > 0 else 0)

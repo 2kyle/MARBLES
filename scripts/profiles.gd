@@ -42,7 +42,16 @@ const STATS := [
 const NAME_LEN := 6
 const NAME_CHARS := " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
+## RECENT MATCHES (CAREER STATS > RECENT MATCHES): the last HISTORY_MAX
+## matches finished on this computer, newest first. Each one is a
+## Dictionary: "t" (when it ended, seconds since 1970, this computer's
+## clock), "frames", "kind" ("local", "online" or "daily") and "players",
+## a list of {"name", "score", "color" (as html), "bot", "me"} from first
+## place to last. "me" marks the people who played at this computer.
+const HISTORY_MAX := 10
+
 var seats: Array = []
+var history: Array = []
 
 
 func _init() -> void:
@@ -68,6 +77,11 @@ func load_from_disk() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
 		return
+	history = []
+	for m in cfg.get_value("history", "matches", []):
+		if m is Dictionary and m.get("players", null) is Array:
+			history.append(m)
+	history = history.slice(0, HISTORY_MAX)
 	for i in SEATS:
 		var sec := "seat%d" % i
 		if not cfg.has_section(sec):
@@ -104,6 +118,7 @@ func save_to_disk() -> void:
 		cfg.set_value(sec, "skee_best", seats[i].skee_best)
 		cfg.set_value(sec, "stats", seats[i].stats)
 		cfg.set_value(sec, "name", seats[i].name)
+	cfg.set_value("history", "matches", history)
 	cfg.save(PATH)
 
 
@@ -182,6 +197,41 @@ func record_match_score(seat: int, score: int) -> bool:
 		return false
 	seats[seat].stats["best_match"] = score
 	return true
+
+
+## Note a finished match at the top of RECENT MATCHES (the oldest drops off
+## past HISTORY_MAX). `players` is one {"name", "score", "color", "bot",
+## "me"} per seat, in seat order; they're put in finishing order here
+## (ties keep seat order).
+func record_history(players: Array, frames: int, kind: String, when := -1) -> void:
+	var order := range(players.size())
+	order.sort_custom(func(a, b): return players[a].score > players[b].score \
+			or (players[a].score == players[b].score and a < b))
+	var ranked := []
+	for i in order:
+		ranked.append(players[i])
+	if when < 0:
+		when = int(Time.get_unix_time_from_system() + Time.get_time_zone_from_system().bias * 60)
+	history.push_front({"t": when, "frames": frames, "kind": kind, "players": ranked})
+	history = history.slice(0, HISTORY_MAX)
+
+
+## The winner of a RECENT MATCHES entry: 0 (the first player) if they're
+## clear on top with at least two players, or -1 for a tie or a solo game.
+static func history_winner(entry: Dictionary) -> int:
+	var pl: Array = entry.players
+	if pl.size() < 2 or int(pl[0].score) == int(pl[1].score):
+		return -1
+	return 0
+
+
+## When a RECENT MATCHES entry ended, short: "DEC 21  9:05 PM".
+static func history_when(entry: Dictionary) -> String:
+	const MONTHS := ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+	var d := Time.get_datetime_dict_from_unix_time(int(entry.get("t", 0)))
+	var hour: int = d.hour % 12
+	return "%s %d  %d:%02d %s" % [MONTHS[d.month - 1], d.day, 12 if hour == 0 else hour,
+			d.minute, "PM" if d.hour >= 12 else "AM"]
 
 
 func coins(seat: int) -> int:

@@ -12,7 +12,8 @@ extends SceneTree
 ## (the scoreboard after frame 3 with the POINTS BREAKDOWN BARS grown in)
 ## and chaos (a CHAOS CRATE bursting open, with another one still falling),
 ## and reactions (QUICK REACTIONS: all four players' picture bubbles over
-## their marbles at the start gate), and pieces (the PIECE GUIDE page).
+## their marbles at the start gate), pieces (the PIECE GUIDE page) and
+## picker (PLAY > PIECES, with a few pieces switched off).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -83,6 +84,16 @@ func _setup() -> void:
 			# The PIECE GUIDE page (title > HOW TO PLAY > PIECE GUIDE).
 			game.menu._push("howto")
 			game.menu._push("pieces")
+		"picker":
+			# The PIECES page (title > PLAY > PIECES), with a few switched
+			# off for the picture (not saved).
+			game.settings.pieces_off = ["spinner", "trapdoor", "bomb"]
+			game.menu._push("play")
+			game.menu._push("piece_picker")
+			var box: Control = game.menu._pages["piece_picker"].get_child(0).get_child(0)
+			for c in box.get_children():
+				if c is MainMenu.Stepper and c.caption == "SPINNER":
+					c.grab_focus.call_deferred()   # scroll down to the faded OFF rows
 		"dailyready":
 			# The ready screen of today's DAILY CHALLENGE (pieces already down).
 			game.settings.player_count = 1

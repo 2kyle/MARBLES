@@ -16,7 +16,7 @@ A party game where friends build a bowling lane together, then race physics marb
 
 The game opens on the **BOWLING WIP** title screen (a working title; it's `TITLE` at the top of `scripts/main_menu.gd`, and every sign in the game uses it), with the camera slowly circling the island. From there:
 
-- **Play** picks how many people play at this computer (1 to 4), how many **bots** join them (up to four seats in all), how many frames (3, 5 or 10) and whether marbles bump, then starts a local match on a short READY? screen (press Space or Y to start). The default is one person and one bot.
+- **Play** picks how many people play at this computer (1 to 4), how many **bots** join them (up to four seats in all), how many frames (3, 5 or 10), whether marbles bump and which **pieces** can turn up in the draft (see below), then starts a local match on a short READY? screen (press Space or Y to start). The default is one person and one bot.
 - **Daily challenge** is one track a day, the same for everyone, with a few pieces already on the lane. Beat your best score on it (see below).
 - **The Hub** drops everyone onto a small floating island to roll about, hop and try things out (see below).
 - **Online** hosts or joins a game over the internet or your home network (see below).
@@ -41,6 +41,16 @@ The pictures are drawn in code in `scripts/how_to_play.gd`, and the words and bu
 On **HOW TO PLAY**, press **PIECE GUIDE** (or press down from NEXT on a keyboard or controller) to see every piece you can draft, in three groups: **PIECES** (they stay on the lane), **TRACK CARDS** (they reshape the track, names in gold) and **ITEMS** (the bomb). Each one has its picture (the same little picture as its draft card), what it does, and a playing tip, like "Turn it to aim the punch at an open edge for a TRAPPED! point". Pieces from the latest update say **NEW!**. It works from the pop-up before your first match too, so a new friend can read up before playing. Esc or BACK goes back to HOW TO PLAY.
 
 The tips live in `TIPS` in `scripts/piece_guide.gd`, one short line per piece; the name and "what it does" come from `scripts/piece_catalog.gd`. Tip: when you add a new piece, give it a tip there too. `tests/test_piece_guide.gd` fails if a piece has none, so you can't forget.
+
+### Choosing the pieces
+
+![The PIECES page, with a few pieces switched off](docs/piece_picker.png)
+
+On **PLAY**, press **PIECES** to choose what can turn up in the draft. Every piece, item and track card has its own **ON / OFF** row (press left/right, or click it), in three groups: **ON THE LANE**, **ITEMS** and **TRACK CARDS**. Pieces switched **OFF** fade out and never turn up in a draft crate or a chaos crate. The count at the top says how many are on, **ALL ON** puts everything back, and the PIECES button says how many are off (like **PIECES · 3 OFF**) so you don't forget.
+
+Handy for leaving out a piece your friends hate, or for a silly match of nothing but bombs and booster pads. A few safety rules: if any track cards are on, every crate still has at least one (once there's a track); if you switch every track card off, crates just come without one; and if you switch **everything** off, the game plays with everything rather than dealing empty crates. Online, the host has the same PIECES button in the lobby, and the host's choice counts for everyone. The **daily challenge** always uses every piece, so it stays the same for everyone.
+
+Your choice is saved with your settings (`user://settings.cfg`). The rules are `random_crate()` and `allowed()` in `scripts/piece_catalog.gd`.
 
 ### Daily challenge
 
@@ -158,7 +168,7 @@ Now and then, once everyone has built, a wooden crate with a big **?** on it fal
 
 The surprise piece belongs to **nobody**: it has a grey flag, and it never gives anyone TRAPPED! points or knock-out points. It always lands on a free spot, using the same checks as your own pieces, so it never pokes through a wall or sits on another piece. Bots don't know it's coming either. The dice are tied to the track, so the same track always gets the same crates; in the DAILY CHALLENGE that means everyone gets the same crates that day. Online, the host rolls the dice and tells everyone which piece landed where.
 
-Switch it off in **Settings > CHAOS CRATE**. The rules are in `scripts/chaos_crate.gd` (change `CHANCE` to make crates more or less common, or `pieces()` to choose what can come out).
+Pieces you switch off on **PLAY > PIECES** never come out of a chaos crate either. Switch it off in **Settings > CHAOS CRATE**. The rules are in `scripts/chaos_crate.gd` (change `CHANCE` to make crates more or less common, or `pieces()` to choose what can come out).
 
 ### Quick reactions
 
@@ -797,6 +807,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_ice_patch.gd
 godot --headless --fixed-fps 120 --script res://tests/test_career_stats.gd
 godot --headless --fixed-fps 120 --script res://tests/test_player_names.gd
 godot --headless --script res://tests/test_piece_guide.gd
+godot --headless --fixed-fps 120 --script res://tests/test_piece_picker.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

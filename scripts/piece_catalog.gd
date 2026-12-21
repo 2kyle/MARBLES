@@ -358,22 +358,37 @@ static func track_segment(id: String, turn_left: bool) -> Variant:
 
 ## A crate of `count` random picks (repeats allowed). With `track_cards`
 ## on, there's always at least one card that reshapes the track.
-static func random_crate(count: int, rng: RandomNumberGenerator, track_cards := true) -> Array:
+## `off`: ids switched off on the PIECES page; they never turn up. If that
+## leaves nothing to pick, everything is back on (so a crate is never
+## empty), and if every track card is off, the crate needn't hold one.
+static func random_crate(count: int, rng: RandomNumberGenerator, track_cards := true, off: Array = []) -> Array:
 	var all := []
 	var tracks := []
-	for id in ids():
+	for id in allowed(off):
 		if is_track(id):
 			tracks.append(id)
 			if not track_cards:
 				continue
 		all.append(id)
+	if all.is_empty():
+		return random_crate(count, rng, track_cards)
 	var crate := []
 	for i in count:
 		crate.append(all[rng.randi_range(0, all.size() - 1)])
-	if track_cards:
+	if track_cards and not tracks.is_empty():
 		var has_track := false
 		for id in crate:
 			has_track = has_track or is_track(id)
 		if not has_track:
 			crate[rng.randi_range(0, count - 1)] = tracks[rng.randi_range(0, tracks.size() - 1)]
 	return crate
+
+
+## Every crate piece except the ones in `off` (the PIECES page). If that
+## would be none at all, every piece.
+static func allowed(off: Array = []) -> Array:
+	var out := []
+	for id in ids():
+		if not off.has(id):
+			out.append(id)
+	return out if not out.is_empty() else ids()

@@ -1204,10 +1204,17 @@ func _prepare_roll() -> void:
 # ------------------------------------------------------------ Phases
 
 func _start_draft() -> void:
-	draft_build.start_draft(player_count + crate_extra, _daily_rng if daily_on else _rng, first_pickers())
+	draft_build.start_draft(player_count + crate_extra, _daily_rng if daily_on else _rng, first_pickers(), pieces_off())
 	_phase_left = draft_time
 	state = State.DRAFT
 	net.send_event("draft", {"crate": draft_build.crate, "frame": frame, "first": draft_build.first_pick})
+
+
+## PIECES page: what's switched off for this match. Nothing in the DAILY
+## CHALLENGE, whose crates are the same for everyone. Online, the host's
+## choice counts (the host deals the crates).
+func pieces_off() -> Array:
+	return [] if daily_on else settings.pieces_off
 
 
 ## LAST PICKS FIRST: who gets the FIRST PICK head start in this frame's
@@ -1246,7 +1253,7 @@ var last_chaos := {}
 ## The dice are seeded by the track (and so by the date in the DAILY
 ## CHALLENGE), and online guests are told the piece and the spot.
 func _chaos_crate() -> void:
-	var plan := ChaosCrate.roll(($Course/Decor as TrackDecor).seed, frame, settings.chaos_crate, chaos_chance)
+	var plan := ChaosCrate.roll(($Course/Decor as TrackDecor).seed, frame, settings.chaos_crate, chaos_chance, pieces_off())
 	if plan.is_empty():
 		return
 	var spot = ChaosCrate.find_spot(builder, plan)

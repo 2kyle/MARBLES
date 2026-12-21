@@ -165,6 +165,7 @@ func _ready() -> void:
 	_build_credits_page()
 	_build_how_to_play_page()
 	_build_piece_guide_page()
+	_build_pieces_page()
 	_build_pause_page()
 
 	var version := Label.new()
@@ -399,12 +400,14 @@ func _build_play_page() -> void:
 	bump.value_changed.connect(func(i):
 		settings.marbles_collide = i == 0
 		_save())
+	var pick := _button(page, "PIECES", func(): _push("piece_picker"))
 	page.set_meta("sync", func():
 		players.index = settings.player_count - 1
 		bots.index = settings.bot_count
 		skill.index = settings.bot_level
 		frames.index = maxi([3, 5, 10].find(settings.frames_per_match), 0)
-		bump.index = 0 if settings.marbles_collide else 1)
+		bump.index = 0 if settings.marbles_collide else 1
+		pick.text = _pieces_button_text())
 	_note(page, "Everyone shares this keyboard. Players 3 and 4 use I J K L and the number pad.")
 	_button(page, "START", func(): play_requested.emit(), true)
 	_button(page, "BACK", back)
@@ -487,9 +490,10 @@ func _build_lobby_page() -> void:
 	frames.value_changed.connect(func(i):
 		settings.frames_per_match = [3, 5, 10][i]
 		_save())
+	var pick := _button(page, "PIECES", func(): _push("piece_picker"))
 	_lobby_invite = _button(page, "INVITE STEAM FRIENDS", func(): invite_requested.emit())
 	var start := _button(page, "START NOW", func(): lobby_start_requested.emit(), true)
-	_lobby_host_only = [bots, skill, frames, start]
+	_lobby_host_only = [bots, skill, frames, pick, start]
 	_lobby_wait = Label.new()
 	_lobby_wait.text = "Waiting for the host to start..."
 	_lobby_wait.add_theme_font_size_override("font_size", 20)
@@ -500,7 +504,8 @@ func _build_lobby_page() -> void:
 	page.set_meta("sync", func():
 		bots.index = settings.bot_count
 		skill.index = settings.bot_level
-		frames.index = maxi([3, 5, 10].find(settings.frames_per_match), 0))
+		frames.index = maxi([3, 5, 10].find(settings.frames_per_match), 0)
+		pick.text = _pieces_button_text())
 	_button(page, "LEAVE GAME", func(): lobby_leave_requested.emit())
 
 
@@ -900,6 +905,57 @@ func _build_pause_page() -> void:
 	_button(page, "SETTINGS", func(): _push("settings"))
 	_button(page, "CONTROLS", func(): _push("controls"))
 	_button(page, "QUIT TO MENU", func(): quit_to_menu_requested.emit())
+
+
+## PLAY > PIECES: switch pieces, items and track cards on or off for the
+## draft (and the chaos crate). Handy for leaving out a piece your friends
+## hate, or for a match of nothing but bombs. Saved in settings.cfg.
+func _build_pieces_page() -> void:
+	var page := _page("piece_picker", "PIECES")
+	_note(page, "Pieces switched OFF never turn up in the draft. Online, the host's choice counts. The daily challenge uses every piece.")
+	var count := _note(page, "")
+	count.add_theme_font_size_override("font_size", 20)
+	count.add_theme_color_override("font_color", GOLD)
+	var rows := {}
+	var refresh := func():
+		var on := 0
+		for id in rows:
+			rows[id].index = 0 if settings.piece_on(id) else 1
+			rows[id].modulate.a = 1.0 if settings.piece_on(id) else 0.55   # OFF rows fade
+			on += 1 if settings.piece_on(id) else 0
+		count.text = "%d OF %d ON" % [on, rows.size()]
+		if on == 0:
+			count.text += "  ·  all off plays with everything"
+	_button(page, "ALL ON", func():
+		settings.pieces_off.clear()
+		_save()
+		refresh.call())
+	for group in [["piece", "ON THE LANE"], ["bomb", "ITEMS"], ["track", "TRACK CARDS"]]:
+		var head := Label.new()
+		head.text = group[1]
+		head.add_theme_font_override("font", TITLE_FONT)
+		head.add_theme_font_size_override("font_size", 20)
+		head.add_theme_color_override("font_color", GOLD)
+		page.add_child(head)
+		for id in PieceCatalog.ids():
+			if PieceCatalog.info(id).kind != group[0]:
+				continue
+			var row := _stepper(page, PieceCatalog.display_name(id).to_upper(), ["ON", "OFF"])
+			row.value_changed.connect(func(i):
+				settings.set_piece_on(id, i == 0)
+				_save()
+				refresh.call())
+			rows[id] = row
+	page.set_meta("sync", refresh)
+	_button(page, "BACK", back)
+
+
+## "PIECES" on the PLAY page and in the lobby, with how many are off.
+func _pieces_button_text() -> String:
+	var off := 0
+	for id in PieceCatalog.ids():
+		off += 0 if settings.piece_on(id) else 1
+	return "PIECES" if off == 0 else "PIECES   ·  %d OFF" % off
 
 
 # ------------------------------------------------------------ Widgets

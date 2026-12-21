@@ -20,6 +20,8 @@ var bots := 2
 
 ## Everyone's own names while the "names" option is on (put back at the end).
 var _real_names: Array = []
+## The real RECENT MATCHES list while a full sample one is shown.
+var _real_history = null
 
 ## [name, frames to wait, what to do].
 var steps: Array = []
@@ -60,8 +62,25 @@ func _initialize() -> void:
 		steps.append([page, 20, func():
 			game.menu.open_main()
 			game.menu._push(page)])
+	# RECENT MATCHES, full: ten 4-player matches with the widest names.
+	steps.append(["history", 20, func():
+		_real_history = game.profiles.history.duplicate(true)
+		var cols := ["ff5ca8", "ffd23f", "a66bff", "8be04e"]
+		for m in Profiles.HISTORY_MAX:
+			var pl := []
+			for i in 4:
+				pl.append({"name": "W".repeat(Profiles.NAME_LEN), "score": 188 - i * 17 - m,
+						"color": cols[i], "bot": i == 3, "me": i == 0})
+			game.profiles.record_history(pl, 10, ["local", "online", "daily"][m % 3],
+					1766361600 + m * 3600)
+		game.menu.open_main()
+		game.menu._push("stats")
+		game.menu._push("history")])
 	steps += [
 		["draft", 30, func():
+			if _real_history != null:
+				game.profiles.history = _real_history
+				_real_history = null
 			game.menu.close()
 			game.settings.player_count = people
 			game.settings.bot_count = bots

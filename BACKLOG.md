@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Recent matches** *(suggested by Claude)* (December 21, branch `nightly/recent-matches`)
+  ACHIEVEMENTS > CAREER STATS > RECENT MATCHES lists the last 10 matches finished on this computer: when, how many frames, daily or online, and everyone from first to last in their colour with their score. The winner's score is gold.
 
 ## Done
 

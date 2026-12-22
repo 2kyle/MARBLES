@@ -30,10 +30,12 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-- **In review** · **Golden Pin** *(suggested by Claude)* (December 22, branch `nightly/golden-pin`)
-  Every frame one pin in the rack is gold, with a +3 floating over it. Knock it down for 3 extra points. It's a different pin each frame, never the front one. Settings > GOLDEN PIN switches it off; online, the host's setting decides.
+*(Nothing yet.)*
 
 ## Done
+
+- **Done** · **Golden Pin** *(suggested by Claude)* (December 22, merged in #33, branch `nightly/golden-pin`)
+  Every frame one pin in the rack is gold, with a +3 floating over it. Knock it down for 3 extra points. It's a different pin each frame, never the front one. Settings > GOLDEN PIN switches it off; online, the host's setting decides.
 
 - **Done** · **Recent matches** *(suggested by Claude)* (December 21, merged in #32, branch `nightly/recent-matches`)
   ACHIEVEMENTS > CAREER STATS > RECENT MATCHES lists the last 10 matches finished on this computer: when, how many frames, daily or online, and everyone from first to last in their colour with their score. The winner's score is gold.

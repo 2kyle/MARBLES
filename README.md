@@ -170,6 +170,16 @@ The surprise piece belongs to **nobody**: it has a grey flag, and it never gives
 
 Pieces you switch off on **PLAY > PIECES** never come out of a chaos crate either. Switch it off in **Settings > CHAOS CRATE**. The rules are in `scripts/chaos_crate.gd` (change `CHANCE` to make crates more or less common, or `pieces()` to choose what can come out).
 
+### Golden Pin
+
+![The rack with one gold pin and a +3 floating over it](docs/golden_pin.png)
+
+Every frame, **one pin in the rack is gold**, with a little **+3** floating over it. Knock it down and you get **3 extra points** (and so 3 extra coins) on top of the point for the pin itself, and "P2 GOT GOLD! +3" pops up in your colour. A chain reaction counts too: if your marble started it, the gold is yours. So there's something to aim at besides the middle of the rack, and sometimes it's worth racing a friend for it.
+
+It's a different pin each frame, but never the one at the very front, because that one is too easy. The dice are tied to the track, so in the DAILY CHALLENGE everyone gets the same golden pins that day. It works with the GIANT PINS rule too, and a TOO EASY! frame still pays it. If no marble reaches the pins, the frame scores nothing, as usual. The scoreboard shows it as a **GOLD** chunk in the points bars.
+
+It's on to start with. Switch it off in **Settings > GOLDEN PIN**. Online, the host's setting decides. To change how much it's worth, edit `WORTH` in `scripts/golden_pin.gd`. Your own Blender pin model gets painted gold as well.
+
 ### Quick reactions
 
 ![Four reaction bubbles over the marbles at the start gate: laughing, thumbs up, wow and angry](docs/reactions.png)
@@ -439,6 +449,7 @@ After each frame the scoreboard has a **THIS FRAME** section under the player ro
 | **RACE** | green | being 1st, 2nd or 3rd to the pins |
 | **KO** | orange | your piece knocked someone's marble out |
 | **TRAP** | purple | TRAPPED! points |
+| **GOLD** | yellow | knocking down the golden pin |
 
 The chunks grow in one player after another, in time with the scores counting up, and each one lands with a little shine and a few rock chips (the "pickaxe on rock" feel, no sound). Every chunk's width matches its points, and all bars use the same scale, so a longer bar really means more points. A chunk too thin for its word just shows the number (or nothing), so the writing never spills over. The player's total for the frame is on the right. Names show their PLAYER SYMBOLS shape when that's on. Online, guests see exactly the same bars, because they're drawn from the frame result the host already sends. If a rule ever changes a bonus (or takes it away), its chunk just gets smaller or disappears, and any points the bars don't know about show as a grey **BONUS** chunk, so the bars always add up to the frame score. The code is `scripts/points_bars.gd`.
 
@@ -588,6 +599,7 @@ The track finishes in a bowling alley: a maple lane with arrows, gutters either 
 | --- | --- |
 | Each pin your marble knocks down (a chain reaction counts for whoever started it) | 1 |
 | Clean sweep: you knock down the last pin standing | +5 |
+| Golden pin: you knock down the gold one (a Settings switch) | +3 |
 | First / second / third marble to reach the pins (yellow line) | +3 / +2 / +1 |
 | Your piece knocks another player's marble out (gutter cut or trapdoor) | +2 |
 
@@ -687,6 +699,7 @@ scripts/
   track.gd           builds the track's floor, walls and posts from the curve
   course_builder.gd  the build area, placed pieces, and the bomb
   chaos_crate.gd     CHAOS CRATE: the surprise piece that falls from the sky
+  golden_pin.gd      GOLDEN PIN: which pin is gold each frame, and its paint
   teleporter.gd      the two-part teleporter pad
   wind_fan.gd        the wind fan piece
   steam_config.gd    the Steam App ID (480 for testing; change it to yours)
@@ -818,6 +831,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_player_names.gd
 godot --headless --script res://tests/test_piece_guide.gd
 godot --headless --fixed-fps 120 --script res://tests/test_piece_picker.gd
 godot --headless --fixed-fps 120 --script res://tests/test_recent_matches.gd
+godot --headless --fixed-fps 120 --script res://tests/test_golden_pin.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

@@ -1749,6 +1749,9 @@ func _frame_summary(game) -> String:
 		var traps: Array = r.get("traps", [])
 		if i < traps.size() and traps[i] > 0:
 			bits.append("trap +%d" % traps[i])
+		var gold: Array = r.get("gold", [])
+		if i < gold.size() and gold[i] > 0:
+			bits.append("gold pin +%d" % gold[i])
 		parts.append("%s +%d  (%s)" % [game.seat_name(i), r.points[i], ", ".join(bits)])
 	var text := "      ".join(parts)
 	if r.note != "":

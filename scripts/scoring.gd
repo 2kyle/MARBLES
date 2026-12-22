@@ -12,6 +12,8 @@ extends RefCounted
 ##   +2  your piece knocked another player's marble out (e.g. a gutter cut)
 ##   +1  TRAPPED!: a rival's marble touched your piece and fell off the
 ##       track a moment later (see Traps)
+##   +3  GOLDEN PIN: you knocked down the gold one (a Settings switch, see
+##       apply_gold), on top of the +1 for the pin
 ## Balance rules:
 ##   Too easy: if every marble reaches the pins, nobody gets the race bonus.
 ##   Too hard: if no marble reaches the pins, the frame scores nothing.
@@ -98,6 +100,20 @@ static func apply_too_easy(result: Dictionary, player_count: int,
 	return true
 
 
+## GOLDEN PIN rule (Settings > GOLDEN PIN): `player_id` knocked down the gold
+## pin (-1 = nobody). `result` is what score_frame returned; it's changed in
+## place ("gold" holds the extra points per player). If no marble reached the
+## pins the frame still scores nothing. Returns true if someone got it.
+static func apply_gold(result: Dictionary, player_id: int, arrived_count: int) -> bool:
+	var gold := _zeros(result.points.size())
+	result["gold"] = gold
+	if arrived_count <= 0 or player_id < 0 or player_id >= gold.size():
+		return false
+	gold[player_id] = GoldenPin.WORTH
+	result.points[player_id] += GoldenPin.WORTH
+	return true
+
+
 ## Each player's finishing place (0 = 1st) from match totals. Ties share
 ## the better place, so two players on top are both 1st.
 static func places(totals: Array) -> Array:
@@ -113,7 +129,7 @@ static func places(totals: Array) -> Array:
 
 ## The coins each player earns over a whole match, broken down for the
 ## coins screen. `pins` and `bonus` are match totals per player (bonus is
-## race, sweep, knockout and trap points). Returns one Dictionary per player:
+## race, sweep, knockout, trap and golden pin points). Returns one Dictionary per player:
 ##   pins, pin_coins, bonus, place (0 = 1st), place_coins, finish, total
 static func match_coins(pins: Array, bonus: Array, totals: Array) -> Array:
 	var place := places(totals)

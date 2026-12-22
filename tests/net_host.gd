@@ -144,7 +144,7 @@ func _process(_delta: float) -> bool:
 			if _ticks % 90 == 0:
 				if game.state != game.State.WAITING:
 					_frames += 1
-					print("HOST frame %d totals %s pieces %d" % [game.frame, game.totals, game.builder.placed.size()])
+					print("HOST frame %d totals %s pieces %d gold %d" % [game.frame, game.totals, game.builder.placed.size(), game.rack.golden])
 					if _frames == 3:
 						check("played all 3 frames to the end", game.state == game.State.MATCH_OVER)
 						_back_at = _ticks + 60

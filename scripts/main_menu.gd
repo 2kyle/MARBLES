@@ -576,6 +576,11 @@ func _build_settings_page() -> void:
 	chaos.value_changed.connect(func(i):
 		settings.chaos_crate = i == 1
 		_save())
+	# One pin a frame is gold and worth extra points.
+	var gold := _stepper(page, "GOLDEN PIN", ["OFF", "ON"])
+	gold.value_changed.connect(func(i):
+		settings.golden_pin = i == 1
+		_save())
 	# Colour-blind friendly: a shape for each player as well as a colour.
 	var symbols := _stepper(page, "PLAYER SYMBOLS", ["OFF", "ON"])
 	symbols.value_changed.connect(func(i):
@@ -596,6 +601,7 @@ func _build_settings_page() -> void:
 		catch_up.index = 1 if settings.last_picks_first else 0
 		too_easy.index = 1 if settings.too_easy else 0
 		chaos.index = 1 if settings.chaos_crate else 0
+		gold.index = 1 if settings.golden_pin else 0
 		symbols.index = 1 if settings.player_symbols else 0)
 	_button(page, "BACK", back)
 

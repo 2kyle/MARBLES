@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Golden Pin** *(suggested by Claude)* (December 22, branch `nightly/golden-pin`)
+  Every frame one pin in the rack is gold, with a +3 floating over it. Knock it down for 3 extra points. It's a different pin each frame, never the front one. Settings > GOLDEN PIN switches it off; online, the host's setting decides.
 
 ## Done
 

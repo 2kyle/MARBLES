@@ -2,7 +2,7 @@ class_name PointsBars
 extends VBoxContainer
 ## POINTS BREAKDOWN BARS: under the scoreboard after each frame, every
 ## player gets a bar that grows in coloured chunks, one chunk for each way
-## they scored that frame (PINS, SWEEP, RACE, KO, TRAP), with a small
+## they scored that frame (PINS, SWEEP, RACE, KO, TRAP, GOLD), with a small
 ## label on each chunk. So it's clear at a glance why someone scored.
 ##
 ## It only reads the frame result that Scoring.score_frame() made (the
@@ -28,6 +28,7 @@ const SOURCES := [
 	{"key": "race", "label": "RACE", "color": Color(0.3, 0.82, 0.48)},
 	{"key": "knockouts", "label": "KO", "color": Color(0.98, 0.5, 0.22)},
 	{"key": "traps", "label": "TRAP", "color": Color(0.74, 0.45, 0.95)},
+	{"key": "gold", "label": "GOLD", "color": Color(0.9, 0.86, 0.3)},
 ]
 ## Points that no source above explains (a future rule): a grey chunk.
 const OTHER := {"key": "other", "label": "BONUS", "color": Color(0.62, 0.64, 0.7)}

@@ -26,6 +26,8 @@ var size := 1.0
 ## Points the pin is worth when it falls (giant pins are worth more, as
 ## there are fewer of them).
 var worth := 1
+## The GOLDEN PIN (see GoldenPin). Set it before adding the pin to the scene.
+var golden := false
 
 ## Player id credited with this pin, or -1 if nobody has touched it.
 var credited_to := -1
@@ -33,6 +35,7 @@ var fallen := false
 
 var _start_y := 0.0
 var _face: EyeRig
+var _gold_tag: Label3D
 
 ## The pin's outline from bottom to top: [height, radius] in metres. It fits
 ## inside the collision cylinder (radius 0.1265, height 1.035).
@@ -98,6 +101,9 @@ func _build_looks() -> void:
 	if custom != null:
 		custom.name = "Body"
 		looks.add_child(custom)
+		if golden:
+			_paint_gold(custom)
+			_add_gold_tag(looks)
 		if not FACE_ON_CUSTOM_MODEL:
 			return
 	else:
@@ -105,13 +111,16 @@ func _build_looks() -> void:
 		body.name = "Body"
 		body.mesh = pin_mesh()
 		looks.add_child(body)
+		if golden:
+			_paint_gold(body)
+			_add_gold_tag(looks)
 	# The face looks back up the lane (+Z), toward the marbles coming in.
 	_face = EyeRig.new()
 	_face.name = "Face"
 	looks.add_child(_face)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(roundi(position.x * 100.0), roundi(position.z * 100.0)))
-	_face.setup(FACES[rng.randi() % FACES.size()], PIN_WHITE)
+	_face.setup(FACES[rng.randi() % FACES.size()], GoldenPin.COLOR if golden else PIN_WHITE)
 	_face.position = Vector3(0, HEAD_Y, 0)
 	_face.rotation.y = PI
 	# Big cartoon eyes: wider and taller than the head, but not deeper, so
@@ -132,6 +141,20 @@ func _build_looks() -> void:
 	mouth.rotation = Vector3(-0.5, 0, PI / 2)
 	mouth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	looks.add_child(mouth)
+
+
+## GOLDEN PIN: gold paint on every part of the body (your own pin model too).
+func _paint_gold(body: Node) -> void:
+	if body is MeshInstance3D:
+		(body as MeshInstance3D).material_override = GoldenPin.material()
+	for c in body.get_children():
+		_paint_gold(c)
+
+
+func _add_gold_tag(looks: Node3D) -> void:
+	_gold_tag = GoldenPin.make_tag()
+	_gold_tag.position = Vector3(0, 0.88, 0)
+	looks.add_child(_gold_tag)
 
 
 ## The pin's body, made once and shared by every pin: the PROFILE spun round
@@ -221,6 +244,8 @@ func _physics_process(_delta: float) -> void:
 	var tilt := rad_to_deg(global_basis.y.angle_to(Vector3.UP))
 	if tilt > FALL_ANGLE or global_position.y < _start_y - FALL_DROP:
 		fallen = true
+		if _gold_tag:
+			_gold_tag.visible = false
 		fell.emit(self)
 
 

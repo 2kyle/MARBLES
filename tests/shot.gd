@@ -14,7 +14,8 @@ extends SceneTree
 ## and reactions (QUICK REACTIONS: all four players' picture bubbles over
 ## their marbles at the start gate), pieces (the PIECE GUIDE page) and
 ## picker (PLAY > PIECES, with a few pieces switched off) and history
-## (CAREER STATS > RECENT MATCHES, with a made-up list, not saved).
+## (CAREER STATS > RECENT MATCHES, with a made-up list, not saved) and
+## gold (the GOLDEN PIN in the rack, close up).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -68,7 +69,7 @@ func _setup() -> void:
 				game.force_theme = arg
 				game._new_match()
 				game.show_title()
-		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "tooeasy", "bars", "chaos", "reactions":
+		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "tooeasy", "bars", "chaos", "reactions", "gold":
 			game.force_theme = arg
 			if mode == "chaos":
 				game._rng.seed = 11   # the same track every time
@@ -208,6 +209,24 @@ func _tick() -> void:
 			game._last_arrival_time = game._roll_time
 			if _t == 5:
 				game.camera.snap_to(game.camera.target)
+		"gold":
+			# GOLDEN PIN: the rack with its gold pin, marbles just arrived.
+			if _t == 4:
+				game._release_marbles()
+				for m in game.marbles:
+					m.freeze = true
+					if m.player_id > 0:
+						m.arrived = true
+						m.global_position = game.deck.to_global(Vector3(m.player_id * 0.8 - 1.6, -2.4, -9))
+			game._last_arrival_time = game._roll_time
+			if _t == 5:
+				game.camera.snap_to(game.camera.target)
+			if _t >= 6:
+				# A closer look than the pin camera's.
+				game.camera.set_process(false)
+				game.camera.set_physics_process(false)
+				game.camera.global_position = game.rack.to_global(Vector3(-0.6, 2.4, 4.2))
+				game.camera.look_at(game.rack.to_global(Vector3(0, 0.6, -2.4)))
 		"fog":
 			# FOG: the marbles rolling with thick fog down the lane.
 			if _t == 4:

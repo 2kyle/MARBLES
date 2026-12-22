@@ -12,6 +12,7 @@ var _wait := 0
 var _ticks := 0
 var _saved_replay := true
 var _saved_too_easy := true
+var _saved_gold := true
 
 
 func _initialize() -> void:
@@ -22,6 +23,8 @@ func _initialize() -> void:
 	_saved_replay = game.settings.strike_replay
 	_saved_too_easy = game.settings.too_easy
 	game.settings.strike_replay = false   # straight to the result
+	_saved_gold = game.settings.golden_pin
+	game.settings.golden_pin = false      # (it has its own test)
 
 
 func check(what: String, ok: bool) -> void:
@@ -160,6 +163,7 @@ func _process(_delta: float) -> bool:
 func _done() -> bool:
 	game.settings.strike_replay = _saved_replay
 	game.settings.too_easy = _saved_too_easy
+	game.settings.golden_pin = _saved_gold
 	print("ALL PASSED" if _fails == 0 else "%d FAILED" % _fails)
 	quit(1 if _fails > 0 else 0)
 	return true

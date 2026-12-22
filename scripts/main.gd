@@ -199,6 +199,8 @@ var frame := 1
 var wild := ""
 ## WILD FRAMES are on for this match (the host's setting, online).
 var wild_on := true
+## GOLDEN PIN switched on? (Online, the host's setting.)
+var gold_on := true
 var totals: Array = []
 var marbles: Array[Marble] = []
 var arrival_order: Array = []
@@ -251,6 +253,7 @@ func _ready() -> void:
 	_rng.randomize()
 	builder.track_reshaped.connect(_on_track_reshaped)
 	rack.swept.connect(_on_rack_swept)
+	rack.gold_fell.connect(_on_gold_fell)
 	arrival_line.body_entered.connect(_on_arrival_line_body_entered)
 	profiles.load_from_disk()
 	daily.load_from_disk()
@@ -1033,7 +1036,7 @@ func _new_match(new_track := true) -> void:
 	if net.is_host():
 		net.send_event("match", {"layout": track.layout, "start": track.start_xz,
 				"decor": ($Course/Decor as TrackDecor).seed, "theme": arena.id, "width": track.lane_width, "lobby": net.lobby,
-				"frames": frames_per_match, "collide": marbles_collide})
+				"frames": frames_per_match, "collide": marbles_collide, "gold_on": gold_on})
 
 
 ## A fresh random track, centred in a random arena.
@@ -1192,6 +1195,9 @@ func _prepare_roll() -> void:
 
 	_put_marbles_at_gate()
 	rack.giant = wild == "giant_pins"
+	if not net.is_client():
+		gold_on = settings.golden_pin
+	rack.golden = GoldenPin.pick(($Course/Decor as TrackDecor).seed, frame, rack.next_count(), gold_on)
 	rack.reset()
 	ball_return.reset()
 	replay.start(marbles + rack.pins)
@@ -1668,7 +1674,7 @@ func request_next() -> void:
 		State.RESULTS:
 			frame += 1
 			_prepare_roll()
-			net.send_event("prepare", {"frame": frame, "wild": wild, "wild_on": wild_on})
+			net.send_event("prepare", {"frame": frame, "wild": wild, "wild_on": wild_on, "gold_on": gold_on})
 			_start_draft()
 		State.MATCH_OVER:
 			if net.is_host():
@@ -2099,11 +2105,13 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			($Course/Decor as TrackDecor).seed = data.decor
 			_set_arena(data.get("theme", "beach"), data.layout, data.start, data.get("width", 5.0))
 			state = State.WAITING
+			gold_on = data.get("gold_on", gold_on)
 			_refresh_colors()
 			_prepare_roll()
 		"prepare":
 			frame = data.frame
 			wild_on = data.get("wild_on", wild_on)   # the host's settings decide
+			gold_on = data.get("gold_on", gold_on)
 			_prepare_roll()   # (so this picks the host's rule, and the same rack)
 			wild = data.get("wild", wild)
 		"draft":
@@ -2124,6 +2132,8 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			if state == State.BUILD:
 				draft_build.end_build()
 			ChaosCrate.drop(builder, data.id, data.pos, data.angle)
+		"gold":
+			_show_gold(data.at, int(data.seat))
 		"countdown":
 			if state == State.BUILD:
 				draft_build.end_build()
@@ -2408,6 +2418,8 @@ func _finish_frame() -> void:
 	if settings.too_easy:
 		Scoring.apply_too_easy(last_result, player_count, arrival_order.size(),
 				rack.standing_count())
+	# GOLDEN PIN (Settings): extra points for whoever knocked it down.
+	Scoring.apply_gold(last_result, rack.gold_credit(), arrival_order.size())
 	for i in player_count:
 		totals[i] += last_result.points[i]
 	frame_points.append(last_result.points.duplicate())
@@ -2657,6 +2669,20 @@ func _on_arrival_line_body_entered(body: Node) -> void:
 		arrival_order.append(body.player_id)
 		_finish_times[body.player_id] = _roll_time
 		_last_arrival_time = _roll_time
+
+
+## The GOLDEN PIN went down: a word over it in the player's colour. (Online
+## guests hear about it from the host.)
+func _on_gold_fell(player_id: int, at: Vector3) -> void:
+	if state != State.ROLLING or net.is_client() or player_id < 0:
+		return
+	_show_gold(at, player_id)
+	net.send_event("gold", {"seat": player_id, "at": at})
+
+
+func _show_gold(at: Vector3, by: int) -> void:
+	PopText.spawn(self, at + Vector3.UP * 1.6, "%s GOT GOLD! +%d" % [seat_name(by), GoldenPin.WORTH],
+			(player_colors[by] as Color).lightened(0.15), 1.6)
 
 
 func _on_rack_swept(player_id: int) -> void:

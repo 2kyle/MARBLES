@@ -14,6 +14,8 @@ extends RefCounted
 ##       track a moment later (see Traps)
 ##   +3  GOLDEN PIN: you knocked down the gold one (a Settings switch, see
 ##       apply_gold), on top of the +1 for the pin
+##   x2  BIG FINISH: in the last frame of the match every point above
+##       counts double (a Settings switch, see apply_big_finish)
 ## Balance rules:
 ##   Too easy: if every marble reaches the pins, nobody gets the race bonus.
 ##   Too hard: if no marble reaches the pins, the frame scores nothing.
@@ -114,6 +116,23 @@ static func apply_gold(result: Dictionary, player_id: int, arrived_count: int) -
 	return true
 
 
+## BIG FINISH rule (Settings > BIG FINISH): in the last frame of a match
+## every point counts double. Call it last, once the other rules have had
+## their say. `result` is changed in place ("double" holds the extra points
+## per player). The pin count stays the real one, so awards and career
+## stats aren't doubled.
+static func apply_big_finish(result: Dictionary) -> void:
+	result["double"] = result.points.duplicate()
+	for i in result.points.size():
+		result.points[i] *= 2
+
+
+## Which frame of the match is the BIG FINISH: the last one, as long as
+## there's more than one (and the rule is on).
+static func is_big_finish(frame: int, frames: int, on := true) -> bool:
+	return on and frames > 1 and frame == frames
+
+
 ## Each player's finishing place (0 = 1st) from match totals. Ties share
 ## the better place, so two players on top are both 1st.
 static func places(totals: Array) -> Array:
@@ -129,7 +148,7 @@ static func places(totals: Array) -> Array:
 
 ## The coins each player earns over a whole match, broken down for the
 ## coins screen. `pins` and `bonus` are match totals per player (bonus is
-## race, sweep, knockout, trap and golden pin points). Returns one Dictionary per player:
+## race, sweep, knockout, trap, golden pin and BIG FINISH points). Returns one Dictionary per player:
 ##   pins, pin_coins, bonus, place (0 = 1st), place_coins, finish, total
 static func match_coins(pins: Array, bonus: Array, totals: Array) -> Array:
 	var place := places(totals)

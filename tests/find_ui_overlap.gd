@@ -88,6 +88,13 @@ func _initialize() -> void:
 			game._new_match()
 			game.menu.close()
 			game._start_draft()],
+		# The longest splash: a BIG FINISH that's a wild frame as well.
+		["finish_draft", 90, func():
+			game.frame = game.frames_per_match
+			game.settings.big_finish = true
+			game._prepare_roll()
+			game.wild = "low_gravity"
+			game._start_draft()],
 		["wild_draft", 90, func():
 			game.frame = 3
 			game._prepare_roll()

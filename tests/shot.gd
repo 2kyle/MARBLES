@@ -15,7 +15,8 @@ extends SceneTree
 ## their marbles at the start gate), pieces (the PIECE GUIDE page) and
 ## picker (PLAY > PIECES, with a few pieces switched off) and history
 ## (CAREER STATS > RECENT MATCHES, with a made-up list, not saved) and
-## gold (the GOLDEN PIN in the rack, close up).
+## gold (the GOLDEN PIN in the rack, close up) and finish (the BIG FINISH
+## splash as the last frame's draft starts).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -33,7 +34,7 @@ func _initialize() -> void:
 	if a.size() > 2: arg = a[2]
 	if a.size() > 3: arg2 = a[3]
 	if mode == "awards": shot_at = 360
-	if mode == "wild": shot_at = 12
+	if mode in ["wild", "finish"]: shot_at = 12
 	if mode == "trap": shot_at = 40
 	if mode == "firstpick": shot_at = 50
 	if mode == "skee": shot_at = 75
@@ -69,7 +70,7 @@ func _setup() -> void:
 				game.force_theme = arg
 				game._new_match()
 				game.show_title()
-		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "tooeasy", "bars", "chaos", "reactions", "gold":
+		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "tooeasy", "bars", "chaos", "reactions", "gold", "finish":
 			game.force_theme = arg
 			if mode == "chaos":
 				game._rng.seed = 11   # the same track every time
@@ -239,6 +240,14 @@ func _tick() -> void:
 			if _t == 4:
 				game.frame = 2
 				game.totals = [9, 2, 7, 5]
+				game._start_draft()
+		"finish":
+			# BIG FINISH: the last frame's splash (points count double).
+			if _t == 4:
+				game.settings.big_finish = true
+				game.settings.wild_frames = false
+				game.frame = game.frames_per_match
+				game._prepare_roll()
 				game._start_draft()
 		"wild":
 			# A WILD FRAME's splash as its draft starts (arg2 = rule id).

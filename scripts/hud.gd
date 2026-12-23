@@ -34,6 +34,9 @@ var _wild_edge: Control      # a soft glow round the screen edge in the rule's c
 var _wild_style: StyleBoxFlat
 var _run_clock: Label        # hub TIME TRIAL clock, top middle
 var _wild_splash: Control    # the big announcement when a wild frame's draft starts
+## The splash for the last frame of a match (see Scoring.apply_big_finish).
+const BIG_FINISH := {"id": "", "top": "LAST FRAME!", "name": "BIG FINISH",
+		"about": "Every point counts double.", "color": Color(1.0, 0.55, 0.7)}
 var _wild_shown := ""        # "frame|id" the splash last played for
 var _board: PanelContainer
 var _board_grid: VBoxContainer
@@ -327,6 +330,8 @@ func _update_scores(game) -> void:
 
 func _update_top(game) -> void:
 	var text := "FRAME %d/%d" % [game.frame, game.frames_per_match]
+	if game.is_big_finish(game.frame):
+		text += "      POINTS x2"
 	if game.daily_on:
 		text = "DAILY      " + text
 	if game.state in [game.State.COUNTDOWN, game.State.ROLLING, game.State.RESULTS, game.State.MATCH_OVER]:
@@ -449,12 +454,21 @@ func _update_wild(game) -> void:
 		_wild_chip.offset_top = 118 if _banner.visible else 66
 		_wild_chip.offset_bottom = _wild_chip.offset_top
 	var key := "%d|%s" % [game.frame, game.wild]
-	if on and game.state == game.State.DRAFT and key != _wild_shown:
+	var finish: bool = game.is_big_finish(game.frame)
+	if game.frame == 1:
+		_wild_shown = ""   # a new match: every splash may play again
+	if (on or finish) and game.state == game.State.DRAFT and key != _wild_shown:
 		_wild_shown = key
-		_show_wild_splash(w)
+		if on:
+			_show_wild_splash(w, "BIG FINISH! POINTS COUNT DOUBLE" if finish else "")
+		else:
+			_show_wild_splash(BIG_FINISH)
 
 
-func _show_wild_splash(w: Dictionary) -> void:
+## The big announcement as a draft starts. `w` is a WILD FRAMES rule (or
+## BIG_FINISH, which has its own top line and no icon). `extra` is one more
+## gold line, for a last frame that's wild as well.
+func _show_wild_splash(w: Dictionary, extra := "") -> void:
 	if _wild_splash:
 		_wild_splash.queue_free()
 	_wild_splash = Control.new()
@@ -472,12 +486,13 @@ func _show_wild_splash(w: Dictionary) -> void:
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wild_splash.add_child(box)
-	var icon := WildIcon.make(w.id, 150)
-	icon.spin = true
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(icon)
+	if w.id != "":
+		var icon := WildIcon.make(w.id, 150)
+		icon.spin = true
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(icon)
 	var top := _text(40, GOLD)
-	top.text = "WILD FRAME!"
+	top.text = w.get("top", "WILD FRAME!")
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(top)
 	var name_l := _text(96, w.color)
@@ -488,7 +503,14 @@ func _show_wild_splash(w: Dictionary) -> void:
 	about.text = w.about
 	about.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(about)
-	for l in [top, name_l, about]:
+	var words := [top, name_l, about]
+	if extra != "":
+		var more := _text(34, GOLD)
+		more.text = extra
+		more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(more)
+		words.append(more)
+	for l in words:
 		l.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.1))
 		l.add_theme_constant_override("outline_size", 14)
 	box.pivot_offset = get_viewport().get_visible_rect().size / 2.0
@@ -1231,6 +1253,8 @@ func _fill_board(game) -> void:
 			lines.append(_coins_text(game, false))
 			if game.wild_for(game.frame + 1) != "":
 				lines.append("NEXT UP: A WILD FRAME!")
+			if game.is_big_finish(game.frame + 1):
+				lines.append("NEXT UP: THE BIG FINISH! POINTS COUNT DOUBLE")
 		game.State.MATCH_OVER:
 			_board_title.text = _winner_text(game)
 			lines.append(game.daily_summary())
@@ -1752,6 +1776,9 @@ func _frame_summary(game) -> String:
 		var gold: Array = r.get("gold", [])
 		if i < gold.size() and gold[i] > 0:
 			bits.append("gold pin +%d" % gold[i])
+		var double: Array = r.get("double", [])
+		if i < double.size() and double[i] > 0:
+			bits.append("big finish +%d" % double[i])
 		parts.append("%s +%d  (%s)" % [game.seat_name(i), r.points[i], ", ".join(bits)])
 	var text := "      ".join(parts)
 	if r.note != "":

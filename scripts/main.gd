@@ -201,6 +201,8 @@ var wild := ""
 var wild_on := true
 ## GOLDEN PIN switched on? (Online, the host's setting.)
 var gold_on := true
+## BIG FINISH switched on? (Online, the host's setting.)
+var finish_on := true
 var totals: Array = []
 var marbles: Array[Marble] = []
 var arrival_order: Array = []
@@ -1036,7 +1038,7 @@ func _new_match(new_track := true) -> void:
 	if net.is_host():
 		net.send_event("match", {"layout": track.layout, "start": track.start_xz,
 				"decor": ($Course/Decor as TrackDecor).seed, "theme": arena.id, "width": track.lane_width, "lobby": net.lobby,
-				"frames": frames_per_match, "collide": marbles_collide, "gold_on": gold_on})
+				"frames": frames_per_match, "collide": marbles_collide, "gold_on": gold_on, "finish_on": finish_on})
 
 
 ## A fresh random track, centred in a random arena.
@@ -1154,6 +1156,12 @@ func wild_for(f: int) -> String:
 	return WildFrames.pick(f, ($Course/Decor as TrackDecor).seed, wild_on)
 
 
+## BIG FINISH: do points count double in frame `f`? Only in the last frame,
+## and never in the DAILY CHALLENGE, so everyone's daily scores compare.
+func is_big_finish(f: int) -> bool:
+	return Scoring.is_big_finish(f, frames_per_match, finish_on and not daily_on)
+
+
 func _prepare_roll() -> void:
 	## Put fresh marbles at the start gate (frozen) and a fresh rack of pins.
 	if podium and podium.visible:
@@ -1197,6 +1205,7 @@ func _prepare_roll() -> void:
 	rack.giant = wild == "giant_pins"
 	if not net.is_client():
 		gold_on = settings.golden_pin
+		finish_on = settings.big_finish
 	rack.golden = GoldenPin.pick(($Course/Decor as TrackDecor).seed, frame, rack.next_count(), gold_on)
 	rack.reset()
 	ball_return.reset()
@@ -1674,7 +1683,7 @@ func request_next() -> void:
 		State.RESULTS:
 			frame += 1
 			_prepare_roll()
-			net.send_event("prepare", {"frame": frame, "wild": wild, "wild_on": wild_on, "gold_on": gold_on})
+			net.send_event("prepare", {"frame": frame, "wild": wild, "wild_on": wild_on, "gold_on": gold_on, "finish_on": finish_on})
 			_start_draft()
 		State.MATCH_OVER:
 			if net.is_host():
@@ -2106,12 +2115,14 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			_set_arena(data.get("theme", "beach"), data.layout, data.start, data.get("width", 5.0))
 			state = State.WAITING
 			gold_on = data.get("gold_on", gold_on)
+			finish_on = data.get("finish_on", finish_on)
 			_refresh_colors()
 			_prepare_roll()
 		"prepare":
 			frame = data.frame
 			wild_on = data.get("wild_on", wild_on)   # the host's settings decide
 			gold_on = data.get("gold_on", gold_on)
+			finish_on = data.get("finish_on", finish_on)
 			_prepare_roll()   # (so this picks the host's rule, and the same rack)
 			wild = data.get("wild", wild)
 		"draft":
@@ -2420,6 +2431,9 @@ func _finish_frame() -> void:
 				rack.standing_count())
 	# GOLDEN PIN (Settings): extra points for whoever knocked it down.
 	Scoring.apply_gold(last_result, rack.gold_credit(), arrival_order.size())
+	# BIG FINISH (Settings): everything counts double in the last frame.
+	if is_big_finish(frame):
+		Scoring.apply_big_finish(last_result)
 	for i in player_count:
 		totals[i] += last_result.points[i]
 	frame_points.append(last_result.points.duplicate())

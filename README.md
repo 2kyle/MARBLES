@@ -180,6 +180,16 @@ It's a different pin each frame, but never the one at the very front, because th
 
 It's on to start with. Switch it off in **Settings > GOLDEN PIN**. Online, the host's setting decides. To change how much it's worth, edit `WORTH` in `scripts/golden_pin.gd`. Your own Blender pin model gets painted gold as well.
 
+### Big Finish
+
+![The BIG FINISH splash as the last frame's draft starts: every point counts double](docs/big_finish.png)
+
+In the **last frame of a match, every point counts double**: pins, sweep, race, knockouts, traps and the golden pin (and so the coins too). So nobody is out of it until the very end. The scoreboard warns you one frame early, a big **BIG FINISH** splash opens the last draft, and the badge at the top says **POINTS x2** all frame. If the last frame is a wild frame as well, you get both at once.
+
+On the scoreboard the extra points show as a pink **DOUBLE** chunk in the points bars. Awards and career stats still count real pins, not doubled ones (your best match score does include the doubled points). It's never used in the DAILY CHALLENGE, so everyone's daily scores compare fairly.
+
+It's on to start with. Switch it off in **Settings > BIG FINISH**. Online, the host's setting decides. The rule itself is `apply_big_finish` in `scripts/scoring.gd`.
+
 ### Quick reactions
 
 ![Four reaction bubbles over the marbles at the start gate: laughing, thumbs up, wow and angry](docs/reactions.png)
@@ -450,6 +460,7 @@ After each frame the scoreboard has a **THIS FRAME** section under the player ro
 | **KO** | orange | your piece knocked someone's marble out |
 | **TRAP** | purple | TRAPPED! points |
 | **GOLD** | yellow | knocking down the golden pin |
+| **DOUBLE** | pink | the BIG FINISH: the same points again in the last frame |
 
 The chunks grow in one player after another, in time with the scores counting up, and each one lands with a little shine and a few rock chips (the "pickaxe on rock" feel, no sound). Every chunk's width matches its points, and all bars use the same scale, so a longer bar really means more points. A chunk too thin for its word just shows the number (or nothing), so the writing never spills over. The player's total for the frame is on the right. Names show their PLAYER SYMBOLS shape when that's on. Online, guests see exactly the same bars, because they're drawn from the frame result the host already sends. If a rule ever changes a bonus (or takes it away), its chunk just gets smaller or disappears, and any points the bars don't know about show as a grey **BONUS** chunk, so the bars always add up to the frame score. The code is `scripts/points_bars.gd`.
 
@@ -600,6 +611,7 @@ The track finishes in a bowling alley: a maple lane with arrows, gutters either 
 | Each pin your marble knocks down (a chain reaction counts for whoever started it) | 1 |
 | Clean sweep: you knock down the last pin standing | +5 |
 | Golden pin: you knock down the gold one (a Settings switch) | +3 |
+| Big Finish: the last frame of a match (a Settings switch) | everything x2 |
 | First / second / third marble to reach the pins (yellow line) | +3 / +2 / +1 |
 | Your piece knocks another player's marble out (gutter cut or trapdoor) | +2 |
 
@@ -832,6 +844,7 @@ godot --headless --script res://tests/test_piece_guide.gd
 godot --headless --fixed-fps 120 --script res://tests/test_piece_picker.gd
 godot --headless --fixed-fps 120 --script res://tests/test_recent_matches.gd
 godot --headless --fixed-fps 120 --script res://tests/test_golden_pin.gd
+godot --headless --fixed-fps 120 --script res://tests/test_big_finish.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

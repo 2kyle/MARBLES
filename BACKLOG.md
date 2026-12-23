@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Big Finish** *(suggested by Claude)* (December 23, branch `nightly/big-finish`)
+  In the last frame of a match every point counts double, so nobody is out of it until the end. A splash opens the last draft, the badge says POINTS x2, and the points bars get a DOUBLE chunk. Settings > BIG FINISH switches it off; online, the host's setting decides. Not used in the daily challenge.
 
 ## Done
 

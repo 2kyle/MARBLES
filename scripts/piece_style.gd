@@ -69,6 +69,18 @@ const STYLES := {
 		"Frost": {"base": Color(0.93, 0.97, 1.0), "rough": 0.9},
 		"*": {"base": Color(0.95, 0.98, 1.0), "rough": 0.8},
 	},
+	"cannon": {
+		"Cart": {"base": Color(0.62, 0.42, 0.26), "accent": Color(0.44, 0.29, 0.17), "pattern": "wood", "scale": 5.0, "axis": Vector3(0, 0, 1)},
+		"WheelL": {"base": Color(0.95, 0.3, 0.36), "rough": 0.4},
+		"WheelR": {"base": Color(0.95, 0.3, 0.36), "rough": 0.4},
+		"HubL": {"base": GOLD, "rough": 0.3},
+		"HubR": {"base": GOLD, "rough": 0.3},
+		"Tube": {"base": Color(0.2, 0.26, 0.6), "accent": WHITE, "pattern": "stripes", "scale": 3.0, "axis": Vector3(0, 0, 1), "rough": 0.3},
+		"Back": {"base": Color(0.2, 0.26, 0.6), "rough": 0.3},
+		"Lip": {"base": GOLD, "rough": 0.3},
+		"Hole": {"base": Color(0.04, 0.03, 0.05), "rough": 1.0},
+		"Fuse": {"base": Color(0.9, 0.85, 0.7), "rough": 0.9},
+	},
 	"curve": {
 		"*": {"base": Color(0.25, 0.5, 0.95), "accent": WHITE, "pattern": "stripes", "scale": 6.0, "axis": Vector3.UP},
 	},

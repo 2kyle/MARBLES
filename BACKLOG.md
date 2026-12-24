@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Cannon piece** *(suggested by Claude)* (December 24, branch `nightly/cannon-piece`)
+  A new piece: roll into the little circus cannon and it swallows your marble (GULP!), fizzes for a moment, then fires you high through the air the way it points (BOOM!). Aim it down the lane for a flying shortcut, or sideways to shoot rivals over the wall for the TRAPPED! point. One marble at a time, one shot each per frame. Works online.
 
 ## Done
 

@@ -92,6 +92,10 @@ var knocked_out_by := -1
 ## Player whose piece this marble touched just before falling off the
 ## track (TRAPPED!), or -1. Set by the game.
 var trapped_by := -1
+## Player whose cannon fired this marble, until it next touches down (-1 =
+## nobody). A shot over the wall can take longer to fall than a trap lasts,
+## so main.gd keeps the trap alive while this is set.
+var flung_by := -1
 ## Seconds this marble has been nearly still (the game nudges stuck marbles).
 var still_time := 0.0
 ## Furthest the marble has got down the track, and when (the game rescues
@@ -453,6 +457,7 @@ func _track_landing(delta: float) -> void:
 		landed.emit(_fall_speed)
 		_hop_puff()
 	_last_floor = floor_normal()
+	flung_by = -1
 	_air_time = 0.0
 	_fall_speed = 0.0
 

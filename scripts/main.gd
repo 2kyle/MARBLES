@@ -2310,6 +2310,8 @@ func _update_roll(delta: float) -> void:
 	for m in marbles:
 		if not m.out and not m.arrived:
 			var owner := _piece_owner_touching(m)
+			if owner < 0:
+				owner = m.flung_by   # still flying from a cannon shot
 			if owner >= 0:
 				traps.touch(m.player_id, owner, _roll_time)
 		if not m.out and not m.arrived and m.global_position.y < out_of_bounds_y:

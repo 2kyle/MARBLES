@@ -232,6 +232,19 @@ The **Ice Patch** is a new piece: a slippery sheet of pale blue ice with white c
 
 Nothing on it moves, so it works the same in online games. How slippery it is lives at the top of `scripts/ice_patch.gd` (`GLIDE` for the extra slide, `SLIDE_OFF` for how long steering stays off after you leave the ice).
 
+### Cannon
+
+![Two Cannons on the lane: the near one has a pink marble peeking out of its barrel with the fuse lit, the far one is aimed at the side wall](docs/cannon.png)
+
+The **Cannon** is a new piece: a stubby blue circus cannon on a little wooden cart. Roll into it and it swallows your marble with a **GULP!**. The fuse fizzes for just under a second while your marble peeks out of the barrel, then **BOOM!** you're fired up and away, the way the cannon points. Turn it with the rotate key to aim (the arrow under your cursor shows which way):
+
+- **Down the lane** it's a flying shortcut, about 6 or 7 m through the air. On a bend, "straight ahead" may not be where the track goes!
+- **Sideways** it shoots marbles clean over the wall. If it's yours and a rival gets fired off, you get the **TRAPPED!** point, however long they take to fall.
+
+It holds one marble at a time, and each marble can be fired once per frame by the same cannon. After that, or while it's busy with someone else, it's just a solid lump to steer round. Online, the host does the firing and everyone sees the fuse and the BOOM!.
+
+The settings are at the top of `scripts/cannon.gd`: `FUSE_TIME` for the wait, `POWER` for how far it fires and `POWER_UP` for how high.
+
 ### Corkscrew
 
 ![A Corkscrew: the track spirals down and passes under itself, with posts moved out beside the lower track](docs/corkscrew.png)
@@ -523,6 +536,7 @@ Pieces further down the track move with it, and the pins move to the new end.
 | Trapdoor | Two doors in the lane that drop open every few seconds (amber lamps warn first, red means open). Fall in and your frame is over. Whoever placed it gets +2. See [Trapdoor](#trapdoor) |
 | Boxing Glove | A spring-loaded glove that winds up (amber lamp) and punches marbles sideways across its striped strip every few seconds. Turn it to aim the punch. See [Boxing Glove](#boxing-glove) |
 | Ice Patch | A slippery sheet of ice: no steering while you're on it, you just slide the way you were going. Hop to get across. See [Ice Patch](#ice-patch) |
+| Cannon | Swallows a marble that rolls into it, then fires it high through the air the way it points. Turn it to aim. One marble at a time, one shot each per frame. See [Cannon](#cannon) |
 | Bomb (item) | Drop it on the lane to blow up every piece inside the red circle. It doesn't stay |
 
 ![The pieces in their painted-toy finish](docs/pieces.png)
@@ -741,6 +755,7 @@ scripts/
   trapdoor.gd        the Trapdoor: doors that drop open on the roll clock
   boxing_glove.gd    the Boxing Glove: a spring glove that punches on the roll clock
   ice_patch.gd       the Ice Patch: no steering while a marble is on it
+  cannon.gd          the Cannon: swallows a marble, then fires it where it points
   controls.gd        all the key and controller bindings
   controls_diagram.gd  the drawn keyboard and controller on the Controls page
   art_style.gd       the shared look: sky, haze and puffy clouds
@@ -763,7 +778,7 @@ tests/
   test_controls.gd   presses fake keys and controller buttons through menus, settings and a match
   sim_roll.gd        plays frames with no one at the keys and prints results
   sim_items.gd       tries the teleporter, wind fan, Wall Breaker, Narrow Bridge and S-Bend, and
-                     any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, boxing_glove, ice_patch, track_oil...)
+                     any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, boxing_glove, ice_patch, cannon, track_oil...)
   sim_skee.gd        rolls SKEE-JUMP at several speeds and prints the scores
   test_skee_jump.gd  a perfect 300 (coins, saved best, achievement), the HIGH SCORES board, SHORT! vs OVER!
   shot_pieces.gd     screenshots of the newest pieces, draft cards and SKEE-JUMP
@@ -838,6 +853,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_reactions.gd
 godot --headless --fixed-fps 120 --script res://tests/test_trapdoor.gd
 godot --headless --fixed-fps 120 --script res://tests/test_boxing_glove.gd
 godot --headless --fixed-fps 120 --script res://tests/test_ice_patch.gd
+godot --headless --fixed-fps 120 --script res://tests/test_cannon.gd
 godot --headless --fixed-fps 120 --script res://tests/test_career_stats.gd
 godot --headless --fixed-fps 120 --script res://tests/test_player_names.gd
 godot --headless --script res://tests/test_piece_guide.gd

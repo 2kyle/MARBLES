@@ -148,6 +148,14 @@ const PIECES := {
 		"kind": "piece", "radius": 1.1, "base_rotation": 0.0,
 		"new": true,
 	},
+	"cannon": {
+		"name": "Cannon",
+		"about": "Fires balls where it points",
+		"scene": "res://scenes/pieces/cannon.tscn",
+		"kind": "piece", "radius": 0.9, "base_rotation": 0.0,
+		"aimed": true,
+		"new": true,
+	},
 	"track_bend": {
 		"name": "Track Bend",
 		"about": "Bends the track",

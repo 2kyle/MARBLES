@@ -116,7 +116,7 @@ func _process(_delta: float) -> bool:
 		_left_replay_to = game.state
 	if game.state == game.State.RESULTS and not _result_frames.has(game.frame):
 		_result_frames[game.frame] = true
-		print("CLIENT frame %d totals %s pieces %d gold %d double %s" % [game.frame, game.totals, game.builder.placed.size(), game.rack.golden, game.last_result.has("double")])
+		print("CLIENT frame %d totals %s pieces %d gold %d double %s crown %d" % [game.frame, game.totals, game.builder.placed.size(), game.rack.golden, game.last_result.has("double"), game.crown_player])
 		if game.frame == 1:
 			check("I'm seat 2", game.net.my_seat == 1)
 			check("3 seats, seat 3 shown as a bot", game.player_count == 3 and game.seat_name(2) == "BOT" and game.is_bot(2))

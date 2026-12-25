@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Crown Bounty** *(suggested by Claude)* (December 25, branch `nightly/crown-bounty`)
+  From frame 2, whoever is in the lead rolls with a gold crown over their marble. If your piece traps or knocks them out you get 2 extra points and a CROWN DOWN! pops up. Nobody wears it while the lead is tied. Settings > CROWN BOUNTY switches it off; online, the host's setting decides. Not used in the daily challenge.
 
 ## Done
 

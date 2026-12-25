@@ -1251,10 +1251,15 @@ func _fill_board(game) -> void:
 			# The bars show each player's points; just the note goes here.
 			lines.append(game.last_result.get("note", ""))
 			lines.append(_coins_text(game, false))
-			if game.wild_for(game.frame + 1) != "":
-				lines.append("NEXT UP: A WILD FRAME!")
+			# One line for what's next, so a busy frame still fits at 720p.
+			var next_wild: bool = game.wild_for(game.frame + 1) != ""
 			if game.is_big_finish(game.frame + 1):
-				lines.append("NEXT UP: THE BIG FINISH! POINTS COUNT DOUBLE")
+				lines.append("NEXT UP: %s POINTS COUNT DOUBLE" % ("A WILD BIG FINISH!" if next_wild else "THE BIG FINISH!"))
+			elif next_wild:
+				lines.append("NEXT UP: A WILD FRAME!")
+			var crown: int = game.crown_for(game.frame + 1)
+			if crown >= 0:
+				lines.append("%s WEARS THE CROWN! TAKE THEM OUT FOR +%d" % [game.seat_name(crown), CrownBounty.WORTH])
 		game.State.MATCH_OVER:
 			_board_title.text = _winner_text(game)
 			lines.append(game.daily_summary())
@@ -1776,6 +1781,9 @@ func _frame_summary(game) -> String:
 		var gold: Array = r.get("gold", [])
 		if i < gold.size() and gold[i] > 0:
 			bits.append("gold pin +%d" % gold[i])
+		var bounty: Array = r.get("bounty", [])
+		if i < bounty.size() and bounty[i] > 0:
+			bits.append("crown +%d" % bounty[i])
 		var double: Array = r.get("double", [])
 		if i < double.size() and double[i] > 0:
 			bits.append("big finish +%d" % double[i])

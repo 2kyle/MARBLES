@@ -581,6 +581,11 @@ func _build_settings_page() -> void:
 	gold.value_changed.connect(func(i):
 		settings.golden_pin = i == 1
 		_save())
+	# The leader wears a crown; taking them out pays extra.
+	var crown := _stepper(page, "CROWN BOUNTY", ["OFF", "ON"])
+	crown.value_changed.connect(func(i):
+		settings.crown_bounty = i == 1
+		_save())
 	# Points count double in the last frame of a match.
 	var finish := _stepper(page, "BIG FINISH", ["OFF", "ON"])
 	finish.value_changed.connect(func(i):
@@ -607,6 +612,7 @@ func _build_settings_page() -> void:
 		too_easy.index = 1 if settings.too_easy else 0
 		chaos.index = 1 if settings.chaos_crate else 0
 		gold.index = 1 if settings.golden_pin else 0
+		crown.index = 1 if settings.crown_bounty else 0
 		finish.index = 1 if settings.big_finish else 0
 		symbols.index = 1 if settings.player_symbols else 0)
 	_button(page, "BACK", back)

@@ -203,6 +203,12 @@ var wild_on := true
 var gold_on := true
 ## BIG FINISH switched on? (Online, the host's setting.)
 var finish_on := true
+## CROWN BOUNTY switched on? (Online, the host's setting.)
+var bounty_on := true
+## Who wears the leader's crown this frame (-1 = nobody), and whose piece
+## took them out (-1 = nobody's).
+var crown_player := -1
+var bounty_player := -1
 var totals: Array = []
 var marbles: Array[Marble] = []
 var arrival_order: Array = []
@@ -1038,7 +1044,7 @@ func _new_match(new_track := true) -> void:
 	if net.is_host():
 		net.send_event("match", {"layout": track.layout, "start": track.start_xz,
 				"decor": ($Course/Decor as TrackDecor).seed, "theme": arena.id, "width": track.lane_width, "lobby": net.lobby,
-				"frames": frames_per_match, "collide": marbles_collide, "gold_on": gold_on, "finish_on": finish_on})
+				"frames": frames_per_match, "collide": marbles_collide, "gold_on": gold_on, "finish_on": finish_on, "bounty_on": bounty_on})
 
 
 ## A fresh random track, centred in a random arena.
@@ -1162,6 +1168,14 @@ func is_big_finish(f: int) -> bool:
 	return Scoring.is_big_finish(f, frames_per_match, finish_on and not daily_on)
 
 
+## CROWN BOUNTY: who wears the leader's crown in frame `f` (-1 = nobody).
+## Never in the DAILY CHALLENGE, so everyone's daily scores compare.
+func crown_for(f: int) -> int:
+	if not net.is_client():
+		bounty_on = settings.crown_bounty
+	return CrownBounty.pick(totals.slice(0, player_count), f, bounty_on and not daily_on)
+
+
 func _prepare_roll() -> void:
 	## Put fresh marbles at the start gate (frozen) and a fresh rack of pins.
 	if podium and podium.visible:
@@ -1181,10 +1195,13 @@ func _prepare_roll() -> void:
 
 	# Every third frame bends a rule (the same one on every computer).
 	wild = wild_for(frame)
+	crown_player = crown_for(frame)
+	bounty_player = -1
 	for i in player_count:
 		var m: Marble = marble_scene.instantiate()
 		m.player_id = i
 		m.symbol_seat = i
+		m.crowned = i == crown_player
 		m.look = look_for(i)
 		m.preview = state == State.WAITING
 		m.freeze = true
@@ -1683,7 +1700,7 @@ func request_next() -> void:
 		State.RESULTS:
 			frame += 1
 			_prepare_roll()
-			net.send_event("prepare", {"frame": frame, "wild": wild, "wild_on": wild_on, "gold_on": gold_on, "finish_on": finish_on})
+			net.send_event("prepare", {"frame": frame, "wild": wild, "wild_on": wild_on, "gold_on": gold_on, "finish_on": finish_on, "bounty_on": bounty_on})
 			_start_draft()
 		State.MATCH_OVER:
 			if net.is_host():
@@ -2116,6 +2133,7 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			state = State.WAITING
 			gold_on = data.get("gold_on", gold_on)
 			finish_on = data.get("finish_on", finish_on)
+			bounty_on = data.get("bounty_on", bounty_on)
 			_refresh_colors()
 			_prepare_roll()
 		"prepare":
@@ -2123,8 +2141,11 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			wild_on = data.get("wild_on", wild_on)   # the host's settings decide
 			gold_on = data.get("gold_on", gold_on)
 			finish_on = data.get("finish_on", finish_on)
+			bounty_on = data.get("bounty_on", bounty_on)
 			_prepare_roll()   # (so this picks the host's rule, and the same rack)
 			wild = data.get("wild", wild)
+		"bounty":
+			_show_bounty(data.at, data.by)
 		"draft":
 			frame = data.frame
 			draft_build.mirror_draft(data.crate, data.get("first", []))
@@ -2324,6 +2345,7 @@ func _update_roll(delta: float) -> void:
 				_show_trap(m.global_position, by)
 				_rumble(by, 0.5, 0.3, 0.2)
 		_unstick(m, delta)
+	_check_bounty()
 
 	var all_done := true
 	for m in marbles:
@@ -2381,6 +2403,25 @@ func _show_trap(at: Vector3, by: int) -> void:
 			"TRAPPED BY %s!" % seat_name(by), col.lightened(0.15), 1.6)
 
 
+## CROWN BOUNTY: did someone's piece just take the leader out?
+func _check_bounty() -> void:
+	if crown_player < 0 or bounty_player >= 0 or crown_player >= marbles.size():
+		return
+	var m := marbles[crown_player]
+	bounty_player = CrownBounty.taken_by(m)
+	if bounty_player < 0:
+		return
+	_show_bounty(m.global_position, bounty_player)
+	_rumble(bounty_player, 0.6, 0.5, 0.3)
+	net.send_event("bounty", {"at": m.global_position, "by": bounty_player})
+
+
+## "CROWN DOWN! +2" where the leader went out, just above the TRAPPED! words.
+func _show_bounty(at: Vector3, by: int) -> void:
+	PopText.spawn(self, Vector3(at.x, maxf(at.y, Arena.GROUND_Y) + 3.5, at.z),
+			"CROWN DOWN! %s +%d" % [seat_name(by), CrownBounty.WORTH], CrownBounty.COLOR, 1.6)
+
+
 func _unstick(m: Marble, delta: float) -> void:
 	if m.out or m.arrived or m.freeze:
 		m.still_time = 0.0
@@ -2431,6 +2472,8 @@ func _finish_frame() -> void:
 				rack.standing_count())
 	# GOLDEN PIN (Settings): extra points for whoever knocked it down.
 	Scoring.apply_gold(last_result, rack.gold_credit(), arrival_order.size())
+	# CROWN BOUNTY (Settings): extra points for taking the leader out.
+	Scoring.apply_bounty(last_result, bounty_player, arrival_order.size())
 	# BIG FINISH (Settings): everything counts double in the last frame.
 	if is_big_finish(frame):
 		Scoring.apply_big_finish(last_result)

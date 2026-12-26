@@ -1105,6 +1105,7 @@ func _on_track_reshaped() -> void:
 	if state != State.ROLLING:
 		_put_marbles_at_gate()
 		rack.reset()
+		replay.start(marbles + rack.pins)   # new pins, so film those
 		_freeze_if_client()
 
 

@@ -409,7 +409,7 @@ If a single player knocks down every pin in a frame on their own, a big **STRIKE
 
 Before the STRIKE! banner, the game shows the strike again in **slow motion** from a low camera beside the pins. Black cinema bars slide in with a blinking red **REPLAY** tag, and a red line along the bottom shows how far through it is. It starts just before the first pin is hit, slows right down for the crash, and ends just after the last pin falls (about 5 seconds). **Press any key or button to skip it.** Then the STRIKE! banner and the scores carry on as usual.
 
-How it works: while the marbles roll, `scripts/strike_replay.gd` notes where every marble and pin is, 60 times a second, keeping the last 8 seconds. For the replay it freezes everything and moves each piece back through those spots, blending smoothly between them, then puts everything exactly where the roll ended. Nothing is re-simulated, so the replay always matches what really happened.
+How it works: while the marbles roll, `scripts/strike_replay.gd` notes where every marble and pin is, 60 times a second, keeping the last 8 seconds. For the replay it freezes everything and moves each piece back through those spots, blending smoothly between them, then puts everything exactly where the roll ended. Nothing is re-simulated, so the replay always matches what really happened. Placing a track card stands a new set of pins, so the recording starts again with those.
 
 Switch it off in **Settings > STRIKE REPLAY**.
 
@@ -771,7 +771,8 @@ tests/
   shot_ta.gd         screenshot of a TA card being placed (see the top of the file)
   shot_corkscrew.gd  screenshot of a Corkscrew from the side, passing under itself
   test_corkscrew.gd  drops a Corkscrew, checks the bridge height and posts, and rolls marbles round it
-  test_strike_replay.gd  a strike plays the replay, any key skips it, everything ends up back in place
+  test_strike_replay.gd  a strike plays the replay (after a track card too), any key skips it, everything ends up back in place
+  fixed_track.gd     the same plain track every time, for tests that put a piece at a fixed spot (not a test)
   test_photo_mode.gd     the pause menu opens photo mode, the camera flies, zooms and tilts, Esc puts it all back
   shot_photo.gd          takes a photo-mode picture mid-roll (needs a real window) and checks the photo saves
   test_match_awards.gd   the award rules, and the awards screen before the podium (skippable)

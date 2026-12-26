@@ -8,6 +8,8 @@ extends SceneTree
 ##     (half a second isn't enough).
 ##   godot --headless --fixed-fps 120 --script res://tests/test_ring_loop_achievements.gd
 
+const FixedTrack := preload("res://tests/fixed_track.gd")
+
 var game: Node
 var _t := 0
 var _fails := 0
@@ -68,6 +70,8 @@ func _physics_process(_d: float) -> bool:
 			# A match: put a Loop-de-Loop on the lane and start the roll.
 			if _t < 30:   # let the match set up first
 				return false
+			# In a left bend, where marbles lose the most speed on the way in.
+			FixedTrack.use(game, FixedTrack.left_bend())
 			var b: CourseBuilder = game.builder
 			check("a Loop-de-Loop can be placed", b.place("loop_de_loop", Vector2(0.0, -12.0), 0.0, 0))
 			_loop = b.last_placed
@@ -162,3 +166,4 @@ func _physics_process(_d: float) -> bool:
 func _done() -> void:
 	Achievements.reset()
 	print("ALL PASSED" if _fails == 0 else "%d ring and loop achievement checks FAILED" % _fails)
+	quit(1 if _fails > 0 else 0)

@@ -5,6 +5,8 @@ extends SceneTree
 ## plain lane does turn a marble. Pops SLIP! once per visit.
 ##   godot --headless --fixed-fps 120 --script res://tests/test_ice_patch.gd
 
+const FixedTrack := preload("res://tests/fixed_track.gd")
+
 var game: Node
 var ice: IcePatch
 var _fails := 0
@@ -67,6 +69,7 @@ func _process(_delta: float) -> bool:
 				game.auto_how_to_play = false
 				game.settings.strike_replay = false
 				game.frames_per_match = 1
+				FixedTrack.use(game)
 				check("at least two marbles", game.marbles.size() >= 2)
 				check("ice patch placed", game.builder.place("ice_patch", SPOT, 0.0, 1))   # P2's
 				ice = game.builder.last_placed

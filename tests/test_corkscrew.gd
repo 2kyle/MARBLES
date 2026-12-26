@@ -68,12 +68,16 @@ func _setup() -> void:
 	var track: Track = game.track
 	b.clear()
 	_check(not track.has_bridge(), "a fresh random track never crosses itself")
+	# A track with a gap doesn't do here: nobody hops, so a marble could drop
+	# through the gap onto the spiral's lower half. A crowded one may have no
+	# room for a spiral. Both are fine in the game, so deal another track.
+	var spot = _find_spot()
+	var tries := 0
+	while (spot == null or not track.gaps.is_empty()) and tries < 20:
+		game._new_match()
+		spot = _find_spot()
+		tries += 1
 	var old_layout: Array = track.layout.duplicate(true)
-	var spot = null
-	var z := -14.0
-	while spot == null and z > b.bottom_z():
-		spot = b.nearest_free("track_corkscrew", Vector2(0, z), 0.0)
-		z -= 4.0
 	_check(spot != null, "the Corkscrew fits somewhere on the track")
 	if spot == null:
 		return
@@ -119,6 +123,17 @@ func _setup() -> void:
 	_check(stabs == 0, "no support post goes through the track below")
 	_check(moved + dropped > 0, "posts under the bridge moved out (%d) or went (%d)" % [moved, dropped])
 	print("corkscrew from %.1f m to %.1f m, track %.1f m long" % [_from, _to, len])
+
+
+## The first place down the track with room for a Corkscrew, or null.
+func _find_spot() -> Variant:
+	var b: CourseBuilder = game.builder
+	var spot = null
+	var z := -14.0
+	while spot == null and z > b.bottom_z():
+		spot = b.nearest_free("track_corkscrew", Vector2(0, z), 0.0)
+		z -= 4.0
+	return spot
 
 
 func _finish_roll() -> bool:

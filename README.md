@@ -254,9 +254,9 @@ While rolling, tap your place key (E for P1, Enter for P2) to hop. Hops are forg
 
 ### Bots
 
-Pick **BOT SKILL** on the Play page (or in the online lobby): **Easy**, **Normal**, **Hard** or **Expert**. Better bots steer tighter, lean forward harder so they roll faster, hardly ever miss a hop, decide quicker, and drop their pieces right where the marbles roll. The levels are a little table at the top of `scripts/bot.gd` if you want to tune them.
+Pick **BOT SKILL** on the Play page (or in the online lobby): **Easy**, **Normal**, **Hard** or **Expert**. Better bots steer tighter, lean forward harder so they roll faster, hardly ever miss a hop, spot more of the pieces in their way, decide quicker, and drop their pieces right where the marbles roll. The levels are a little table at the top of `scripts/bot.gd` if you want to tune them.
 
-Bots fill empty seats and play by the same rules as people: they wander over to a card in the draft and grab it, slide their piece somewhere down the track and drop it, then roll down the middle of the lane, leaning forward and hopping gaps. They're good but not perfect (they wobble a little). Each bot gets its own random look, always with eyes. Their code is `scripts/bot.gd`: a bot just answers "which way is my stick, and which buttons did I press?" every frame, exactly like a controller, so the referee treats it like anyone else.
+Bots fill empty seats and play by the same rules as people: they wander over to a card in the draft and grab it, slide their piece somewhere down the track and drop it, then roll down the middle of the lane, leaning forward and hopping gaps. They steer round pieces they spot (posts, rails, magnets, gutter cuts and so on), but they don't spot everything, so your traps still work. A bot that gets stuck behind something backs up, goes round it and tries a hop, instead of sitting there until the game rescues it. Tip: `spot` in the skill table is the chance of noticing each piece, so lower it if bots dodge too much. They're good but not perfect (they wobble a little). Each bot gets its own random look, always with eyes. Their code is `scripts/bot.gd`: a bot just answers "which way is my stick, and which buttons did I press?" every frame, exactly like a controller, so the referee treats it like anyone else.
 
 ### Online play
 
@@ -779,6 +779,7 @@ tests/
   sim_gap.gd         rolls over a gap, with or without well-timed hops
   sim_hub.gd         checks the hub's teleports, closet, a loot crate, derby bet and PLAY arch
   test_crates.gd     opens 100,000 crates and checks the odds (1% trophy and so on)
+  test_bot_dodge.gd  checks bots steer round pieces and get themselves unstuck
   sim_bots.gd        one idle person and three bots: checks bots draft, build and roll on their own
   test_achievements.gd  achievements unlock, count, save and reach Steam; the game runs fine with no Steam
   test_ring_loop_achievements.gd  LOOP THE LOOP, ACE PILOT and GHOSTBUSTER unlock (and bots don't get them)
@@ -805,6 +806,7 @@ godot --headless --script res://tests/test_crates.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_roll.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_gap.gd -- hop
 godot --headless --fixed-fps 120 --script res://tests/sim_bots.gd
+godot --headless --fixed-fps 120 --script res://tests/test_bot_dodge.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_sports.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_jungle.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_plane.gd

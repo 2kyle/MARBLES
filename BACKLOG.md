@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Smarter bots** *(suggested by Claude)* (December 27, branch `nightly/smarter-bots`)
+  Bots steer round pieces they spot, and better bots spot more of them. A bot stuck behind a piece backs up and goes round it (hopping if it needs to), instead of sitting there for 6 seconds until the game rescues it. They still miss some, so traps still work.
 
 ## Done
 

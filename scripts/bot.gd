@@ -157,7 +157,10 @@ func _roll(game, delta: float) -> void:
 	if game.state != game.State.ROLLING or seat >= game.marbles.size():
 		return
 	var m: Marble = game.marbles[seat]
-	if m.arrived or m.out:
+	if m.out:
+		_haunt(game, delta)
+		return
+	if m.arrived:
 		return
 	var track: Track = game.track
 	var d := track.distance_of(m.global_position)
@@ -198,6 +201,14 @@ func _roll(game, delta: float) -> void:
 				if _rng.randf() >= skill.miss:
 					presses.append("confirm")
 				break
+
+
+## Out of the frame: haunt our pieces once a rival is right by one. Better
+## bots react quicker.
+func _haunt(game, delta: float) -> void:
+	if game.can_haunt(seat) and not Haunt.targets(seat, game.marbles, game.builder.placed).is_empty() \
+			and _rng.randf() < delta * [2.0, 4.0, 8.0, 16.0][clampi(level, 0, 3)]:
+		presses.append("confirm")
 
 
 func _skill() -> Dictionary:

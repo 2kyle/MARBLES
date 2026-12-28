@@ -60,6 +60,7 @@ var _strike_player := -1
 var _hints: HFlowContainer
 var _hints_key := ""
 var _chips: HBoxContainer    # build-phase status, bottom centre
+var _haunt_tip: Label        # HAUNT: "press SPACE", for anyone who fell off
 var _ready_title: Label
 var _ready_sub: Label
 var _tables: HBoxContainer       # casino panels: derby, blackjack, bar (one per seated player)
@@ -195,6 +196,10 @@ func _ready() -> void:
 	_chips.offset_bottom = -56
 	add_child(_chips)
 
+	_haunt_tip = _title_label(24, Control.PRESET_CENTER_BOTTOM)
+	_haunt_tip.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_haunt_tip.add_theme_stylebox_override("normal", _pill(PANEL_BG, 16, 6))
+
 	_build_board()
 
 	_ready_title = _title_label(84, Control.PRESET_CENTER_TOP)
@@ -249,6 +254,7 @@ func refresh(game) -> void:
 	_update_countdown(game)
 	_update_draft(game)
 	_update_chips(game)
+	_update_haunt_tip(game)
 	_update_ready(game)
 	_update_hub(game)
 	_update_replay(game)
@@ -287,6 +293,8 @@ func bottom_used() -> float:
 	for c in [_chips, _tables]:
 		if visible and (c as Control).visible and (c as Control).get_child_count() > 0:
 			h = maxf(h, -(c as Control).offset_bottom + (c as Control).size.y)
+	if visible and _haunt_tip.visible:
+		h = maxf(h, -_haunt_tip.offset_bottom + _haunt_tip.size.y)
 	return h
 
 
@@ -802,6 +810,27 @@ func _update_chips(game) -> void:
 		l.add_theme_color_override("font_color", Color(1, 0.45, 0.4) if state != "" and state != "DONE" else Color.WHITE)
 	# Sit just above the key hints, however many lines they take.
 	_chips.offset_bottom = -(_hints.size.y + 22.0)
+
+
+## HAUNT: tell players at this computer who fell off that they can still
+## spook marbles near their pieces (see Haunt), one line each.
+func _update_haunt_tip(game) -> void:
+	var lines := []
+	if not Input.is_action_pressed("scoreboard"):
+		for p in game.local_seats():
+			if game.can_haunt(p):
+				lines.append("%s  PRESS %s TO HAUNT YOUR PIECES" % [game.seat_name(p), _key_names(game.seat_keys[p]).confirm])
+	_haunt_tip.visible = not lines.is_empty()
+	if lines.is_empty():
+		return
+	_haunt_tip.text = "\n".join(lines)
+	# Sit just above the key hints, however many lines they take.
+	# (Squeezed to nothing first, so it grows evenly from the middle.)
+	var y := -(_hints.size.y + 22.0)
+	_haunt_tip.offset_left = 0.0
+	_haunt_tip.offset_right = 0.0
+	_haunt_tip.offset_top = y
+	_haunt_tip.offset_bottom = y
 
 
 ## TIME TRIAL clocks for anyone on a run (or who just finished one).
@@ -1915,7 +1944,10 @@ func _update_hints(game) -> void:
 		game.State.COUNTDOWN, game.State.ROLLING:
 			for p in game.local_seats():
 				var k := _key_names(game.seat_keys[p])
-				items += [[k.move, game.seat_name(p) + " Lean"], [k.confirm, "Hop"], "|"]
+				if game.can_haunt(p):
+					items += [[k.confirm, game.seat_name(p) + " Haunt"], "|"]
+				else:
+					items += [[k.move, game.seat_name(p) + " Lean"], [k.confirm, "Hop"], "|"]
 			items += [[_gk("ESC"), "Pause"], [_gk("TAB"), "Scores"], [_gk("V"), "Camera"]]
 			if not Controls.any_pad():
 				items += [["R", "Retry"], ["C", "Bumping " + ("on" if game.marbles_collide else "off")]]

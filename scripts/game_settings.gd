@@ -33,6 +33,9 @@ var strike_replay := true
 var wild_frames := true
 ## LAST PICKS FIRST: whoever is last gets a head start in the draft.
 var last_picks_first := true
+## HAUNT: once you're out, one press makes your pieces shove the marbles
+## near them (see Haunt).
+var haunt := true
 ## TOO EASY!: if every marble reaches the pins and every pin falls, nobody
 ## gets the sweep (strike) bonus that frame (see Scoring.apply_too_easy).
 var too_easy := true
@@ -82,6 +85,7 @@ func load_from_disk() -> void:
 	player_symbols = cfg.get_value("screen", "player_symbols", player_symbols)
 	wild_frames = cfg.get_value("match", "wild_frames", wild_frames)
 	last_picks_first = cfg.get_value("match", "last_picks_first", last_picks_first)
+	haunt = cfg.get_value("match", "haunt", haunt)
 	too_easy = cfg.get_value("match", "too_easy", too_easy)
 	chaos_crate = cfg.get_value("match", "chaos_crate", chaos_crate)
 	golden_pin = cfg.get_value("match", "golden_pin", golden_pin)
@@ -116,6 +120,7 @@ func save_to_disk() -> void:
 	cfg.set_value("screen", "player_symbols", player_symbols)
 	cfg.set_value("match", "wild_frames", wild_frames)
 	cfg.set_value("match", "last_picks_first", last_picks_first)
+	cfg.set_value("match", "haunt", haunt)
 	cfg.set_value("match", "too_easy", too_easy)
 	cfg.set_value("match", "chaos_crate", chaos_crate)
 	cfg.set_value("match", "golden_pin", golden_pin)

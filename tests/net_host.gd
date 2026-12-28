@@ -32,6 +32,7 @@ var _board_ok := false
 var _skee_back := false
 var _skee_board_ok := false
 var _knocked := false
+var _haunted := false
 var _replay_seen := false
 var fake: Object
 
@@ -128,6 +129,9 @@ func _process(_delta: float) -> bool:
 		return false
 	match game.state:
 		game.State.ROLLING:
+			if not _haunted and game.frame == 1 and game._roll_time > 1.0:
+				_haunted = true
+				game._haunt(0)   # HAUNT: the client checks it hears about it
 			if _replay_mode and not _knocked and game.frame == 1 and game._roll_time > 1.0:
 				_knocked = true
 				for pin in game.rack.pins:

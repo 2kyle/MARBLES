@@ -30,7 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+- **In review** · **Haunt your pieces** *(suggested by Claude)* (December 28, branch `nightly/haunt-your-pieces`)
+  Once your marble is out, press your hop key once and a ghost pops out of every piece you've placed with a BOO!, shoving rival marbles close by. Knock one off for the TRAPPED! point. Settings > HAUNT switches it off; online, the host's setting decides. Not used in the daily challenge.
 
 ## Done
 

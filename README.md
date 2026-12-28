@@ -20,7 +20,7 @@ The game opens on the **BOWLING WIP** title screen (a working title; it's `TITLE
 - **Daily challenge** is one track a day, the same for everyone, with a few pieces already on the lane. Beat your best score on it (see below).
 - **The Hub** drops everyone onto a small floating island to roll about, hop and try things out (see below).
 - **Online** hosts or joins a game over the internet or your home network (see below).
-- **Settings** has fullscreen, vsync, the **retro look** (OFF, LOUNGE or ARCADE, see Art direction), **graphics** (LOW, MEDIUM or HIGH), volume, camera shake, **UI shake** (the little jolt when you press a button), controller **rumble** on/off, strike replay on/off, an FPS counter, **wild frames** on/off, **last picks first** on/off (a head start in the draft for whoever is behind, see below), **TOO EASY!** on/off (no sweep bonus when everyone makes it and every pin falls, see below) and **player symbols** on/off (colour-blind friendly shapes, see below). Long menu pages scroll (following the highlighted row) so they fit small screens. Settings and the last match options are saved on this computer (`user://settings.cfg`).
+- **Settings** has fullscreen, vsync, the **retro look** (OFF, LOUNGE or ARCADE, see Art direction), **graphics** (LOW, MEDIUM or HIGH), volume, camera shake, **UI shake** (the little jolt when you press a button), controller **rumble** on/off, strike replay on/off, an FPS counter, **wild frames** on/off, **last picks first** on/off (a head start in the draft for whoever is behind, see below), **haunt** on/off (one last spook after you fall off, see below), **TOO EASY!** on/off (no sweep bonus when everyone makes it and every pin falls, see below) and **player symbols** on/off (colour-blind friendly shapes, see below). Long menu pages scroll (following the highlighted row) so they fit small screens. Settings and the last match options are saved on this computer (`user://settings.cfg`).
 - **How to play** is a short picture guide to a frame: draft a piece, build it into the lane, then roll and smash the pins (see below). Its **PIECE GUIDE** button lists every piece in the game.
 - **Controls**, **Credits** and **Quit**.
 
@@ -159,6 +159,16 @@ It's on to start with. Switch it off in **Settings > TOO EASY!**. Online, the ho
 Building a nasty track pays off. If a rival's marble touches **your** piece and then falls off the track within 3 seconds, you trapped it: **TRAPPED BY P2!** pops up in your colour where it fell, your controller gives a little buzz, and you get **+1 point** (which is also +1 coin). The scoreboard shows it as a purple **TRAP +1** chunk on your points bar, and the player with the most traps in a match gets the **TRAPPER** match award.
 
 A few fair-play rules: your own piece never traps your own marble, the starting pieces in a daily challenge belong to nobody so they don't count, and if a marble bounced off two rivals' pieces on the way out, the **last** one it touched gets the credit. Magnets, fans and boosters count too, not just solid pieces. Online, the host spots the traps and everyone sees the pop-up. The rules are in `scripts/traps.gd` (change `WINDOW` to make the 3 seconds longer or shorter) and the bonus is `TRAP_BONUS` in `scripts/scoring.gd`.
+
+### Haunt your pieces
+
+![P1 is out, and pink ghosts pop out of P1's two bumper posts with a BOO!](docs/haunt.png)
+
+Falling off isn't the end of your frame any more. Once your marble is **out**, you get **one haunt**: press your place key (the hop key) and a ghost in your colour pops out of **every piece you've placed** with a **BOO!**, shoving away any rival marble close to one. If the shove sends them off the track, you **TRAPPED!** them, for the usual +1. So watch your pieces and wait for the right moment.
+
+A line above the key hints tells you when it's ready (**P1 PRESS SPACE TO HAUNT YOUR PIECES**). You get one per frame, and only while a rival is still rolling. It takes half a second after you fall before it's ready, so a last panicky hop doesn't waste it. It only works on your own pieces, not on track cards or a chaos crate's piece. Bots haunt too, and better bots react quicker.
+
+It's on to start with. Switch it off in **Settings > HAUNT**. Online, the host's setting decides and everyone sees the ghosts. It's never used in the DAILY CHALLENGE, so everyone's daily scores compare fairly. The rules are in `scripts/haunt.gd` (change `PUSH` for a harder shove or `REACH` for a longer one), and the ghost is `scripts/haunt_ghost.gd`.
 
 ### Chaos crate
 
@@ -829,6 +839,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_daily_challenge.gd
 godot --headless --fixed-fps 120 --script res://tests/test_traps.gd
 godot --headless --fixed-fps 120 --script res://tests/test_points_bars.gd
 godot --headless --fixed-fps 120 --script res://tests/test_last_picks_first.gd
+godot --headless --fixed-fps 120 --script res://tests/test_haunt.gd
 godot --headless --fixed-fps 120 --script res://tests/test_too_easy.gd
 godot --headless --fixed-fps 120 --script res://tests/test_chaos_crate.gd
 godot --headless --fixed-fps 120 --script res://tests/test_skee_jump.gd

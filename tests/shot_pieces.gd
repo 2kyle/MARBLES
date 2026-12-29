@@ -10,6 +10,8 @@ extends SceneTree
 ##       two Boxing Gloves: one mid-punch, one winding up
 ##   godot --script res://tests/shot_pieces.gd -- <out.png> ice
 ##       an Ice Patch with a marble skidding across it
+##   godot --script res://tests/shot_pieces.gd -- <out.png> cannon
+##       a Cannon with a marble loaded, and another aimed across the lane
 ##   godot --script res://tests/shot_pieces.gd -- <out.png> skee
 ##       the SKEE-JUMP arcade lane on the sports island
 var game: Node
@@ -138,6 +140,30 @@ func _process(_d: float) -> bool:
 			var f := tr.world_frame_at(5.0)
 			game.camera.global_position = f.origin + f.basis.y * 3.4 + f.basis.x * 0.6 + f.basis.z * 1.5
 			game.camera.look_at(tr.world_frame_at(10.0).origin)
+	elif mode == "cannon":
+		var b: CourseBuilder = game.builder
+		if _t == 4:
+			print("cannons placed: ", b.place("cannon", Vector2(-0.5, -7.5), 0.0, 1),
+					" ", b.place("cannon", Vector2(0.8, -10.5), 60.0, 0))
+		if _t >= 5:
+			game.hud.visible = false
+			game.hud._ready_title.visible = false
+			game.hud._ready_sub.visible = false
+			# Hold a marble in the first one, fuse fizzing.
+			var c: Cannon = b.placed.filter(func(p): return p.id == "cannon")[0].node
+			var m: Marble = game.marbles[0]
+			c.set_physics_process(false)
+			game.set_process(false)   # (or the READY? words come back)
+			c._loaded = m
+			c._fuse = 0.5
+			m.freeze = true
+			m.global_position = c.seat()
+			game.camera.set_process(false)
+			game.camera.set_physics_process(false)
+			var tr: Track = game.track
+			var f := tr.world_frame_at(5.0)
+			game.camera.global_position = f.origin + f.basis.y * 2.4 + f.basis.x * 1.6 + f.basis.z * 0.2
+			game.camera.look_at(tr.world_frame_at(8.6).origin + Vector3.UP * 0.4)
 	if _t == (30 if mode == "skee" else 80):
 		var img := root.get_viewport().get_texture().get_image()
 		img.save_png(out)

@@ -36,6 +36,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
   A new piece: roll into the little circus cannon and it swallows your marble (GULP!), fizzes for a moment, then fires you high through the air the way it points (BOOM!). Aim it down the lane for a flying shortcut, or sideways to shoot rivals over the wall for the TRAPPED! point. One marble at a time, one shot each per frame. Works online.
 - **In review** · **Crown Bounty** *(suggested by Claude)* (December 25, branch `nightly/crown-bounty`)
   From frame 2, whoever is in the lead rolls with a gold crown over their marble. If your piece traps or knocks them out you get 2 extra points and a CROWN DOWN! pops up. Nobody wears it while the lead is tied. Settings > CROWN BOUNTY switches it off; online, the host's setting decides. Not used in the daily challenge.
+- **In review** · **Smarter bots** *(suggested by Claude)* (December 27, branch `nightly/smarter-bots`)
+  Bots steer round pieces they spot, and better bots spot more of them. A bot stuck behind a piece backs up and goes round it (hopping if it needs to), instead of sitting there for 6 seconds until the game rescues it. They still miss some, so traps still work.
 
 ## Done
 

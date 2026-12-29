@@ -134,6 +134,10 @@ var awards_left := 0.0
 var _finish_times := {}
 ## TRAPPED! points: who touched whose piece before falling off (see Traps).
 var traps := Traps.new()
+## HAUNT: once you're out, one press spooks marbles near your pieces.
+var haunt := Haunt.new()
+## Online, the host's HAUNT setting decides.
+var haunt_on := true
 ## QUICK REACTIONS: picture bubbles over players (reactions.gd).
 var reactions: Reactions
 ## When the react keys work: the draft, the build and the roll.
@@ -203,6 +207,12 @@ var wild_on := true
 var gold_on := true
 ## BIG FINISH switched on? (Online, the host's setting.)
 var finish_on := true
+## CROWN BOUNTY switched on? (Online, the host's setting.)
+var bounty_on := true
+## Who wears the leader's crown this frame (-1 = nobody), and whose piece
+## took them out (-1 = nobody's).
+var crown_player := -1
+var bounty_player := -1
 var totals: Array = []
 var marbles: Array[Marble] = []
 var arrival_order: Array = []
@@ -1038,7 +1048,7 @@ func _new_match(new_track := true) -> void:
 	if net.is_host():
 		net.send_event("match", {"layout": track.layout, "start": track.start_xz,
 				"decor": ($Course/Decor as TrackDecor).seed, "theme": arena.id, "width": track.lane_width, "lobby": net.lobby,
-				"frames": frames_per_match, "collide": marbles_collide, "gold_on": gold_on, "finish_on": finish_on})
+				"frames": frames_per_match, "collide": marbles_collide, "gold_on": gold_on, "finish_on": finish_on, "bounty_on": bounty_on})
 
 
 ## A fresh random track, centred in a random arena.
@@ -1105,6 +1115,7 @@ func _on_track_reshaped() -> void:
 	if state != State.ROLLING:
 		_put_marbles_at_gate()
 		rack.reset()
+		replay.start(marbles + rack.pins)   # new pins, so film those
 		_freeze_if_client()
 
 
@@ -1162,6 +1173,14 @@ func is_big_finish(f: int) -> bool:
 	return Scoring.is_big_finish(f, frames_per_match, finish_on and not daily_on)
 
 
+## CROWN BOUNTY: who wears the leader's crown in frame `f` (-1 = nobody).
+## Never in the DAILY CHALLENGE, so everyone's daily scores compare.
+func crown_for(f: int) -> int:
+	if not net.is_client():
+		bounty_on = settings.crown_bounty
+	return CrownBounty.pick(totals.slice(0, player_count), f, bounty_on and not daily_on)
+
+
 func _prepare_roll() -> void:
 	## Put fresh marbles at the start gate (frozen) and a fresh rack of pins.
 	if podium and podium.visible:
@@ -1174,6 +1193,7 @@ func _prepare_roll() -> void:
 	arrival_order.clear()
 	_finish_times.clear()
 	traps.reset_frame()
+	haunt.reset_frame()
 	sweep_player = -1
 	_roll_time = 0.0
 	_settling = false
@@ -1181,10 +1201,13 @@ func _prepare_roll() -> void:
 
 	# Every third frame bends a rule (the same one on every computer).
 	wild = wild_for(frame)
+	crown_player = crown_for(frame)
+	bounty_player = -1
 	for i in player_count:
 		var m: Marble = marble_scene.instantiate()
 		m.player_id = i
 		m.symbol_seat = i
+		m.crowned = i == crown_player
 		m.look = look_for(i)
 		m.preview = state == State.WAITING
 		m.freeze = true
@@ -1204,6 +1227,7 @@ func _prepare_roll() -> void:
 	_put_marbles_at_gate()
 	rack.giant = wild == "giant_pins"
 	if not net.is_client():
+		haunt_on = settings.haunt
 		gold_on = settings.golden_pin
 		finish_on = settings.big_finish
 	rack.golden = GoldenPin.pick(($Course/Decor as TrackDecor).seed, frame, rack.next_count(), gold_on)
@@ -1312,7 +1336,7 @@ func _release_marbles() -> void:
 	for m in marbles:
 		m.freeze = false
 	state = State.ROLLING
-	net.send_event("rolling", {})
+	net.send_event("rolling", {"haunt_on": haunt_on})
 
 
 func _process(delta: float) -> void:
@@ -1387,6 +1411,13 @@ func _gather_inputs() -> void:
 		if m.arrived:
 			m.lean = Vector2.ZERO  # past the finish line: momentum only
 			_hop_latch[p] = false
+			continue
+		if m.out:
+			m.lean = Vector2.ZERO
+			if _hop_latch[p]:   # out of the frame: the hop key haunts instead
+				_hop_latch[p] = false
+				if can_haunt(p):
+					_haunt(p)
 			continue
 		m.lean = seat_lean(p)
 		if m.steer_flip and seat_kinds[p] == Seat.BOT:
@@ -1683,7 +1714,7 @@ func request_next() -> void:
 		State.RESULTS:
 			frame += 1
 			_prepare_roll()
-			net.send_event("prepare", {"frame": frame, "wild": wild, "wild_on": wild_on, "gold_on": gold_on, "finish_on": finish_on})
+			net.send_event("prepare", {"frame": frame, "wild": wild, "wild_on": wild_on, "gold_on": gold_on, "finish_on": finish_on, "bounty_on": bounty_on})
 			_start_draft()
 		State.MATCH_OVER:
 			if net.is_host():
@@ -2116,6 +2147,7 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			state = State.WAITING
 			gold_on = data.get("gold_on", gold_on)
 			finish_on = data.get("finish_on", finish_on)
+			bounty_on = data.get("bounty_on", bounty_on)
 			_refresh_colors()
 			_prepare_roll()
 		"prepare":
@@ -2123,8 +2155,11 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			wild_on = data.get("wild_on", wild_on)   # the host's settings decide
 			gold_on = data.get("gold_on", gold_on)
 			finish_on = data.get("finish_on", finish_on)
+			bounty_on = data.get("bounty_on", bounty_on)
 			_prepare_roll()   # (so this picks the host's rule, and the same rack)
 			wild = data.get("wild", wild)
+		"bounty":
+			_show_bounty(data.at, data.by)
 		"draft":
 			frame = data.frame
 			draft_build.mirror_draft(data.crate, data.get("first", []))
@@ -2143,6 +2178,8 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			if state == State.BUILD:
 				draft_build.end_build()
 			ChaosCrate.drop(builder, data.id, data.pos, data.angle)
+		"haunt":
+			_show_haunt(int(data.seat))
 		"gold":
 			_show_gold(data.at, int(data.seat))
 		"countdown":
@@ -2151,6 +2188,7 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			_countdown = 3.0
 			state = State.COUNTDOWN
 		"rolling":
+			haunt_on = data.get("haunt_on", haunt_on)
 			_roll_time = 0.0
 			state = State.ROLLING
 		"replay":
@@ -2210,6 +2248,8 @@ func _client_process(delta: float) -> void:
 		net.send_input(Vector2.ZERO, 0)
 	if not _snap.is_empty() and state != State.MENU:
 		_apply_snapshot(_snap, delta)
+	if state == State.ROLLING:
+		haunt.watch(marbles, _roll_time)   # (for the "press to haunt" prompt)
 	_update_camera()
 	hud.refresh(self)
 
@@ -2310,6 +2350,8 @@ func _update_roll(delta: float) -> void:
 	for m in marbles:
 		if not m.out and not m.arrived:
 			var owner := _piece_owner_touching(m)
+			if owner < 0:
+				owner = m.flung_by   # still flying from a cannon shot
 			if owner >= 0:
 				traps.touch(m.player_id, owner, _roll_time)
 		if not m.out and not m.arrived and m.global_position.y < out_of_bounds_y:
@@ -2324,6 +2366,9 @@ func _update_roll(delta: float) -> void:
 				_show_trap(m.global_position, by)
 				_rumble(by, 0.5, 0.3, 0.2)
 		_unstick(m, delta)
+	_check_bounty()
+
+	haunt.watch(marbles, _roll_time)
 
 	var all_done := true
 	for m in marbles:
@@ -2381,6 +2426,54 @@ func _show_trap(at: Vector3, by: int) -> void:
 			"TRAPPED BY %s!" % seat_name(by), col.lightened(0.15), 1.6)
 
 
+## CROWN BOUNTY: did someone's piece just take the leader out?
+func _check_bounty() -> void:
+	if crown_player < 0 or bounty_player >= 0 or crown_player >= marbles.size():
+		return
+	var m := marbles[crown_player]
+	bounty_player = CrownBounty.taken_by(m)
+	if bounty_player < 0:
+		return
+	_show_bounty(m.global_position, bounty_player)
+	_rumble(bounty_player, 0.6, 0.5, 0.3)
+	net.send_event("bounty", {"at": m.global_position, "by": bounty_player})
+
+
+## "CROWN DOWN! +2" where the leader went out, just above the TRAPPED! words.
+func _show_bounty(at: Vector3, by: int) -> void:
+	PopText.spawn(self, Vector3(at.x, maxf(at.y, Arena.GROUND_Y) + 3.5, at.z),
+			"CROWN DOWN! %s +%d" % [seat_name(by), CrownBounty.WORTH], CrownBounty.COLOR, 1.6)
+
+
+## HAUNT (see Haunt): could seat `p` spook its pieces right now? Never in
+## the DAILY CHALLENGE, so everyone's daily scores compare.
+func can_haunt(p: int) -> bool:
+	return haunt_on and not daily_on and state == State.ROLLING \
+			and haunt.ready(p, marbles, builder.placed, _roll_time)
+
+
+## Host (and offline): player `p` haunts every piece they've placed.
+func _haunt(p: int) -> void:
+	for t in Haunt.targets(p, marbles, builder.placed):
+		var m: Marble = t.marble
+		m.apply_central_impulse(t.push * m.mass)
+		m.wince(1.0)
+		traps.touch(m.player_id, p, _roll_time)   # falls off now? TRAPPED!
+		_rumble(m.player_id, 0.5, 0.5, 0.2)
+	_show_haunt(p)
+	net.send_event("haunt", {"seat": p})
+
+
+## The ghosts, on every computer, and `p`'s one haunt is used up.
+func _show_haunt(p: int) -> void:
+	haunt.use(p)
+	var col: Color = player_colors[p]
+	for e in Haunt.pieces_of(p, builder.placed):
+		var at: Vector3 = (e.node as Node3D).global_position
+		HauntGhost.spawn(self, at, col)
+		PopText.spawn(self, at + Vector3.UP * 2.3, "BOO!", col.lightened(0.3), 1.3)
+
+
 func _unstick(m: Marble, delta: float) -> void:
 	if m.out or m.arrived or m.freeze:
 		m.still_time = 0.0
@@ -2431,6 +2524,8 @@ func _finish_frame() -> void:
 				rack.standing_count())
 	# GOLDEN PIN (Settings): extra points for whoever knocked it down.
 	Scoring.apply_gold(last_result, rack.gold_credit(), arrival_order.size())
+	# CROWN BOUNTY (Settings): extra points for taking the leader out.
+	Scoring.apply_bounty(last_result, bounty_player, arrival_order.size())
 	# BIG FINISH (Settings): everything counts double in the last frame.
 	if is_big_finish(frame):
 		Scoring.apply_big_finish(last_result)

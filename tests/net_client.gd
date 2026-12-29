@@ -18,6 +18,7 @@ var _hub_seen := false
 var _lean_on := false
 var _steam_mode := OS.get_cmdline_user_args().has("steam")
 var _replay_mode := OS.get_cmdline_user_args().has("replay")
+var _haunt_seen := false
 var _replay_ticks := 0
 var _replay_progress := 0.0
 var _pin_path := 0.0
@@ -97,6 +98,8 @@ func _process(_delta: float) -> bool:
 			Input.action_release(grab)
 	else:
 		_draft_ticks = 0
+	if game.haunt._used.has(0):
+		_haunt_seen = true
 	if game.state == game.State.REPLAY:
 		_replay_ticks += 1
 		_replay_progress = maxf(_replay_progress, game.replay_progress())
@@ -116,7 +119,7 @@ func _process(_delta: float) -> bool:
 		_left_replay_to = game.state
 	if game.state == game.State.RESULTS and not _result_frames.has(game.frame):
 		_result_frames[game.frame] = true
-		print("CLIENT frame %d totals %s pieces %d gold %d double %s" % [game.frame, game.totals, game.builder.placed.size(), game.rack.golden, game.last_result.has("double")])
+		print("CLIENT frame %d totals %s pieces %d gold %d double %s crown %d" % [game.frame, game.totals, game.builder.placed.size(), game.rack.golden, game.last_result.has("double"), game.crown_player])
 		if game.frame == 1:
 			check("I'm seat 2", game.net.my_seat == 1)
 			check("3 seats, seat 3 shown as a bot", game.player_count == 3 and game.seat_name(2) == "BOT" and game.is_bot(2))
@@ -205,6 +208,7 @@ func _finish() -> bool:
 	check("was on the island before the match", _hub_seen)
 	check("saw two frames' results", _result_frames.size() >= 2)
 	check("first-frame achievement on this computer too", Achievements.has("FIRST_FRAME"))
+	check("saw the host's HAUNT", _haunt_seen)
 	if _replay_mode:
 		check("watched the host's strike replay (%.1fs)" % (_replay_ticks / 120.0), _replay_ticks > 120)
 		check("the replay's red line moved along (%.2f)" % _replay_progress, _replay_progress > 0.5)

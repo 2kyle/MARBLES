@@ -39,6 +39,7 @@ const TIPS := {
 	"trapdoor": "Wait for the amber lamps to stop, or hop it. Whoever placed it gets +2.",
 	"boxing_glove": "Turn it to aim the punch at an open edge for a TRAPPED! point.",
 	"ice_patch": "No steering on the ice. Line up before you reach it, or hop across.",
+	"cannon": "Turn it to aim. Down the lane for a shortcut, sideways to shoot rivals off.",
 	"teleporter": "Two parts: drop the blue entry, then the orange exit. Its arrow is the way out.",
 	"wind_fan": "Turn it to aim. Blow rivals off an open edge, or blow yourself down the track.",
 	"track_bend": "Your rotate key flips it between a left and a right bend.",

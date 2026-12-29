@@ -14,6 +14,8 @@ extends RefCounted
 ##       track a moment later (see Traps)
 ##   +3  GOLDEN PIN: you knocked down the gold one (a Settings switch, see
 ##       apply_gold), on top of the +1 for the pin
+##   +2  CROWN BOUNTY: your piece took out the leader (a Settings switch,
+##       see apply_bounty), on top of the +2 or +1 above
 ##   x2  BIG FINISH: in the last frame of the match every point above
 ##       counts double (a Settings switch, see apply_big_finish)
 ## Balance rules:
@@ -116,6 +118,20 @@ static func apply_gold(result: Dictionary, player_id: int, arrived_count: int) -
 	return true
 
 
+## CROWN BOUNTY rule (Settings > CROWN BOUNTY): `player_id`'s piece took out
+## the leader's marble (-1 = nobody's did). `result` is changed in place
+## ("bounty" holds the extra points per player). If no marble reached the
+## pins the frame still scores nothing. Returns true if someone got it.
+static func apply_bounty(result: Dictionary, player_id: int, arrived_count: int) -> bool:
+	var bounty := _zeros(result.points.size())
+	result["bounty"] = bounty
+	if arrived_count <= 0 or player_id < 0 or player_id >= bounty.size():
+		return false
+	bounty[player_id] = CrownBounty.WORTH
+	result.points[player_id] += CrownBounty.WORTH
+	return true
+
+
 ## BIG FINISH rule (Settings > BIG FINISH): in the last frame of a match
 ## every point counts double. Call it last, once the other rules have had
 ## their say. `result` is changed in place ("double" holds the extra points
@@ -148,7 +164,8 @@ static func places(totals: Array) -> Array:
 
 ## The coins each player earns over a whole match, broken down for the
 ## coins screen. `pins` and `bonus` are match totals per player (bonus is
-## race, sweep, knockout, trap, golden pin and BIG FINISH points). Returns one Dictionary per player:
+## race, sweep, knockout, trap, golden pin, crown bounty and
+## BIG FINISH points). Returns one Dictionary per player:
 ##   pins, pin_coins, bonus, place (0 = 1st), place_coins, finish, total
 static func match_coins(pins: Array, bonus: Array, totals: Array) -> Array:
 	var place := places(totals)

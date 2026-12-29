@@ -2,7 +2,8 @@ extends SceneTree
 ## Checks the slow-motion STRIKE REPLAY: a strike plays a replay before the
 ## scores, everything is frozen while it plays and put back exactly where it
 ## ended afterwards, any key skips it, it can be switched off in Settings,
-## and a frame without a strike has no replay.
+## and a frame without a strike has no replay. A track card placed before the
+## roll (which stands a new set of pins) still gets a proper replay.
 ##   godot --headless --fixed-fps 120 --script res://tests/test_strike_replay.gd
 
 var game: Node
@@ -44,6 +45,18 @@ func knock_all_pins() -> void:
 		var t: Transform3D = pin.global_transform
 		pin.global_transform = Transform3D(t.basis.rotated(Vector3.RIGHT, PI / 2), t.origin + Vector3(0, -0.3, 0))
 		pin.linear_velocity = Vector3(0, 0, -1)
+
+
+## Put a bend on the track, wherever it fits.
+func place_track_card() -> bool:
+	var b: CourseBuilder = game.builder
+	var z := -10.0
+	while z > b.bottom_z():
+		var spot = b.nearest_free("track_bend", Vector2(0, z), 0.0)
+		if spot != null:
+			return b.place("track_bend", spot, 0.0, 0)
+		z -= 4.0
+	return false
 
 
 func remember_end() -> void:
@@ -156,6 +169,24 @@ func _process(_delta: float) -> bool:
 			check("no strike, nothing on tape", not game.replay.has_clip())
 			game._finish_frame()
 			check("no replay without a strike", game.state != game.State.REPLAY)
+			# A track card moves the end of the lane and stands new pins:
+			# the replay has to film those, not the ones that went away.
+			game._prepare_roll()
+			check("a track card is placed", place_track_card())
+			game._release_marbles()
+			_wait = 120
+			_step = 10
+		10:
+			knock_all_pins()
+			_wait = 120 * 2
+			_step = 11
+		11:
+			game._finish_frame()
+			check("a strike after a track card replays", game.state == game.State.REPLAY)
+			var up := true
+			for pin in game.rack.pins:
+				up = up and pin.freeze and pin.global_basis.y.dot(Vector3.UP) > 0.9
+			check("the new pins are back standing at the start of that clip", up)
 			return _done()
 	return false
 

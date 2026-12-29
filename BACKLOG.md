@@ -30,7 +30,18 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
-*(Nothing yet.)*
+**Easiest way to playtest:** the branch `nightly/all-in-one` has all five of these in one game (December 29).
+
+- **In review** · **Bug fix night: strike replay and Loop-de-Loop** *(suggested by Claude)* (December 26, branch `nightly/strike-replay-fix`)
+  Strike replays show the pins getting hit again after someone places a track card (they were already lying down). The Loop-de-Loop's booster is stronger, so marbles no longer drop off the top when it's in a left bend. The tests that failed at random now use the same track every time.
+- **In review** · **Cannon piece** *(suggested by Claude)* (December 24, branch `nightly/cannon-piece`)
+  A new piece: roll into the little circus cannon and it swallows your marble (GULP!), fizzes for a moment, then fires you high through the air the way it points (BOOM!). Aim it down the lane for a flying shortcut, or sideways to shoot rivals over the wall for the TRAPPED! point. One marble at a time, one shot each per frame. Works online.
+- **In review** · **Crown Bounty** *(suggested by Claude)* (December 25, branch `nightly/crown-bounty`)
+  From frame 2, whoever is in the lead rolls with a gold crown over their marble. If your piece traps or knocks them out you get 2 extra points and a CROWN DOWN! pops up. Nobody wears it while the lead is tied. Settings > CROWN BOUNTY switches it off; online, the host's setting decides. Not used in the daily challenge.
+- **In review** · **Smarter bots** *(suggested by Claude)* (December 27, branch `nightly/smarter-bots`)
+  Bots steer round pieces they spot, and better bots spot more of them. A bot stuck behind a piece backs up and goes round it (hopping if it needs to), instead of sitting there for 6 seconds until the game rescues it. They still miss some, so traps still work.
+- **In review** · **Haunt your pieces** *(suggested by Claude)* (December 28, branch `nightly/haunt-your-pieces`)
+  Once your marble is out, press your hop key once and a ghost pops out of every piece you've placed with a BOO!, shoving rival marbles close by. Knock one off for the TRAPPED! point. Settings > HAUNT switches it off; online, the host's setting decides. Not used in the daily challenge.
 
 ## Done
 

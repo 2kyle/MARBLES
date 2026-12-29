@@ -7,6 +7,8 @@ extends SceneTree
 ## piece never traps you.
 ##   godot --headless --fixed-fps 120 --script res://tests/test_traps.gd
 
+const FixedTrack := preload("res://tests/fixed_track.gd")
+
 var game: Node
 var _fails := 0
 var _step := 0
@@ -96,6 +98,7 @@ func _process(_delta: float) -> bool:
 				game.auto_how_to_play = false
 				game.settings.strike_replay = false
 				game.frames_per_match = 1
+				FixedTrack.use(game)
 				check("at least two players", game.player_count >= 2)
 				game.builder.place("bumper_post", Vector2(0, -12), 0.0, 1)   # P2's piece
 				game.builder.place("bumper_post", Vector2(0, -20), 0.0, 1)   # P2's other piece

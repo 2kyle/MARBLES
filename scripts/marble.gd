@@ -92,6 +92,10 @@ var knocked_out_by := -1
 ## Player whose piece this marble touched just before falling off the
 ## track (TRAPPED!), or -1. Set by the game.
 var trapped_by := -1
+## Player whose cannon fired this marble, until it next touches down (-1 =
+## nobody). A shot over the wall can take longer to fall than a trap lasts,
+## so main.gd keeps the trap alive while this is set.
+var flung_by := -1
 ## Seconds this marble has been nearly still (the game nudges stuck marbles).
 var still_time := 0.0
 ## Furthest the marble has got down the track, and when (the game rescues
@@ -161,11 +165,16 @@ var _last_pos := Vector3.ZERO
 ## (so it also works when the ball is moved by network updates).
 var _seen_velocity := Vector3.ZERO
 var _last_word := -100000  # when pop_word last showed a word (ms)
+## CROWN BOUNTY: this marble's player is in the lead, so a gold crown floats
+## over it (see CrownBounty).
+var crowned := false
+var _crown: Node3D
 ## Colour-blind friendly symbol: the seat whose shape (see PlayerSymbols)
 ## floats over the ball while PLAYER SYMBOLS is on. -1 = no symbol (hub,
 ## closet and podium balls, which have name tags instead).
 var symbol_seat := -1
 var _badge: Sprite3D
+var _crown_spin := 0.0
 
 const MARBLE_SHADER := preload("res://shaders/marble.gdshader")
 
@@ -210,7 +219,28 @@ func _process(delta: float) -> void:
 	_place_hat(delta)
 	_update_squash(delta)
 	_update_blob()
+	_update_crown(delta)
 	_update_badge()
+
+
+## The leader's crown: floats over the ball (and its hat), turning slowly.
+func _update_crown(delta: float) -> void:
+	var show := crowned and not out
+	if not show:
+		if _crown:
+			_crown.visible = false
+		return
+	if _crown == null:
+		_crown = CrownBounty.make_crown()
+		_crown.top_level = true
+		add_child(_crown)
+	_crown.visible = true
+	_crown_spin += delta * 1.5
+	var size := global_transform.basis.get_scale().x * 0.3 * ball_size
+	var lift := (2.0 if _hat else 0.7) + sin(_crown_spin * 2.0) * 0.12
+	_crown.global_transform = Transform3D(
+			Basis(Vector3.UP, _crown_spin).scaled(Vector3.ONE * size * 1.3),
+			global_position + Vector3.UP * size * lift)
 
 
 ## The PLAYER SYMBOLS badge: the seat's shape floating over the ball (and
@@ -235,7 +265,7 @@ func _update_badge() -> void:
 	_badge.texture = PlayerSymbols.texture(symbol_seat)
 	_badge.visible = true
 	var size := global_transform.basis.get_scale().x * 0.3 * ball_size
-	_badge.global_position = global_position + Vector3.UP * size * (3.6 if _hat else 2.4)
+	_badge.global_position = global_position + Vector3.UP * size * ((3.6 if _hat else 2.4) + (1.6 if crowned else 0.0))
 
 
 ## Give the ball a squash (+, flatten) or stretch (-, tall) that springs
@@ -453,6 +483,7 @@ func _track_landing(delta: float) -> void:
 		landed.emit(_fall_speed)
 		_hop_puff()
 	_last_floor = floor_normal()
+	flung_by = -1
 	_air_time = 0.0
 	_fall_speed = 0.0
 

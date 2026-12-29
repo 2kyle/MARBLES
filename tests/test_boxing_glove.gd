@@ -7,6 +7,8 @@ extends SceneTree
 ## decides who gets hit), and the glove follows the roll's clock.
 ##   godot --headless --fixed-fps 120 --script res://tests/test_boxing_glove.gd
 
+const FixedTrack := preload("res://tests/fixed_track.gd")
+
 var game: Node
 var glove: BoxingGlove
 var _fails := 0
@@ -74,6 +76,7 @@ func _process(_delta: float) -> bool:
 				game.auto_how_to_play = false
 				game.settings.strike_replay = false
 				game.frames_per_match = 1
+				FixedTrack.use(game)
 				check("at least two players", game.player_count >= 2)
 				check("glove placed", game.builder.place("boxing_glove", SPOT, 0.0, 1))   # P2's
 				glove = game.builder.last_placed

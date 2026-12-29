@@ -16,7 +16,10 @@ extends SceneTree
 ## picker (PLAY > PIECES, with a few pieces switched off) and history
 ## (CAREER STATS > RECENT MATCHES, with a made-up list, not saved) and
 ## gold (the GOLDEN PIN in the rack, close up) and finish (the BIG FINISH
-## splash as the last frame's draft starts).
+## splash as the last frame's draft starts) and crown (CROWN BOUNTY: the
+## leader at the start gate with the crown floating over them) and
+## haunt (HAUNT: P1 is out and
+## the ghosts pop out of their pieces; arg "tip" = the prompt just before).
 var game: Node
 var _t := 0
 var out := "user://shot.png"
@@ -36,6 +39,7 @@ func _initialize() -> void:
 	if mode == "awards": shot_at = 360
 	if mode in ["wild", "finish"]: shot_at = 12
 	if mode == "trap": shot_at = 40
+	if mode == "haunt": shot_at = 48
 	if mode == "firstpick": shot_at = 50
 	if mode == "skee": shot_at = 75
 	if mode == "tooeasy": shot_at = 11
@@ -70,7 +74,7 @@ func _setup() -> void:
 				game.force_theme = arg
 				game._new_match()
 				game.show_title()
-		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "tooeasy", "bars", "chaos", "reactions", "gold", "finish":
+		"match", "roll", "end", "draft", "firstpick", "return", "build", "podium", "awards", "wild", "flags", "trap", "giant", "fog", "tooeasy", "bars", "chaos", "reactions", "gold", "finish", "crown", "haunt":
 			game.force_theme = arg
 			if mode == "chaos":
 				game._rng.seed = 11   # the same track every time
@@ -241,6 +245,24 @@ func _tick() -> void:
 				game.frame = 2
 				game.totals = [9, 2, 7, 5]
 				game._start_draft()
+		"crown":
+			# CROWN BOUNTY: P2 leads, so the crown floats over them.
+			if _t == 4:
+				game.settings.wild_frames = false
+				game.settings.crown_bounty = true
+				game.frame = 2
+				game.totals = [9, 14, 7, 5]
+				game._prepare_roll()
+				game._release_marbles()
+				for m in game.marbles:
+					m.freeze = true   # hold them at the gate
+			if _t >= 6:
+				var mid: Vector3 = (game.marbles[1].global_position + game.marbles[2].global_position) / 2.0
+				var ahead: Vector3 = -game.track.world_frame_at(1.0).basis.z
+				game.camera.set_process(false)
+				game.camera.set_physics_process(false)
+				game.camera.global_position = mid + ahead * 3.6 + Vector3.UP * 1.7
+				game.camera.look_at(mid + Vector3.UP * 0.35)
 		"finish":
 			# BIG FINISH: the last frame's splash (points count double).
 			if _t == 4:
@@ -334,6 +356,25 @@ func _tick() -> void:
 			if _t == 36:
 				var m: Marble = game.marbles[0]
 				game._show_trap(m.global_position + Vector3.DOWN * 1.6, game.traps.fell(0, game._roll_time))
+		"haunt":
+			# P1 fell off, and haunts two pieces with rivals right by them.
+			var spots := [Vector2(-0.9, -6.0), Vector2(0.9, -8.5)]
+			if _t == 4:
+				game.builder.clear()
+				for s in spots:
+					game.builder.place("bumper_post", s, 0.0, 0)
+				game._prepare_roll()
+				game._release_marbles()
+			if _t > 4:
+				game._roll_time = _t * 0.05
+				for m in game.marbles:
+					m.linear_velocity = Vector3.ZERO
+					var s: Vector2 = [Vector2.ZERO, spots[0] + Vector2(1.0, 0.6), spots[1] + Vector2(-1.0, 0.3), Vector2(0.2, -3.5)][m.player_id]
+					m.global_position = game.builder.lane_xform(s, 0.0, 0.35).origin
+				game.marbles[0].out = true
+				game.marbles[0].visible = false
+			if _t == 45 and arg2 != "tip":
+				game._haunt(0)
 		"flags":
 			# Four players' pieces, each with its owner's little flag.
 			if _t == 4:

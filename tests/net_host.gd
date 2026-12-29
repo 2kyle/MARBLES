@@ -32,6 +32,7 @@ var _board_ok := false
 var _skee_back := false
 var _skee_board_ok := false
 var _knocked := false
+var _haunted := false
 var _replay_seen := false
 var fake: Object
 
@@ -128,6 +129,9 @@ func _process(_delta: float) -> bool:
 		return false
 	match game.state:
 		game.State.ROLLING:
+			if not _haunted and game.frame == 1 and game._roll_time > 1.0:
+				_haunted = true
+				game._haunt(0)   # HAUNT: the client checks it hears about it
 			if _replay_mode and not _knocked and game.frame == 1 and game._roll_time > 1.0:
 				_knocked = true
 				for pin in game.rack.pins:
@@ -144,7 +148,7 @@ func _process(_delta: float) -> bool:
 			if _ticks % 90 == 0:
 				if game.state != game.State.WAITING:
 					_frames += 1
-					print("HOST frame %d totals %s pieces %d gold %d double %s" % [game.frame, game.totals, game.builder.placed.size(), game.rack.golden, game.last_result.has("double")])
+					print("HOST frame %d totals %s pieces %d gold %d double %s crown %d" % [game.frame, game.totals, game.builder.placed.size(), game.rack.golden, game.last_result.has("double"), game.crown_player])
 					if _frames == 3:
 						check("played all 3 frames to the end", game.state == game.State.MATCH_OVER)
 						_back_at = _ticks + 60

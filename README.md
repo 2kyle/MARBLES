@@ -20,7 +20,7 @@ The game opens on the **BOWLING WIP** title screen (a working title; it's `TITLE
 - **Daily challenge** is one track a day, the same for everyone, with a few pieces already on the lane. Beat your best score on it (see below).
 - **The Hub** drops everyone onto a small floating island to roll about, hop and try things out (see below).
 - **Online** hosts or joins a game over the internet or your home network (see below).
-- **Settings** has fullscreen, vsync, the **retro look** (OFF, LOUNGE or ARCADE, see Art direction), **graphics** (LOW, MEDIUM or HIGH), volume, camera shake, **UI shake** (the little jolt when you press a button), controller **rumble** on/off, strike replay on/off, an FPS counter, **wild frames** on/off, **last picks first** on/off (a head start in the draft for whoever is behind, see below), **TOO EASY!** on/off (no sweep bonus when everyone makes it and every pin falls, see below) and **player symbols** on/off (colour-blind friendly shapes, see below). Long menu pages scroll (following the highlighted row) so they fit small screens. Settings and the last match options are saved on this computer (`user://settings.cfg`).
+- **Settings** has fullscreen, vsync, the **retro look** (OFF, LOUNGE or ARCADE, see Art direction), **graphics** (LOW, MEDIUM or HIGH), volume, camera shake, **UI shake** (the little jolt when you press a button), controller **rumble** on/off, strike replay on/off, an FPS counter, **wild frames** on/off, **last picks first** on/off (a head start in the draft for whoever is behind, see below), **haunt** on/off (one last spook after you fall off, see below), **TOO EASY!** on/off (no sweep bonus when everyone makes it and every pin falls, see below) and **player symbols** on/off (colour-blind friendly shapes, see below). Long menu pages scroll (following the highlighted row) so they fit small screens. Settings and the last match options are saved on this computer (`user://settings.cfg`).
 - **How to play** is a short picture guide to a frame: draft a piece, build it into the lane, then roll and smash the pins (see below). Its **PIECE GUIDE** button lists every piece in the game.
 - **Controls**, **Credits** and **Quit**.
 
@@ -160,6 +160,16 @@ Building a nasty track pays off. If a rival's marble touches **your** piece and 
 
 A few fair-play rules: your own piece never traps your own marble, the starting pieces in a daily challenge belong to nobody so they don't count, and if a marble bounced off two rivals' pieces on the way out, the **last** one it touched gets the credit. Magnets, fans and boosters count too, not just solid pieces. Online, the host spots the traps and everyone sees the pop-up. The rules are in `scripts/traps.gd` (change `WINDOW` to make the 3 seconds longer or shorter) and the bonus is `TRAP_BONUS` in `scripts/scoring.gd`.
 
+### Haunt your pieces
+
+![P1 is out, and pink ghosts pop out of P1's two bumper posts with a BOO!](docs/haunt.png)
+
+Falling off isn't the end of your frame any more. Once your marble is **out**, you get **one haunt**: press your place key (the hop key) and a ghost in your colour pops out of **every piece you've placed** with a **BOO!**, shoving away any rival marble close to one. If the shove sends them off the track, you **TRAPPED!** them, for the usual +1. So watch your pieces and wait for the right moment.
+
+A line above the key hints tells you when it's ready (**P1 PRESS SPACE TO HAUNT YOUR PIECES**). You get one per frame, and only while a rival is still rolling. It takes half a second after you fall before it's ready, so a last panicky hop doesn't waste it. It only works on your own pieces, not on track cards or a chaos crate's piece. Bots haunt too, and better bots react quicker.
+
+It's on to start with. Switch it off in **Settings > HAUNT**. Online, the host's setting decides and everyone sees the ghosts. It's never used in the DAILY CHALLENGE, so everyone's daily scores compare fairly. The rules are in `scripts/haunt.gd` (change `PUSH` for a harder shove or `REACH` for a longer one), and the ghost is `scripts/haunt_ghost.gd`.
+
 ### Chaos crate
 
 ![A chaos crate bursting open over a pendulum, with another crate still falling](docs/chaos_crate.png)
@@ -180,11 +190,21 @@ It's a different pin each frame, but never the one at the very front, because th
 
 It's on to start with. Switch it off in **Settings > GOLDEN PIN**. Online, the host's setting decides. To change how much it's worth, edit `WORTH` in `scripts/golden_pin.gd`. Your own Blender pin model gets painted gold as well.
 
+### Crown Bounty
+
+![Four marbles at the start gate, with a gold crown floating over the leader](docs/crown_bounty.png)
+
+Being in the lead makes you a target. From the second frame on, whoever has the most points rolls with a **gold crown** floating over their marble. If **your** piece takes the crown wearer out, with a TRAPPED! or a knockout, **CROWN DOWN!** pops up and you get **+2 points** on top of the usual ones. The scoreboard says who wears it next, so you can plan a nasty surprise in the build.
+
+Nobody wears the crown while the lead is tied, and a leader who falls off without any help pays nobody. If no marble reaches the pins, the frame scores nothing, as usual. In the BIG FINISH the bounty counts double like everything else. The scoreboard shows it as a teal **CROWN** chunk in the points bars.
+
+It's on to start with. Switch it off in **Settings > CROWN BOUNTY**. Online, the host's setting decides. It's never used in the DAILY CHALLENGE, so everyone's daily scores compare fairly. The rules are in `scripts/crown_bounty.gd` (change `WORTH` to make the crown worth more).
+
 ### Big Finish
 
 ![The BIG FINISH splash as the last frame's draft starts: every point counts double](docs/big_finish.png)
 
-In the **last frame of a match, every point counts double**: pins, sweep, race, knockouts, traps and the golden pin (and so the coins too). So nobody is out of it until the very end. The scoreboard warns you one frame early, a big **BIG FINISH** splash opens the last draft, and the badge at the top says **POINTS x2** all frame. If the last frame is a wild frame as well, you get both at once.
+In the **last frame of a match, every point counts double**: pins, sweep, race, knockouts, traps, the golden pin and the crown bounty (and so the coins too). So nobody is out of it until the very end. The scoreboard warns you one frame early, a big **BIG FINISH** splash opens the last draft, and the badge at the top says **POINTS x2** all frame. If the last frame is a wild frame as well, you get both at once.
 
 On the scoreboard the extra points show as a pink **DOUBLE** chunk in the points bars. Awards and career stats still count real pins, not doubled ones (your best match score does include the doubled points). It's never used in the DAILY CHALLENGE, so everyone's daily scores compare fairly.
 
@@ -232,6 +252,19 @@ The **Ice Patch** is a new piece: a slippery sheet of pale blue ice with white c
 
 Nothing on it moves, so it works the same in online games. How slippery it is lives at the top of `scripts/ice_patch.gd` (`GLIDE` for the extra slide, `SLIDE_OFF` for how long steering stays off after you leave the ice).
 
+### Cannon
+
+![Two Cannons on the lane: the near one has a pink marble peeking out of its barrel with the fuse lit, the far one is aimed at the side wall](docs/cannon.png)
+
+The **Cannon** is a new piece: a stubby blue circus cannon on a little wooden cart. Roll into it and it swallows your marble with a **GULP!**. The fuse fizzes for just under a second while your marble peeks out of the barrel, then **BOOM!** you're fired up and away, the way the cannon points. Turn it with the rotate key to aim (the arrow under your cursor shows which way):
+
+- **Down the lane** it's a flying shortcut, about 6 or 7 m through the air. On a bend, "straight ahead" may not be where the track goes!
+- **Sideways** it shoots marbles clean over the wall. If it's yours and a rival gets fired off, you get the **TRAPPED!** point, however long they take to fall.
+
+It holds one marble at a time, and each marble can be fired once per frame by the same cannon. After that, or while it's busy with someone else, it's just a solid lump to steer round. Online, the host does the firing and everyone sees the fuse and the BOOM!.
+
+The settings are at the top of `scripts/cannon.gd`: `FUSE_TIME` for the wait, `POWER` for how far it fires and `POWER_UP` for how high.
+
 ### Corkscrew
 
 ![A Corkscrew: the track spirals down and passes under itself, with posts moved out beside the lower track](docs/corkscrew.png)
@@ -254,9 +287,9 @@ While rolling, tap your place key (E for P1, Enter for P2) to hop. Hops are forg
 
 ### Bots
 
-Pick **BOT SKILL** on the Play page (or in the online lobby): **Easy**, **Normal**, **Hard** or **Expert**. Better bots steer tighter, lean forward harder so they roll faster, hardly ever miss a hop, decide quicker, and drop their pieces right where the marbles roll. The levels are a little table at the top of `scripts/bot.gd` if you want to tune them.
+Pick **BOT SKILL** on the Play page (or in the online lobby): **Easy**, **Normal**, **Hard** or **Expert**. Better bots steer tighter, lean forward harder so they roll faster, hardly ever miss a hop, spot more of the pieces in their way, decide quicker, and drop their pieces right where the marbles roll. The levels are a little table at the top of `scripts/bot.gd` if you want to tune them.
 
-Bots fill empty seats and play by the same rules as people: they wander over to a card in the draft and grab it, slide their piece somewhere down the track and drop it, then roll down the middle of the lane, leaning forward and hopping gaps. They're good but not perfect (they wobble a little). Each bot gets its own random look, always with eyes. Their code is `scripts/bot.gd`: a bot just answers "which way is my stick, and which buttons did I press?" every frame, exactly like a controller, so the referee treats it like anyone else.
+Bots fill empty seats and play by the same rules as people: they wander over to a card in the draft and grab it, slide their piece somewhere down the track and drop it, then roll down the middle of the lane, leaning forward and hopping gaps. They steer round pieces they spot (posts, rails, magnets, gutter cuts and so on), but they don't spot everything, so your traps still work. A bot that gets stuck behind something backs up, goes round it and tries a hop, instead of sitting there until the game rescues it. Tip: `spot` in the skill table is the chance of noticing each piece, so lower it if bots dodge too much. They're good but not perfect (they wobble a little). Each bot gets its own random look, always with eyes. Their code is `scripts/bot.gd`: a bot just answers "which way is my stick, and which buttons did I press?" every frame, exactly like a controller, so the referee treats it like anyone else.
 
 ### Online play
 
@@ -409,7 +442,7 @@ If a single player knocks down every pin in a frame on their own, a big **STRIKE
 
 Before the STRIKE! banner, the game shows the strike again in **slow motion** from a low camera beside the pins. Black cinema bars slide in with a blinking red **REPLAY** tag, and a red line along the bottom shows how far through it is. It starts just before the first pin is hit, slows right down for the crash, and ends just after the last pin falls (about 5 seconds). **Press any key or button to skip it.** Then the STRIKE! banner and the scores carry on as usual.
 
-How it works: while the marbles roll, `scripts/strike_replay.gd` notes where every marble and pin is, 60 times a second, keeping the last 8 seconds. For the replay it freezes everything and moves each piece back through those spots, blending smoothly between them, then puts everything exactly where the roll ended. Nothing is re-simulated, so the replay always matches what really happened.
+How it works: while the marbles roll, `scripts/strike_replay.gd` notes where every marble and pin is, 60 times a second, keeping the last 8 seconds. For the replay it freezes everything and moves each piece back through those spots, blending smoothly between them, then puts everything exactly where the roll ended. Nothing is re-simulated, so the replay always matches what really happened. Placing a track card stands a new set of pins, so the recording starts again with those.
 
 Switch it off in **Settings > STRIKE REPLAY**.
 
@@ -460,6 +493,7 @@ After each frame the scoreboard has a **THIS FRAME** section under the player ro
 | **KO** | orange | your piece knocked someone's marble out |
 | **TRAP** | purple | TRAPPED! points |
 | **GOLD** | yellow | knocking down the golden pin |
+| **CROWN** | teal | the crown bounty: your piece took the leader out |
 | **DOUBLE** | pink | the BIG FINISH: the same points again in the last frame |
 
 The chunks grow in one player after another, in time with the scores counting up, and each one lands with a little shine and a few rock chips (the "pickaxe on rock" feel, no sound). Every chunk's width matches its points, and all bars use the same scale, so a longer bar really means more points. A chunk too thin for its word just shows the number (or nothing), so the writing never spills over. The player's total for the frame is on the right. Names show their PLAYER SYMBOLS shape when that's on. Online, guests see exactly the same bars, because they're drawn from the frame result the host already sends. If a rule ever changes a bonus (or takes it away), its chunk just gets smaller or disappears, and any points the bars don't know about show as a grey **BONUS** chunk, so the bars always add up to the frame score. The code is `scripts/points_bars.gd`.
@@ -523,6 +557,7 @@ Pieces further down the track move with it, and the pins move to the new end.
 | Trapdoor | Two doors in the lane that drop open every few seconds (amber lamps warn first, red means open). Fall in and your frame is over. Whoever placed it gets +2. See [Trapdoor](#trapdoor) |
 | Boxing Glove | A spring-loaded glove that winds up (amber lamp) and punches marbles sideways across its striped strip every few seconds. Turn it to aim the punch. See [Boxing Glove](#boxing-glove) |
 | Ice Patch | A slippery sheet of ice: no steering while you're on it, you just slide the way you were going. Hop to get across. See [Ice Patch](#ice-patch) |
+| Cannon | Swallows a marble that rolls into it, then fires it high through the air the way it points. Turn it to aim. One marble at a time, one shot each per frame. See [Cannon](#cannon) |
 | Bomb (item) | Drop it on the lane to blow up every piece inside the red circle. It doesn't stay |
 
 ![The pieces in their painted-toy finish](docs/pieces.png)
@@ -611,6 +646,7 @@ The track finishes in a bowling alley: a maple lane with arrows, gutters either 
 | Each pin your marble knocks down (a chain reaction counts for whoever started it) | 1 |
 | Clean sweep: you knock down the last pin standing | +5 |
 | Golden pin: you knock down the gold one (a Settings switch) | +3 |
+| Crown bounty: your piece takes out the leader (a Settings switch) | +2 |
 | Big Finish: the last frame of a match (a Settings switch) | everything x2 |
 | First / second / third marble to reach the pins (yellow line) | +3 / +2 / +1 |
 | Your piece knocks another player's marble out (gutter cut or trapdoor) | +2 |
@@ -712,6 +748,7 @@ scripts/
   course_builder.gd  the build area, placed pieces, and the bomb
   chaos_crate.gd     CHAOS CRATE: the surprise piece that falls from the sky
   golden_pin.gd      GOLDEN PIN: which pin is gold each frame, and its paint
+  crown_bounty.gd    CROWN BOUNTY: who wears the leader's crown, and who took them out
   teleporter.gd      the two-part teleporter pad
   wind_fan.gd        the wind fan piece
   steam_config.gd    the Steam App ID (480 for testing; change it to yours)
@@ -741,6 +778,7 @@ scripts/
   trapdoor.gd        the Trapdoor: doors that drop open on the roll clock
   boxing_glove.gd    the Boxing Glove: a spring glove that punches on the roll clock
   ice_patch.gd       the Ice Patch: no steering while a marble is on it
+  cannon.gd          the Cannon: swallows a marble, then fires it where it points
   controls.gd        all the key and controller bindings
   controls_diagram.gd  the drawn keyboard and controller on the Controls page
   art_style.gd       the shared look: sky, haze and puffy clouds
@@ -763,7 +801,7 @@ tests/
   test_controls.gd   presses fake keys and controller buttons through menus, settings and a match
   sim_roll.gd        plays frames with no one at the keys and prints results
   sim_items.gd       tries the teleporter, wind fan, Wall Breaker, Narrow Bridge and S-Bend, and
-                     any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, boxing_glove, ice_patch, track_oil...)
+                     any newer piece by id (pop_bumper, pendulum, magnet, bounce_pad, boxing_glove, ice_patch, cannon, track_oil...)
   sim_skee.gd        rolls SKEE-JUMP at several speeds and prints the scores
   test_skee_jump.gd  a perfect 300 (coins, saved best, achievement), the HIGH SCORES board, SHORT! vs OVER!
   shot_pieces.gd     screenshots of the newest pieces, draft cards and SKEE-JUMP
@@ -771,7 +809,8 @@ tests/
   shot_ta.gd         screenshot of a TA card being placed (see the top of the file)
   shot_corkscrew.gd  screenshot of a Corkscrew from the side, passing under itself
   test_corkscrew.gd  drops a Corkscrew, checks the bridge height and posts, and rolls marbles round it
-  test_strike_replay.gd  a strike plays the replay, any key skips it, everything ends up back in place
+  test_strike_replay.gd  a strike plays the replay (after a track card too), any key skips it, everything ends up back in place
+  fixed_track.gd     the same plain track every time, for tests that put a piece at a fixed spot (not a test)
   test_photo_mode.gd     the pause menu opens photo mode, the camera flies, zooms and tilts, Esc puts it all back
   shot_photo.gd          takes a photo-mode picture mid-roll (needs a real window) and checks the photo saves
   test_match_awards.gd   the award rules, and the awards screen before the podium (skippable)
@@ -779,6 +818,7 @@ tests/
   sim_gap.gd         rolls over a gap, with or without well-timed hops
   sim_hub.gd         checks the hub's teleports, closet, a loot crate, derby bet and PLAY arch
   test_crates.gd     opens 100,000 crates and checks the odds (1% trophy and so on)
+  test_bot_dodge.gd  checks bots steer round pieces and get themselves unstuck
   sim_bots.gd        one idle person and three bots: checks bots draft, build and roll on their own
   test_achievements.gd  achievements unlock, count, save and reach Steam; the game runs fine with no Steam
   test_ring_loop_achievements.gd  LOOP THE LOOP, ACE PILOT and GHOSTBUSTER unlock (and bots don't get them)
@@ -805,6 +845,7 @@ godot --headless --script res://tests/test_crates.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_roll.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_gap.gd -- hop
 godot --headless --fixed-fps 120 --script res://tests/sim_bots.gd
+godot --headless --fixed-fps 120 --script res://tests/test_bot_dodge.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_sports.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_jungle.gd
 godot --headless --fixed-fps 120 --script res://tests/sim_plane.gd
@@ -829,6 +870,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_daily_challenge.gd
 godot --headless --fixed-fps 120 --script res://tests/test_traps.gd
 godot --headless --fixed-fps 120 --script res://tests/test_points_bars.gd
 godot --headless --fixed-fps 120 --script res://tests/test_last_picks_first.gd
+godot --headless --fixed-fps 120 --script res://tests/test_haunt.gd
 godot --headless --fixed-fps 120 --script res://tests/test_too_easy.gd
 godot --headless --fixed-fps 120 --script res://tests/test_chaos_crate.gd
 godot --headless --fixed-fps 120 --script res://tests/test_skee_jump.gd
@@ -838,6 +880,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_reactions.gd
 godot --headless --fixed-fps 120 --script res://tests/test_trapdoor.gd
 godot --headless --fixed-fps 120 --script res://tests/test_boxing_glove.gd
 godot --headless --fixed-fps 120 --script res://tests/test_ice_patch.gd
+godot --headless --fixed-fps 120 --script res://tests/test_cannon.gd
 godot --headless --fixed-fps 120 --script res://tests/test_career_stats.gd
 godot --headless --fixed-fps 120 --script res://tests/test_player_names.gd
 godot --headless --script res://tests/test_piece_guide.gd
@@ -845,6 +888,8 @@ godot --headless --fixed-fps 120 --script res://tests/test_piece_picker.gd
 godot --headless --fixed-fps 120 --script res://tests/test_recent_matches.gd
 godot --headless --fixed-fps 120 --script res://tests/test_golden_pin.gd
 godot --headless --fixed-fps 120 --script res://tests/test_big_finish.gd
+godot --headless --fixed-fps 120 --script res://tests/test_crown_bounty.gd
+godot --headless --fixed-fps 120 --script res://tests/test_builds_together.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

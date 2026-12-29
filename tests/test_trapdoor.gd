@@ -7,6 +7,8 @@ extends SceneTree
 ## roll's clock.
 ##   godot --headless --fixed-fps 120 --script res://tests/test_trapdoor.gd
 
+const FixedTrack := preload("res://tests/fixed_track.gd")
+
 var game: Node
 var door: Trapdoor
 var _fails := 0
@@ -66,6 +68,7 @@ func _process(_delta: float) -> bool:
 				game.auto_how_to_play = false
 				game.settings.strike_replay = false
 				game.frames_per_match = 1
+				FixedTrack.use(game)
 				check("at least two players", game.player_count >= 2)
 				check("trapdoor placed", game.builder.place("trapdoor", SPOT, 0.0, 1))   # P2's
 				door = game.builder.last_placed

@@ -889,6 +889,7 @@ godot --headless --fixed-fps 120 --script res://tests/test_recent_matches.gd
 godot --headless --fixed-fps 120 --script res://tests/test_golden_pin.gd
 godot --headless --fixed-fps 120 --script res://tests/test_big_finish.gd
 godot --headless --fixed-fps 120 --script res://tests/test_crown_bounty.gd
+godot --headless --fixed-fps 120 --script res://tests/test_builds_together.gd
 GODOT=godot tests/run_net_test.sh
 GODOT=godot tests/run_net_test.sh steam
 GODOT=godot tests/run_net_test.sh replay

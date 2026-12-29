@@ -64,8 +64,8 @@ static func targets(p: int, marbles: Array, placed: Array) -> Array:
 	var out := []
 	var mine := pieces_of(p, placed)
 	for m in marbles:
-		if not _rolling(m, p):
-			continue
+		if not _rolling(m, p) or m.freeze:
+			continue   # (frozen: sitting in a cannon, so it can't be shoved)
 		var best := INF
 		var away := Vector3.ZERO
 		for e in mine:

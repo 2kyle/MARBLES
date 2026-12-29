@@ -15,10 +15,11 @@ extends Node3D
 ## Player who placed this piece (-1 = part of the starting lane).
 var placed_by := -1
 ## Speed added along the way in, and the least speed a marble leaves the
-## booster with (metres per second, after scaling). About 5 m/s is the
-## least that gets round, so this has some room to spare.
+## booster with (metres per second, after scaling). 7 is enough on a straight
+## lane, but in a left bend the way in scrapes off speed and marbles dropped
+## off the top at 8, so this has some room to spare.
 @export var kick := 1.0
-@export var min_speed := 7.0
+@export var min_speed := 10.0
 
 ## Loop radius, half the ribbon's width, wall height, ribbon thickness and
 ## how far the way out sits to the side of the way in (scene metres; the

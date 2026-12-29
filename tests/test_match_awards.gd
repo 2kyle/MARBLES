@@ -7,6 +7,8 @@ extends SceneTree
 ## anything goes straight to the podium.
 ##   godot --headless --fixed-fps 120 --script res://tests/test_match_awards.gd
 
+const FixedTrack := preload("res://tests/fixed_track.gd")
+
 var game: Node
 var _fails := 0
 var _step := 0
@@ -93,6 +95,7 @@ func _process(_delta: float) -> bool:
 				game.auto_how_to_play = false
 				game.settings.strike_replay = false
 				game.frames_per_match = 1
+				FixedTrack.use(game)
 				# A bomb blows up a piece: that counts for DEMOLITION.
 				game.builder.place("bumper_post", Vector2(0, -12), 0.0, 1)
 				game.builder.place("bomb", Vector2(0, -12), 0.0, 0)

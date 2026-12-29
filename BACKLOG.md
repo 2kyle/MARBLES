@@ -30,6 +30,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
 
 ## In review
 
+**Easiest way to playtest:** the branch `nightly/all-in-one` has all five of these in one game (December 29).
+
 - **In review** · **Bug fix night: strike replay and Loop-de-Loop** *(suggested by Claude)* (December 26, branch `nightly/strike-replay-fix`)
   Strike replays show the pins getting hit again after someone places a track card (they were already lying down). The Loop-de-Loop's booster is stronger, so marbles no longer drop off the top when it's in a left bend. The tests that failed at random now use the same track every time.
 - **In review** · **Cannon piece** *(suggested by Claude)* (December 24, branch `nightly/cannon-piece`)

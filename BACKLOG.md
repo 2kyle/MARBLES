@@ -34,6 +34,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
   Strike replays show the pins getting hit again after someone places a track card (they were already lying down). The Loop-de-Loop's booster is stronger, so marbles no longer drop off the top when it's in a left bend. The tests that failed at random now use the same track every time.
 - **In review** · **Cannon piece** *(suggested by Claude)* (December 24, branch `nightly/cannon-piece`)
   A new piece: roll into the little circus cannon and it swallows your marble (GULP!), fizzes for a moment, then fires you high through the air the way it points (BOOM!). Aim it down the lane for a flying shortcut, or sideways to shoot rivals over the wall for the TRAPPED! point. One marble at a time, one shot each per frame. Works online.
+- **In review** · **Crown Bounty** *(suggested by Claude)* (December 25, branch `nightly/crown-bounty`)
+  From frame 2, whoever is in the lead rolls with a gold crown over their marble. If your piece traps or knocks them out you get 2 extra points and a CROWN DOWN! pops up. Nobody wears it while the lead is tied. Settings > CROWN BOUNTY switches it off; online, the host's setting decides. Not used in the daily challenge.
 
 ## Done
 

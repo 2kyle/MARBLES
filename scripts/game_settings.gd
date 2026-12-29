@@ -41,6 +41,9 @@ var too_easy := true
 var chaos_crate := true
 ## GOLDEN PIN: one pin a frame is gold and worth extra (see GoldenPin).
 var golden_pin := true
+## CROWN BOUNTY: the leader wears a crown, and taking them out pays extra
+## (see CrownBounty).
+var crown_bounty := true
 ## BIG FINISH: points count double in the last frame of a match (see
 ## Scoring.apply_big_finish).
 var big_finish := true
@@ -85,6 +88,7 @@ func load_from_disk() -> void:
 	too_easy = cfg.get_value("match", "too_easy", too_easy)
 	chaos_crate = cfg.get_value("match", "chaos_crate", chaos_crate)
 	golden_pin = cfg.get_value("match", "golden_pin", golden_pin)
+	crown_bounty = cfg.get_value("match", "crown_bounty", crown_bounty)
 	big_finish = cfg.get_value("match", "big_finish", big_finish)
 	# "humans"/"bots" replaced the old "players" key, so older saves start
 	# on the new default of one person and one bot.
@@ -119,6 +123,7 @@ func save_to_disk() -> void:
 	cfg.set_value("match", "too_easy", too_easy)
 	cfg.set_value("match", "chaos_crate", chaos_crate)
 	cfg.set_value("match", "golden_pin", golden_pin)
+	cfg.set_value("match", "crown_bounty", crown_bounty)
 	cfg.set_value("match", "big_finish", big_finish)
 	cfg.set_value("match", "humans", player_count)
 	cfg.set_value("match", "bots", bot_count)

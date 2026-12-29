@@ -134,6 +134,10 @@ var awards_left := 0.0
 var _finish_times := {}
 ## TRAPPED! points: who touched whose piece before falling off (see Traps).
 var traps := Traps.new()
+## HAUNT: once you're out, one press spooks marbles near your pieces.
+var haunt := Haunt.new()
+## Online, the host's HAUNT setting decides.
+var haunt_on := true
 ## QUICK REACTIONS: picture bubbles over players (reactions.gd).
 var reactions: Reactions
 ## When the react keys work: the draft, the build and the roll.
@@ -1189,6 +1193,7 @@ func _prepare_roll() -> void:
 	arrival_order.clear()
 	_finish_times.clear()
 	traps.reset_frame()
+	haunt.reset_frame()
 	sweep_player = -1
 	_roll_time = 0.0
 	_settling = false
@@ -1222,6 +1227,7 @@ func _prepare_roll() -> void:
 	_put_marbles_at_gate()
 	rack.giant = wild == "giant_pins"
 	if not net.is_client():
+		haunt_on = settings.haunt
 		gold_on = settings.golden_pin
 		finish_on = settings.big_finish
 	rack.golden = GoldenPin.pick(($Course/Decor as TrackDecor).seed, frame, rack.next_count(), gold_on)
@@ -1330,7 +1336,7 @@ func _release_marbles() -> void:
 	for m in marbles:
 		m.freeze = false
 	state = State.ROLLING
-	net.send_event("rolling", {})
+	net.send_event("rolling", {"haunt_on": haunt_on})
 
 
 func _process(delta: float) -> void:
@@ -1405,6 +1411,13 @@ func _gather_inputs() -> void:
 		if m.arrived:
 			m.lean = Vector2.ZERO  # past the finish line: momentum only
 			_hop_latch[p] = false
+			continue
+		if m.out:
+			m.lean = Vector2.ZERO
+			if _hop_latch[p]:   # out of the frame: the hop key haunts instead
+				_hop_latch[p] = false
+				if can_haunt(p):
+					_haunt(p)
 			continue
 		m.lean = seat_lean(p)
 		if m.steer_flip and seat_kinds[p] == Seat.BOT:
@@ -2165,6 +2178,8 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			if state == State.BUILD:
 				draft_build.end_build()
 			ChaosCrate.drop(builder, data.id, data.pos, data.angle)
+		"haunt":
+			_show_haunt(int(data.seat))
 		"gold":
 			_show_gold(data.at, int(data.seat))
 		"countdown":
@@ -2173,6 +2188,7 @@ func _on_net_event(name: String, data: Dictionary) -> void:
 			_countdown = 3.0
 			state = State.COUNTDOWN
 		"rolling":
+			haunt_on = data.get("haunt_on", haunt_on)
 			_roll_time = 0.0
 			state = State.ROLLING
 		"replay":
@@ -2232,6 +2248,8 @@ func _client_process(delta: float) -> void:
 		net.send_input(Vector2.ZERO, 0)
 	if not _snap.is_empty() and state != State.MENU:
 		_apply_snapshot(_snap, delta)
+	if state == State.ROLLING:
+		haunt.watch(marbles, _roll_time)   # (for the "press to haunt" prompt)
 	_update_camera()
 	hud.refresh(self)
 
@@ -2350,6 +2368,8 @@ func _update_roll(delta: float) -> void:
 		_unstick(m, delta)
 	_check_bounty()
 
+	haunt.watch(marbles, _roll_time)
+
 	var all_done := true
 	for m in marbles:
 		if not (m.arrived or m.out):
@@ -2423,6 +2443,35 @@ func _check_bounty() -> void:
 func _show_bounty(at: Vector3, by: int) -> void:
 	PopText.spawn(self, Vector3(at.x, maxf(at.y, Arena.GROUND_Y) + 3.5, at.z),
 			"CROWN DOWN! %s +%d" % [seat_name(by), CrownBounty.WORTH], CrownBounty.COLOR, 1.6)
+
+
+## HAUNT (see Haunt): could seat `p` spook its pieces right now? Never in
+## the DAILY CHALLENGE, so everyone's daily scores compare.
+func can_haunt(p: int) -> bool:
+	return haunt_on and not daily_on and state == State.ROLLING \
+			and haunt.ready(p, marbles, builder.placed, _roll_time)
+
+
+## Host (and offline): player `p` haunts every piece they've placed.
+func _haunt(p: int) -> void:
+	for t in Haunt.targets(p, marbles, builder.placed):
+		var m: Marble = t.marble
+		m.apply_central_impulse(t.push * m.mass)
+		m.wince(1.0)
+		traps.touch(m.player_id, p, _roll_time)   # falls off now? TRAPPED!
+		_rumble(m.player_id, 0.5, 0.5, 0.2)
+	_show_haunt(p)
+	net.send_event("haunt", {"seat": p})
+
+
+## The ghosts, on every computer, and `p`'s one haunt is used up.
+func _show_haunt(p: int) -> void:
+	haunt.use(p)
+	var col: Color = player_colors[p]
+	for e in Haunt.pieces_of(p, builder.placed):
+		var at: Vector3 = (e.node as Node3D).global_position
+		HauntGhost.spawn(self, at, col)
+		PopText.spawn(self, at + Vector3.UP * 2.3, "BOO!", col.lightened(0.3), 1.3)
 
 
 func _unstick(m: Marble, delta: float) -> void:

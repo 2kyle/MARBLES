@@ -38,6 +38,8 @@ This is the to-do list for the game, **most important at the top**. Every night 
   From frame 2, whoever is in the lead rolls with a gold crown over their marble. If your piece traps or knocks them out you get 2 extra points and a CROWN DOWN! pops up. Nobody wears it while the lead is tied. Settings > CROWN BOUNTY switches it off; online, the host's setting decides. Not used in the daily challenge.
 - **In review** · **Smarter bots** *(suggested by Claude)* (December 27, branch `nightly/smarter-bots`)
   Bots steer round pieces they spot, and better bots spot more of them. A bot stuck behind a piece backs up and goes round it (hopping if it needs to), instead of sitting there for 6 seconds until the game rescues it. They still miss some, so traps still work.
+- **In review** · **Haunt your pieces** *(suggested by Claude)* (December 28, branch `nightly/haunt-your-pieces`)
+  Once your marble is out, press your hop key once and a ghost pops out of every piece you've placed with a BOO!, shoving rival marbles close by. Knock one off for the TRAPPED! point. Settings > HAUNT switches it off; online, the host's setting decides. Not used in the daily challenge.
 
 ## Done
 

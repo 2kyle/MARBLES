@@ -566,6 +566,11 @@ func _build_settings_page() -> void:
 	catch_up.value_changed.connect(func(i):
 		settings.last_picks_first = i == 1
 		_save())
+	# Fallen players get one press to spook marbles near their pieces.
+	var haunt := _stepper(page, "HAUNT", ["OFF", "ON"])
+	haunt.value_changed.connect(func(i):
+		settings.haunt = i == 1
+		_save())
 	# Everyone made it and every pin fell: no sweep bonus, TOO EASY! stamp.
 	var too_easy := _stepper(page, "TOO EASY!", ["OFF", "ON"])
 	too_easy.value_changed.connect(func(i):
@@ -609,6 +614,7 @@ func _build_settings_page() -> void:
 		fps.index = 1 if settings.show_fps else 0
 		wild.index = 1 if settings.wild_frames else 0
 		catch_up.index = 1 if settings.last_picks_first else 0
+		haunt.index = 1 if settings.haunt else 0
 		too_easy.index = 1 if settings.too_easy else 0
 		chaos.index = 1 if settings.chaos_crate else 0
 		gold.index = 1 if settings.golden_pin else 0
